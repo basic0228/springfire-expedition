@@ -1,0 +1,27 @@
+{
+  "port4173": {
+    "LocalAddress": "127.0.0.1",
+    "LocalPort": 4173,
+    "OwningProcess": 16164
+  },
+  "utc": "2026-10-21T14:46:12.2584188Z",
+  "runtimeCommit": "b7043a35f39cd2e86eff6bed6cba0c1118bf5809",
+  "priorCause": "Unknown; no termination logs; prior managed sessions unavailable",
+  "launcherShellStillPresent": false,
+  "port4174": "not restarted; not needed for standalone production package",
+  "httpStatus": 200,
+  "processes": [
+    {
+      "ProcessId": 10392,
+      "ParentProcessId": 24096,
+      "CreationDate": "2026-10-21T23:35:52.916504+09:00",
+      "CommandLine": "\"C:\\WINDOWS\\system32\\cmd.exe\" /d /c start-demo.cmd"
+    },
+    {
+      "ProcessId": 16164,
+      "ParentProcessId": 10392,
+      "CreationDate": "2026-10-21T23:35:53.126683+09:00",
+      "CommandLine": "node  scripts\\serve.mjs"
+    }
+  ]
+}

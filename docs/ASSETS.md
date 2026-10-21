@@ -18,3 +18,6 @@
 
 기술 라이브러리는 npm에 설치한 Phaser(MIT), Vue(MIT), Vite(MIT), TypeScript(Apache-2.0) 등을 사용합니다. npm 패키지 원문 LICENSE가 node_modules에 제공됩니다. 타 RPG 레퍼런스의 소스/아트는 복사하지 않았습니다.
 
+
+## 2차 전달 자산
+아트팀 SVG 11종을 텍스트 JSON 대체 전달로 UTF-8 보존하고 브라우저에서 직접 렌더/픽셀 확인했다. source: src/assets/second-pass; ASSET_NOTES.md와 manifest.json 참조. 원본 ZIP 바이트/PNG 파생본을 받은 것으로 주장하지 않는다. player 5상태·지원2·적/보스·heart/bond 아이콘을 통합했다. 단일 포즈이며 다중 프레임/방향/사망/변신 시트는 미확보. 충돌/시간 수치는 시각 크기와 분리. 정식 IP/아트 승인은 별도.

@@ -1,0 +1,6 @@
+{
+  "cmdPid": 10392,
+  "utc": "2026-10-21T14:35:53.0387124Z",
+  "command": "start-demo.cmd",
+  "method": "Start-Process cmd.exe /d /c; hidden; detached from terminal session"
+}

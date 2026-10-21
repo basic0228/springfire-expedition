@@ -1,0 +1,564 @@
+{
+  "browser": "155.0.4283.62",
+  "initial": {
+    "phase": "battle",
+    "elapsed": 1.1471899999999993,
+    "hp": 6,
+    "kills": 0,
+    "bond": 0,
+    "attackCd": 0,
+    "dodgeCd": 0,
+    "skillCd": 0,
+    "bossHp": 0,
+    "bossMax": 2100,
+    "message": "붉은 원을 피하고 가까이서 스틱으로 반격하세요.",
+    "runId": 1,
+    "attacks": 0,
+    "hits": 0,
+    "dodges": 0,
+    "skills": 0,
+    "paused": false,
+    "x": 480,
+    "y": 400,
+    "invulnerable": 0,
+    "dodging": 0,
+    "pattern": 0,
+    "enemies": [
+      {
+        "id": 1,
+        "x": 216.41059627319802,
+        "y": 171.55585010343677,
+        "hp": 24,
+        "max": 24,
+        "next": 0.45281000000000216,
+        "boss": false,
+        "vulnerable": 0
+      },
+      {
+        "id": 2,
+        "x": 480,
+        "y": 188.18197999999973,
+        "hp": 24,
+        "max": 24,
+        "next": 1.0528100000000011,
+        "boss": false,
+        "vulnerable": 0
+      },
+      {
+        "id": 3,
+        "x": 743.5894037268049,
+        "y": 171.55585010343677,
+        "hp": 24,
+        "max": 24,
+        "next": 1.652810000000004,
+        "boss": false,
+        "vulnerable": 0
+      }
+    ],
+    "hazards": [],
+    "canvasCount": 1,
+    "presentation": {
+      "mode": "assets",
+      "loaded": [
+        "player-idle",
+        "player-move",
+        "player-attack",
+        "player-dodge",
+        "player-hurt",
+        "support-hachiware",
+        "support-usagi",
+        "mob-wisp",
+        "boss-ribbon-wisp",
+        "icon-heart",
+        "icon-bond"
+      ],
+      "missing": [],
+      "visibleImages": 4,
+      "fallbackEntities": 0,
+      "playerState": "player-idle"
+    },
+    "activeFocusGuards": 1,
+    "liveScenes": 1,
+    "lastSuspendReason": ""
+  },
+  "moved": {
+    "phase": "battle",
+    "elapsed": 1.7340599999999984,
+    "hp": 6,
+    "kills": 0,
+    "bond": 0,
+    "attackCd": 0,
+    "dodgeCd": 0,
+    "skillCd": 0,
+    "bossHp": 0,
+    "bossMax": 2100,
+    "message": "붉은 원을 피하고 가까이서 스틱으로 반격하세요.",
+    "runId": 1,
+    "attacks": 0,
+    "hits": 0,
+    "dodges": 0,
+    "skills": 0,
+    "paused": false,
+    "x": 589.3593000000006,
+    "y": 400,
+    "invulnerable": 0,
+    "dodging": 0,
+    "pattern": 0,
+    "enemies": [
+      {
+        "id": 1,
+        "x": 236.3406036183972,
+        "y": 185.9997003709512,
+        "hp": 24,
+        "max": 24,
+        "next": 3.66662,
+        "boss": false,
+        "vulnerable": 0
+      },
+      {
+        "id": 2,
+        "x": 485.990364723282,
+        "y": 211.77245068727748,
+        "hp": 24,
+        "max": 24,
+        "next": 0.46594000000000235,
+        "boss": false,
+        "vulnerable": 0
+      },
+      {
+        "id": 3,
+        "x": 727.1231525640393,
+        "y": 189.7750835960344,
+        "hp": 24,
+        "max": 24,
+        "next": 1.065940000000005,
+        "boss": false,
+        "vulnerable": 0
+      }
+    ],
+    "hazards": [
+      {
+        "id": 4,
+        "kind": "circle",
+        "x": 564.7490500000005,
+        "y": 400,
+        "size": 58,
+        "warn": 0.7616033333333336,
+        "active": 0.22,
+        "hit": false,
+        "owner": 1
+      }
+    ],
+    "canvasCount": 1,
+    "presentation": {
+      "mode": "assets",
+      "loaded": [
+        "player-idle",
+        "player-move",
+        "player-attack",
+        "player-dodge",
+        "player-hurt",
+        "support-hachiware",
+        "support-usagi",
+        "mob-wisp",
+        "boss-ribbon-wisp",
+        "icon-heart",
+        "icon-bond"
+      ],
+      "missing": [],
+      "visibleImages": 4,
+      "fallbackEntities": 0,
+      "playerState": "player-idle"
+    },
+    "activeFocusGuards": 1,
+    "liveScenes": 1,
+    "lastSuspendReason": ""
+  },
+  "dodged": {
+    "phase": "battle",
+    "elapsed": 1.8327099999999983,
+    "hp": 6,
+    "kills": 0,
+    "bond": 0,
+    "attackCd": 0,
+    "dodgeCd": 1.0863133333333335,
+    "skillCd": 0,
+    "bossHp": 0,
+    "bossMax": 2100,
+    "message": "붉은 원을 피하고 가까이서 스틱으로 반격하세요.",
+    "runId": 1,
+    "attacks": 0,
+    "hits": 0,
+    "dodges": 1,
+    "skills": 0,
+    "paused": false,
+    "x": 631.1309000000008,
+    "y": 400,
+    "invulnerable": 0.17631333333333335,
+    "dodging": 0.17631333333333335,
+    "pattern": 0,
+    "enemies": [
+      {
+        "id": 1,
+        "x": 239.9254518741506,
+        "y": 188.07596606305705,
+        "hp": 24,
+        "max": 24,
+        "next": 3.5679700000000008,
+        "boss": false,
+        "vulnerable": 0
+      },
+      {
+        "id": 2,
+        "x": 488.2120952023053,
+        "y": 215.2623896446412,
+        "hp": 24,
+        "max": 24,
+        "next": 0.3672900000000023,
+        "boss": false,
+        "vulnerable": 0
+      },
+      {
+        "id": 3,
+        "x": 725.0671495965115,
+        "y": 193.3656588893962,
+        "hp": 24,
+        "max": 24,
+        "next": 0.9672900000000052,
+        "boss": false,
+        "vulnerable": 0
+      }
+    ],
+    "hazards": [
+      {
+        "id": 4,
+        "kind": "circle",
+        "x": 564.7490500000005,
+        "y": 400,
+        "size": 58,
+        "warn": 0.662953333333334,
+        "active": 0.22,
+        "hit": false,
+        "owner": 1
+      }
+    ],
+    "canvasCount": 1,
+    "presentation": {
+      "mode": "assets",
+      "loaded": [
+        "player-idle",
+        "player-move",
+        "player-attack",
+        "player-dodge",
+        "player-hurt",
+        "support-hachiware",
+        "support-usagi",
+        "mob-wisp",
+        "boss-ribbon-wisp",
+        "icon-heart",
+        "icon-bond"
+      ],
+      "missing": [],
+      "visibleImages": 4,
+      "fallbackEntities": 0,
+      "playerState": "player-dodge"
+    },
+    "activeFocusGuards": 1,
+    "liveScenes": 1,
+    "lastSuspendReason": ""
+  },
+  "paused": {
+    "phase": "battle",
+    "elapsed": 1.9340599999999981,
+    "hp": 6,
+    "kills": 0,
+    "bond": 0,
+    "attackCd": 0,
+    "dodgeCd": 0.9849633333333336,
+    "skillCd": 0,
+    "bossHp": 0,
+    "bossMax": 2100,
+    "message": "붉은 원을 피하고 가까이서 스틱으로 반격하세요.",
+    "runId": 1,
+    "attacks": 0,
+    "hits": 0,
+    "dodges": 1,
+    "skills": 0,
+    "paused": true,
+    "x": 689.913900000001,
+    "y": 400,
+    "invulnerable": 0.07496333333333335,
+    "dodging": 0.07496333333333335,
+    "pattern": 0,
+    "enemies": [
+      {
+        "id": 1,
+        "x": 243.72946745546074,
+        "y": 189.98496394056536,
+        "hp": 24,
+        "max": 24,
+        "next": 3.4666200000000016,
+        "boss": false,
+        "vulnerable": 0
+      },
+      {
+        "id": 2,
+        "x": 491.1258617875712,
+        "y": 218.35857780749882,
+        "hp": 24,
+        "max": 24,
+        "next": 0.26594000000000206,
+        "boss": false,
+        "vulnerable": 0
+      },
+      {
+        "id": 3,
+        "x": 723.850521846206,
+        "y": 197.43217046838518,
+        "hp": 24,
+        "max": 24,
+        "next": 0.8659400000000054,
+        "boss": false,
+        "vulnerable": 0
+      }
+    ],
+    "hazards": [
+      {
+        "id": 4,
+        "kind": "circle",
+        "x": 564.7490500000005,
+        "y": 400,
+        "size": 58,
+        "warn": 0.5616033333333341,
+        "active": 0.22,
+        "hit": false,
+        "owner": 1
+      }
+    ],
+    "canvasCount": 1,
+    "presentation": {
+      "mode": "assets",
+      "loaded": [
+        "player-idle",
+        "player-move",
+        "player-attack",
+        "player-dodge",
+        "player-hurt",
+        "support-hachiware",
+        "support-usagi",
+        "mob-wisp",
+        "boss-ribbon-wisp",
+        "icon-heart",
+        "icon-bond"
+      ],
+      "missing": [],
+      "visibleImages": 4,
+      "fallbackEntities": 0,
+      "playerState": "player-dodge"
+    },
+    "activeFocusGuards": 1,
+    "liveScenes": 1,
+    "lastSuspendReason": ""
+  },
+  "pausedAfter": {
+    "phase": "battle",
+    "elapsed": 1.9340599999999981,
+    "hp": 6,
+    "kills": 0,
+    "bond": 0,
+    "attackCd": 0,
+    "dodgeCd": 0.9849633333333336,
+    "skillCd": 0,
+    "bossHp": 0,
+    "bossMax": 2100,
+    "message": "붉은 원을 피하고 가까이서 스틱으로 반격하세요.",
+    "runId": 1,
+    "attacks": 0,
+    "hits": 0,
+    "dodges": 1,
+    "skills": 0,
+    "paused": true,
+    "x": 689.913900000001,
+    "y": 400,
+    "invulnerable": 0.07496333333333335,
+    "dodging": 0.07496333333333335,
+    "pattern": 0,
+    "enemies": [
+      {
+        "id": 1,
+        "x": 243.72946745546074,
+        "y": 189.98496394056536,
+        "hp": 24,
+        "max": 24,
+        "next": 3.4666200000000016,
+        "boss": false,
+        "vulnerable": 0
+      },
+      {
+        "id": 2,
+        "x": 491.1258617875712,
+        "y": 218.35857780749882,
+        "hp": 24,
+        "max": 24,
+        "next": 0.26594000000000206,
+        "boss": false,
+        "vulnerable": 0
+      },
+      {
+        "id": 3,
+        "x": 723.850521846206,
+        "y": 197.43217046838518,
+        "hp": 24,
+        "max": 24,
+        "next": 0.8659400000000054,
+        "boss": false,
+        "vulnerable": 0
+      }
+    ],
+    "hazards": [
+      {
+        "id": 4,
+        "kind": "circle",
+        "x": 564.7490500000005,
+        "y": 400,
+        "size": 58,
+        "warn": 0.5616033333333341,
+        "active": 0.22,
+        "hit": false,
+        "owner": 1
+      }
+    ],
+    "canvasCount": 1,
+    "presentation": {
+      "mode": "assets",
+      "loaded": [
+        "player-idle",
+        "player-move",
+        "player-attack",
+        "player-dodge",
+        "player-hurt",
+        "support-hachiware",
+        "support-usagi",
+        "mob-wisp",
+        "boss-ribbon-wisp",
+        "icon-heart",
+        "icon-bond"
+      ],
+      "missing": [],
+      "visibleImages": 4,
+      "fallbackEntities": 0,
+      "playerState": "player-dodge"
+    },
+    "activeFocusGuards": 1,
+    "liveScenes": 1,
+    "lastSuspendReason": ""
+  },
+  "errors": [],
+  "responses": [],
+  "svg": [
+    {
+      "url": "http://127.0.0.1:4173/assets/player-attack-XJDHbaWp.svg?no-inline",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4173/assets/player-move-B3WqH0LJ.svg?no-inline",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4173/assets/player-idle-fh-Msxf3.svg?no-inline",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4173/assets/player-dodge-D_sG5Sxk.svg?no-inline",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4173/assets/support-hachiware-B5LygzXy.svg?no-inline",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4173/assets/support-usagi-CwtoAEx6.svg?no-inline",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4173/assets/player-hurt-3em0IFc_.svg?no-inline",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4173/assets/mob-wisp-D5QRMAfr.svg?no-inline",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4173/assets/boss-ribbon-wisp-52ecsEPw.svg?no-inline",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4173/assets/icon-heart-5OY5TSC1.svg?no-inline",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4173/assets/icon-bond-B-JZPmIf.svg?no-inline",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4173/assets/icon-heart-5OY5TSC1.svg?no-inline",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:4173/assets/icon-bond-B-JZPmIf.svg?no-inline",
+      "status": 200
+    }
+  ],
+  "decoded": [
+    {
+      "url": "http://127.0.0.1:4173/assets/icon-heart-5OY5TSC1.svg?no-inline",
+      "naturalWidth": 32
+    },
+    {
+      "url": "http://127.0.0.1:4173/assets/icon-heart-5OY5TSC1.svg?no-inline",
+      "naturalWidth": 32
+    },
+    {
+      "url": "http://127.0.0.1:4173/assets/icon-heart-5OY5TSC1.svg?no-inline",
+      "naturalWidth": 32
+    },
+    {
+      "url": "http://127.0.0.1:4173/assets/icon-heart-5OY5TSC1.svg?no-inline",
+      "naturalWidth": 32
+    },
+    {
+      "url": "http://127.0.0.1:4173/assets/icon-heart-5OY5TSC1.svg?no-inline",
+      "naturalWidth": 32
+    },
+    {
+      "url": "http://127.0.0.1:4173/assets/icon-heart-5OY5TSC1.svg?no-inline",
+      "naturalWidth": 32
+    },
+    {
+      "url": "http://127.0.0.1:4173/assets/icon-bond-B-JZPmIf.svg?no-inline",
+      "naturalWidth": 32
+    }
+  ],
+  "assets": {
+    "mode": "assets",
+    "loaded": [
+      "player-idle",
+      "player-move",
+      "player-attack",
+      "player-dodge",
+      "player-hurt",
+      "support-hachiware",
+      "support-usagi",
+      "mob-wisp",
+      "boss-ribbon-wisp",
+      "icon-heart",
+      "icon-bond"
+    ],
+    "missing": [],
+    "visibleImages": 4,
+    "fallbackEntities": 0,
+    "playerState": "player-idle"
+  },
+  "failedRequests": [],
+  "muted": true
+}

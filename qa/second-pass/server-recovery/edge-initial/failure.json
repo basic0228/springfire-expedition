@@ -1,0 +1,8 @@
+{
+  "status": "FAIL",
+  "assertion": "s.x > beforeX + 70 after 500ms wall wait",
+  "phase": "initial movement check; no completed run",
+  "rootCause": "not instrumented; no app defect concluded",
+  "correction": "separate new recovery attempt measures game elapsed .5s after startup .8s; same distance assertion",
+  "server": "HTTP 200 remained available; not connection refused"
+}
