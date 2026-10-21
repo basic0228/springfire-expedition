@@ -51,7 +51,7 @@ https://docs.phaser.io/api-documentation/3.90.0/class/scene
 백엔드·Spring·PostgreSQL·로그인·원격 저장·과금·분석 수집은 없습니다. 원문 이미지와 노래는 플레이 자산에 포함하지 않습니다. 프레임 좌표를 Vue 반응형 상태로 관리하지 않으며 HUD 읽기용 스냅샷만 제공합니다.
 
 ## 저장소·배포
-새 로컬 Git 저장소(main)에 구현 및 QA 결과를 커밋했습니다. remote 없음. basic0228 CLI 등록은 확인했으나 토큰 invalid로 인증 확인/원격 private 저장소 생성은 미완료. 연결된 기존 브라우저 세션도 제공되지 않았습니다. 원격 저장소 URL은 없습니다. 사용자 조작: GitHub CLI에서 basic0228 기존 계정으로 재인증한 뒤 계정 확인; 신규 토큰/권한 확대가 필요하면 별도 승인. 후보 이름 magical-chiikawa-action-demo.
+실제 저장소: [https://github.com/basic0228/magical-chiikawa-action-demo](https://github.com/basic0228/magical-chiikawa-action-demo). 소유자 basic0228, 공개 범위 PRIVATE, 기본 브랜치 main. origin은 이 신규 게임 저장소만 가리키며 main 푸시를 완료했습니다. 사용자 재인증 후 계정을 실제 확인했고, 신규 자격증명 생성·권한 확대는 수행하지 않았습니다. 검증된 게임 기준 커밋은 eb8e1a8101b49ada7583a99580e0de8be6e08b3f이며, 문서 갱신 후의 최신 커밋은 git rev-parse HEAD 및 origin/main으로 확인할 수 있습니다.
 Railway는 향후 신규 환경 후보일 뿐 프로젝트·서비스·시연 URL을 만들지 않았습니다. 공개 배포·외부 연락 없음. 비공개 Git과 시연 URL 접근 제한은 별개입니다. 게임 전용 신규 환경만 사용합니다.
 
 ## 검토·운영
@@ -59,8 +59,8 @@ docs/proposal-draft.html은 기획 초안, docs/proposal.html은 실제 결과�
 
 
 
-## GitHub 기존 계정 재인증 — 사용자가 직접 수행
-현재 gh auth status는 github.com의 basic0228 기본 토큰이 invalid라고 보고합니다. 연결된 기존 브라우저 세션도 없습니다. 에이전트는 로그인·토큰 발급·권한 변경을 실행하지 않았습니다.
+## GitHub 계정 재인증 이력 — 현재 완료
+초기 점검에서는 basic0228 토큰이 invalid였다. 사용자가 직접 재인증한 뒤 gh auth status와 gh api user로 basic0228 인증을 확인했고, 신규 비공개 게임 저장소 생성과 main 푸시를 완료했다. 아래 절차는 추후 재인증이 필요한 경우의 안내이다. 에이전트는 로그인·토큰 발급·권한 변경을 실행하지 않았다.
 
 1. Windows PowerShell에서 아래 명령으로 기존 계정의 웹 재인증을 시작합니다.
    ```powershell
@@ -74,6 +74,6 @@ docs/proposal-draft.html은 기획 초안, docs/proposal.html은 실제 결과�
    gh api user --jq .login
    ```
    마지막 출력이 **basic0228**이고 상태가 정상이어야 합니다. 인증 완료 사실만 알려주면 됩니다.
-5. 이 절차에서는 저장소 생성·푸시·배포를 수행하지 않습니다. 원격 비공개 저장소와 외부 시연 URL은 현재 모두 없습니다.
+5. 위 재인증 명령 자체는 저장소 생성·푸시·배포를 수행하지 않습니다. 별도의 승인된 작업으로 현재 신규 비공개 저장소와 main 푸시는 완료했고, 외부 시연 URL·Railway 배포는 없습니다.
 
 명령과 절차는 이 PC에 설치된 gh auth login --help 및 gh auth status 출력으로 확인했습니다. 인증정보 저장은 GitHub CLI의 사용자 재인증 과정에서 처리되며, 에이전트가 자격증명을 직접 만들거나 변경하지 않습니다.

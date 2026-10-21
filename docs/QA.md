@@ -36,7 +36,7 @@
 - 적은 1종, 지원은 스킬 연출이며 별도 AI가 아님. 자동 방향 스틱과 유대 회복 때문에 숙련 자동 조작은 무피격 가능. 인간 조작 밸런스 추가 검증 필요.
 - Phaser 포함 JS 약1.56MB. 처음 로드 뒤 로컬 플레이, 인터넷/CDN 불필요. 작은 번들 최적화는 후속.
 - 동봉 빌드에는 Node 기반 localhost 서버가 필요. file: 더블클릭 실행은 미지원.
-- GitHub basic0228 토큰 invalid/기존 연결 브라우저 없음. remote/private repo/푸시 미완료, 실제 원격 URL 없음.
+- GitHub 사용자 재인증 후 basic0228 소유 PRIVATE 저장소 생성·main 푸시 확인: https://github.com/basic0228/magical-chiikawa-action-demo. 원격 제공은 완료했고, 웹 배포·외부 시연 URL은 없음.
 - Railway 프로젝트·시연URL·배포 접근통제 검증은 NOT RUN. 공개 배포/외부 연락 없음.
 
 ## 재현

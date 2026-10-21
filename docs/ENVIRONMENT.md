@@ -1,10 +1,10 @@
 # 실제 환경·저장소·배포 상태
 - 작업 위치: C:\Users\lilie\Documents\Codex\2026-10-21\task\magical-chiikawa-action-demo
-- 신규 게임 전용 로컬 Git 저장소: 초기화 완료, main, remote 없음. 원격 URL 없음.
-- 계정: gh auth status에 basic0228 등록. 결과는 token invalid. 인증된 소유자로 확인하지 못해 원격 생성 시도 안 함.
+- 신규 게임 전용 Git 저장소: main → origin/main 연결·푸시 완료. URL: https://github.com/basic0228/magical-chiikawa-action-demo
+- 계정: 사용자 재인증 후 gh auth status 정상. gh api user 결과 login=basic0228, id=340435944 확인.
 - 기존 브라우저 연결 조회: browsers=[] / apps=[]. 로그인 세션을 확인할 도구 경로 없음.
-- 필요한 사용자 조작: basic0228 계정으로 GitHub CLI 기존 인증을 갱신하고 로그인 계정을 확인. 신규 자격증명 생성/권한 확대가 필요하면 별도 승인.
-- 원격 저장소 후보: magical-chiikawa-action-demo, private. 생성/푸시 미완료.
+- 사용자 재인증 완료. 신규 자격증명·추가 지속 권한·전역 Git 신뢰 예외는 생성하지 않음.
+- 실제 원격 저장소: basic0228/magical-chiikawa-action-demo, PRIVATE, 기본 브랜치 main. 최초 원격 main 확인 커밋: eb8e1a8101b49ada7583a99580e0de8be6e08b3f.
 - Railway 신규 프로젝트·서비스·배포 URL: 없음. 공개/비공개 배포 모두 미실시.
 - 로컬 시연: 127.0.0.1:4173. 외부 URL/공개 배포 아님.
 - 게임 전용 신규 폴더만 작성. 다른 저장소·배포 앱·DB를 읽거나 변경하는 작업을 수행하지 않음.
@@ -15,8 +15,8 @@
 
 
 
-## GitHub 기존 계정 재인증 — 사용자가 직접 수행
-현재 gh auth status는 github.com의 basic0228 기본 토큰이 invalid라고 보고합니다. 연결된 기존 브라우저 세션도 없습니다. 에이전트는 로그인·토큰 발급·권한 변경을 실행하지 않았습니다.
+## GitHub 계정 재인증 이력 — 현재 완료
+초기 점검에서는 basic0228 토큰이 invalid였다. 사용자가 직접 재인증한 뒤 gh auth status와 gh api user로 basic0228 인증을 확인했고, 신규 비공개 게임 저장소 생성과 main 푸시를 완료했다. 아래 절차는 추후 재인증이 필요한 경우의 안내이다. 에이전트는 로그인·토큰 발급·권한 변경을 실행하지 않았다.
 
 1. Windows PowerShell에서 아래 명령으로 기존 계정의 웹 재인증을 시작합니다.
    ```powershell
@@ -30,6 +30,9 @@
    gh api user --jq .login
    ```
    마지막 출력이 **basic0228**이고 상태가 정상이어야 합니다. 인증 완료 사실만 알려주면 됩니다.
-5. 이 절차에서는 저장소 생성·푸시·배포를 수행하지 않습니다. 원격 비공개 저장소와 외부 시연 URL은 현재 모두 없습니다.
+5. 위 재인증 명령 자체는 저장소 생성·푸시·배포를 수행하지 않습니다. 현재 신규 비공개 저장소·main 푸시는 완료했으며 외부 시연 URL·Railway 배포는 없습니다.
 
 명령과 절차는 이 PC에 설치된 gh auth login --help 및 gh auth status 출력으로 확인했습니다. 인증정보 저장은 GitHub CLI의 사용자 재인증 과정에서 처리되며, 에이전트가 자격증명을 직접 만들거나 변경하지 않습니다.
+
+## 저장소 생성·검증 기록
+이름 조회에서 대상 저장소가 없음을 확인한 뒤 새 PRIVATE 저장소를 생성했다. 자동 로컬 연결의 첫 시도는 실행 사용자와 폴더 소유자 차이로 API 생성 이전에 중단됐으며, 재조회로 미생성을 확인했다. 생성과 로컬 연결을 분리해 완료했다. 푸시에는 명령 범위에서 이 신규 게임 폴더만 신뢰하는 설정과 기존 gh 인증을 사용했다. 전역 신뢰 예외·권한·자격증명은 추가하지 않았다.

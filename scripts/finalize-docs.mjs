@@ -44,7 +44,7 @@ const md=`# 실제 QA 결과
 - 적은 1종, 지원은 스킬 연출이며 별도 AI가 아님. 자동 방향 스틱과 유대 회복 때문에 숙련 자동 조작은 무피격 가능. 인간 조작 밸런스 추가 검증 필요.
 - Phaser 포함 JS 약1.56MB. 처음 로드 뒤 로컬 플레이, 인터넷/CDN 불필요. 작은 번들 최적화는 후속.
 - 동봉 빌드에는 Node 기반 localhost 서버가 필요. file: 더블클릭 실행은 미지원.
-- GitHub basic0228 토큰 invalid/기존 연결 브라우저 없음. remote/private repo/푸시 미완료, 실제 원격 URL 없음.
+- GitHub 사용자 재인증 후 basic0228 소유 PRIVATE 저장소 생성·main 푸시 확인: https://github.com/basic0228/magical-chiikawa-action-demo. 원격 제공은 완료했고, 웹 배포·외부 시연 URL은 없음.
 - Railway 프로젝트·시연URL·배포 접근통제 검증은 NOT RUN. 공개 배포/외부 연락 없음.
 
 ## 재현
@@ -64,7 +64,7 @@ report=report.replace('현재 공통 프로토타입은 짧게 검증하며 3–
 report=report.replace('승인 요청 범위','사용자 승인 범위 · IP 검토 별도');
 report=report.replace('현재 초안은 플레이 테스트 성공을 주장하지 않는다. 최종 테스트 증거·단계별 실제 상태는 QA.md 및 STATUS.md에 기록한다.','최종 결과: 전투 자동 시험 9개, 타입검사/프로덕션 빌드, Chrome 키 조작 승리 및 패배/재시작 5회 통과. 관찰한 최종 Chrome 예외/콘솔 오류/필수 HTTP 실패 0. Edge 핵심 조작 smoke 통과. 세부 근거와 미수행 항목은 QA.md 및 STATUS.md에 기록한다.');
 report=report.replace('지금 다음 작업: 공통 전투 조각 구현 → 빌드/브라우저 입력 검증 → 범위 응답 반영 → 완주/재시작 검증 → 보고서와 ZIP 정리.','다음 검토: 사용자 직접 플레이 피드백 → 정식 IP 디자인/능력/적 표현 검토 → 필요할 때 계정 재인증과 신규 private 저장소 생성. 현재 공개 배포·외부 연락은 수행하지 않았다.');
-const actual=`<section><div class="eyebrow">13 / DELIVERED LOCAL BUILD</div><h2>최종 로컬 시연 결과 · 2026.10.21</h2><div class="grid"><div class="card"><h3>검증한 흐름</h3><p>시작 → 조작 안내 → 일반 적 12토벌 → 보스 2패턴 → 유대 지원 → 승리. 실제 Chrome 키 조작 시간 <b>${seconds}초 (${minutes}분)</b>. 이후 일반전 패배·결과 재시작 5회, HP/게이지/적/캔버스 초기화 확인.</p></div><div class="card"><h3>전달물</h3><p>Vue 3 + TypeScript + Phaser 3.90.0 소스·lockfile, dist 빌드, 의존성 설치 없이 실행하는 Node 로컬 서버, README, QA 근거, D1–D7 상태, 에셋 명세, HTML 보고서. start-demo.cmd 후 http://127.0.0.1:4173/ 접속.</p></div></div><p>환경: Chrome ${qa.browser}, Edge ${edge.browser} smoke, Windows/Node22.17.1. 자동 판정 시험9/9·타입/빌드 통과. 최종 관찰 예외/콘솔 오류0. JS 1.56MB 경고, 실제 음향 청취·Firefox/Safari/모바일·저사양·독립 인간 첫플레이·영상 촬영은 미수행.</p><p>보스 HP는 1800에서 2100으로 조정했다. 회피0.24초/재사용1.15초, 피격보호0.9초, 스틱재사용0.4초, 유대100/재사용12초. 전투 능력과 수치는 창작 제안이다. 최초169.5초 측정은 이력으로 보존했다.</p><p>저장소: 새 로컬 main만 초기화, remote 없음. basic0228 인증 invalid·연결 브라우저 없음으로 원격 private 저장소 생성/푸시 미완료. 새 배포환경/외부 URL 없음. 자격증명 생성/권한 확대 없음. 사용자가 기존 계정 재인증을 완료하면 신규 게임 저장소만 구성할 수 있다.</p><p>아래는 직접 실행한 임시 전투 화면이다. 공식 상품사진·MV가 아니며 지원 2명과 십자 예고가 함께 보인다.</p><img alt="실제 실행: 임시 보스 십자 예고와 3인 유대" style="width:100%;border-radius:16px" src="data:image/png;base64,${fs.readFileSync('qa/boss-cross.png').toString('base64')}"></section>`;
+const actual=`<section><div class="eyebrow">13 / DELIVERED LOCAL BUILD</div><h2>최종 로컬 시연 결과 · 2026.10.21</h2><div class="grid"><div class="card"><h3>검증한 흐름</h3><p>시작 → 조작 안내 → 일반 적 12토벌 → 보스 2패턴 → 유대 지원 → 승리. 실제 Chrome 키 조작 시간 <b>${seconds}초 (${minutes}분)</b>. 이후 일반전 패배·결과 재시작 5회, HP/게이지/적/캔버스 초기화 확인.</p></div><div class="card"><h3>전달물</h3><p>Vue 3 + TypeScript + Phaser 3.90.0 소스·lockfile, dist 빌드, 의존성 설치 없이 실행하는 Node 로컬 서버, README, QA 근거, D1–D7 상태, 에셋 명세, HTML 보고서. start-demo.cmd 후 http://127.0.0.1:4173/ 접속.</p></div></div><p>환경: Chrome ${qa.browser}, Edge ${edge.browser} smoke, Windows/Node22.17.1. 자동 판정 시험9/9·타입/빌드 통과. 최종 관찰 예외/콘솔 오류0. JS 1.56MB 경고, 실제 음향 청취·Firefox/Safari/모바일·저사양·독립 인간 첫플레이·영상 촬영은 미수행.</p><p>보스 HP는 1800에서 2100으로 조정했다. 회피0.24초/재사용1.15초, 피격보호0.9초, 스틱재사용0.4초, 유대100/재사용12초. 전투 능력과 수치는 창작 제안이다. 최초169.5초 측정은 이력으로 보존했다.</p><p>저장소: https://github.com/basic0228/magical-chiikawa-action-demo · 소유자 basic0228 · PRIVATE · main 푸시 확인. 사용자 재인증 후 신규 저장소를 생성했으며 새 배포환경/외부 시연 URL 없음. 자격증명 생성/권한 확대 없음.</p><p>아래는 직접 실행한 임시 전투 화면이다. 공식 상품사진·MV가 아니며 지원 2명과 십자 예고가 함께 보인다.</p><img alt="실제 실행: 임시 보스 십자 예고와 3인 유대" style="width:100%;border-radius:16px" src="data:image/png;base64,${fs.readFileSync('qa/boss-cross.png').toString('base64')}"></section>`;
 report=report.replace('<footer>',actual+'<footer>');
 // The old stage table is the first draft snapshot. Label its date and point to actual completion.
 report=report.replace('초안 작성 시 상태','최종 실제 상태');
@@ -82,7 +82,7 @@ fs.writeFileSync('docs/proposal.html',report,'utf8');
 fs.mkdirSync('public/docs',{recursive:true});fs.mkdirSync('dist/docs',{recursive:true});
 for(const root of ['public/docs','dist/docs']){fs.writeFileSync(root+'/proposal-draft.html',report,'utf8');fs.writeFileSync(root+'/proposal.html',report,'utf8');}
 let status=fs.readFileSync('docs/STATUS.md','utf8').split('\n## 최종 통합 갱신')[0];
-status+=`\n## 최종 통합 갱신 — ${qa.date}\nD1–D7의 로컬 핵심 산출물 통합 완료. 1안 핵심 범위 사용자 승인 후 구현. 전투9/9·타입/빌드·Chrome 시작~승리(${seconds}초)·패배/재시작5회·Edge smoke 통과. 짧은 키 입력 누락을 keydown 요청 보존으로 수정하고 최종 회귀. 위 표의 진행 항목 중 완주/재시작·대표 캡처/QA/HTML·ZIP 패키징을 마쳤으며 원격 인증/저장소와 배포는 미완료. 과거 상태는 진행 이력으로 보존. QA.md에 미수행 항목 명시.\n`;
+status+=`\n## 최종 통합 갱신 — ${qa.date}\nD1–D7의 로컬 핵심 산출물 통합 완료. 1안 핵심 범위 사용자 승인 후 구현. 전투9/9·타입/빌드·Chrome 시작~승리(${seconds}초)·패배/재시작5회·Edge smoke 통과. 짧은 키 입력 누락을 keydown 요청 보존으로 수정하고 최종 회귀. 위 표의 진행 항목 중 완주/재시작·대표 캡처/QA/HTML·ZIP 패키징을 마쳤으며 원격 private 저장소와 main 푸시 완료, 배포는 미완료. 과거 상태는 진행 이력으로 보존. QA.md에 미수행 항목 명시.\n`;
 fs.writeFileSync('docs/STATUS.md',status,'utf8');
 console.log(JSON.stringify({seconds,minutes,hashes,chrome:qa.browser,edge:edge.browser,reportBytes:Buffer.byteLength(report)}));
 
