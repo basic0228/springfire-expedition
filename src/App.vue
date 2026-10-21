@@ -3,8 +3,11 @@ import { ref, onMounted, onBeforeUnmount, computed } from 'vue';
 import Phaser from 'phaser';
 import { Arena, type Snapshot } from './game/scene';
 import { Combat } from './game/combat';
+import {FocusGuard} from './game/focus-guard';
+import {assetUrl} from './game/asset-manifest';
 const host=ref<HTMLElement>();const screen=ref<'title'|'guide'|'game'>('title');
 const state=ref<Snapshot>(new Combat().snapshot());const paused=ref(false);const muted=ref(false);
+const graphicsOnly=ref(false);
 let game:Phaser.Game|undefined;let arena:Arena|undefined;
 const clock=computed(()=>{const t=Math.floor(state.value.elapsed);return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');});
 const result=computed(()=>state.value.phase==='victory'||state.value.phase==='defeat');
@@ -12,20 +15,21 @@ const bondReady=computed(()=>state.value.bond>=100&&state.value.skillCd<=0);
 function start(){screen.value='game';arena?.start();}
 function mute(){muted.value=!muted.value;if(arena){arena.soundFx.muted=muted.value;arena.soundFx.unlock();}}
 function pause(){arena?.pause();}
+function toggleSkin(){graphicsOnly.value=!graphicsOnly.value;if(arena?.presenter)arena.presenter.forceGraphics=graphicsOnly.value;}
 onMounted(()=>{
   arena=new Arena();arena.onSnapshot=(s,p)=>{state.value=s;paused.value=p;};
   game=new Phaser.Game({type:Phaser.AUTO,parent:host.value,width:960,height:580,backgroundColor:'#151b31',scene:[arena],scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},render:{antialias:true},audio:{noAudio:true},banner:false});
   // Read-only diagnostics for reproducible local QA. No skip, damage or god mode.
-  Object.defineProperty(window,'__DEMO_STATE__',{configurable:true,get:()=>arena?{...arena.model.snapshot(),paused:arena.paused,x:arena.model.x,y:arena.model.y,invulnerable:arena.model.invulnerable,dodging:arena.model.dodging,pattern:arena.model.pattern,enemies:arena.model.enemies.map(e=>({...e})),hazards:arena.model.hazards.map(h=>({...h})),canvasCount:document.querySelectorAll('canvas').length}:null});
+  Object.defineProperty(window,'__DEMO_STATE__',{configurable:true,get:()=>arena?{...arena.model.snapshot(),paused:arena.paused,x:arena.model.x,y:arena.model.y,invulnerable:arena.model.invulnerable,dodging:arena.model.dodging,pattern:arena.model.pattern,enemies:arena.model.enemies.map(e=>({...e})),hazards:arena.model.hazards.map(h=>({...h})),canvasCount:document.querySelectorAll('canvas').length,presentation:arena.presenter?.diagnostics(),activeFocusGuards:FocusGuard.active,liveScenes:Arena.liveScenes,lastSuspendReason:arena.lastSuspendReason}:null});
 });
 onBeforeUnmount(()=>{game?.destroy(true);delete (window as unknown as Record<string,unknown>).__DEMO_STATE__;});
 </script>
 <template>
 <main class="shell">
-  <header class="mast"><div><p class="eyebrow">MAGICAL ACTION · INTERNAL PROTOTYPE</p><h1>작은 결계의 마지막 대치</h1></div><div class="header-actions"><button @click="mute" :aria-pressed="muted">{{ muted?'소리 켜기':'소리 끄기' }}</button><button v-if="screen==='game'&&!result" @click="pause">{{ paused?'계속하기':'일시정지' }}</button><a href="/docs/proposal-draft.html" target="_blank">기획보고 ↗</a></div></header>
+  <header class="mast"><div><p class="eyebrow">MAGICAL ACTION · INTERNAL PROTOTYPE</p><h1>작은 결계의 마지막 대치</h1></div><div class="header-actions"><button @click="toggleSkin" :aria-pressed="graphicsOnly">{{graphicsOnly?'표현: 기본 도형':'표현: 임시 스킨'}}</button><button @click="mute" :aria-pressed="muted">{{ muted?'소리 켜기':'소리 끄기' }}</button><button v-if="screen==='game'&&!result" @click="pause">{{ paused?'계속하기':'일시정지' }}</button><a href="/docs/proposal-draft.html" target="_blank">기획보고 ↗</a></div></header>
   <div class="layout">
   <section class="play-panel" aria-label="마지카루 전투 데모">
-    <div class="hud" v-if="screen==='game'"><div><span class="hud-label">치이카와 · 임시 표현</span><strong class="hearts" :aria-label="'체력 '+state.hp+' / 6'">{{ '♥'.repeat(state.hp) }}<span>{{ '♡'.repeat(6-state.hp) }}</span></strong></div><div class="stage"><span class="hud-label">{{ state.phase==='boss'?'최종 대치':'잔상 토벌' }}</span><strong>{{ state.phase==='boss'?'BOSS':state.kills+' / 12' }}</strong></div><div class="time"><span class="hud-label">RUN {{ state.runId }}</span><strong>{{ clock }}</strong></div></div>
+    <div class="hud" v-if="screen==='game'"><div><span class="hud-label">치이카와 · 임시 표현</span><strong class="hearts" :aria-label="'체력 '+state.hp+' / 6'"><template v-if="assetUrl('icon-heart')&&!graphicsOnly"><img v-for="heart in state.hp" :key="heart" :src="assetUrl('icon-heart')" class="heart-icon" alt=""></template><template v-else>{{ '♥'.repeat(state.hp) }}</template><span>{{ '♡'.repeat(6-state.hp) }}</span></strong></div><div class="stage"><span class="hud-label">{{ result?'토벌 결과':state.phase==='boss'?'최종 대치':'잔상 토벌' }}</span><strong>{{ state.phase==='boss'?'BOSS':state.kills+' / 12' }}</strong></div><div class="time"><span class="hud-label">RUN {{ state.runId }}</span><strong>{{ clock }}</strong></div></div>
     <div class="bossbar" v-if="screen==='game'&&state.phase==='boss'"><span>결계의 잔향 · 창작 임시 보스</span><div><i :style="{width:Math.max(0,state.bossHp/state.bossMax*100)+'%'}"></i></div></div>
     <div class="arena-wrap"><div ref="host" class="canvas-host"></div>
       <div v-if="screen==='title'" class="overlay"><div class="dialog title-dialog"><span class="chip">ONE ARENA / THREE LIGHTS</span><h2>리본 아래,<br>떨리는 용기.</h2><p>다가오는 예고를 피하고<br>스틱을 들어 함께 맞서세요.</p><button class="primary" @click="screen='guide'">결계에 들어가기 →</button><small>PC 키보드 · 목표 3–5분 · 시작 후 소리 재생</small></div></div>
