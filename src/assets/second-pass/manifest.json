@@ -1,0 +1,142 @@
+{
+  "version": "internal-art-pass2",
+  "status": "unofficial temporary; not licensed or approved",
+  "assets": [
+    {
+      "key": "player-idle",
+      "svg": "player-idle.svg",
+      "width": 128,
+      "height": 128,
+      "origin": [
+        0.5,
+        1
+      ],
+      "png": "player-idle.png"
+    },
+    {
+      "key": "support-usagi",
+      "svg": "support-usagi.svg",
+      "width": 128,
+      "height": 128,
+      "origin": [
+        0.5,
+        1
+      ],
+      "png": "support-usagi.png"
+    },
+    {
+      "key": "boss-ribbon-wisp",
+      "svg": "boss-ribbon-wisp.svg",
+      "width": 256,
+      "height": 256,
+      "origin": [
+        0.5,
+        1
+      ],
+      "png": "boss-ribbon-wisp.png"
+    },
+    {
+      "key": "player-attack",
+      "svg": "player-attack.svg",
+      "width": 128,
+      "height": 128,
+      "origin": [
+        0.5,
+        1
+      ],
+      "png": "player-attack.png"
+    },
+    {
+      "key": "player-dodge",
+      "svg": "player-dodge.svg",
+      "width": 128,
+      "height": 128,
+      "origin": [
+        0.5,
+        1
+      ],
+      "png": "player-dodge.png"
+    },
+    {
+      "key": "icon-bond",
+      "svg": "icon-bond.svg",
+      "width": 32,
+      "height": 32,
+      "origin": [
+        0.5,
+        0.5
+      ],
+      "png": "icon-bond.png"
+    },
+    {
+      "key": "player-move",
+      "svg": "player-move.svg",
+      "width": 128,
+      "height": 128,
+      "origin": [
+        0.5,
+        1
+      ],
+      "png": "player-move.png"
+    },
+    {
+      "key": "icon-heart",
+      "svg": "icon-heart.svg",
+      "width": 32,
+      "height": 32,
+      "origin": [
+        0.5,
+        0.5
+      ],
+      "png": "icon-heart.png"
+    },
+    {
+      "key": "player-hurt",
+      "svg": "player-hurt.svg",
+      "width": 128,
+      "height": 128,
+      "origin": [
+        0.5,
+        1
+      ],
+      "png": "player-hurt.png"
+    },
+    {
+      "key": "support-hachiware",
+      "svg": "support-hachiware.svg",
+      "width": 128,
+      "height": 128,
+      "origin": [
+        0.5,
+        1
+      ],
+      "png": "support-hachiware.png"
+    },
+    {
+      "key": "mob-wisp",
+      "svg": "mob-wisp.svg",
+      "width": 96,
+      "height": 96,
+      "origin": [
+        0.5,
+        1
+      ],
+      "png": "mob-wisp.png"
+    }
+  ],
+  "playerStates": {
+    "idle": "player-idle",
+    "move": "player-move",
+    "attack": "player-attack",
+    "dodge": "player-dodge",
+    "hurt": "player-hurt"
+  },
+  "unsupported": [
+    "directional facings",
+    "multi-frame walk cycles",
+    "death",
+    "transformation",
+    "boss attack animation"
+  ],
+  "collision": "Keep existing logical hitboxes; never use visual bounds for collision."
+}

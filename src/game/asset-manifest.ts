@@ -1,7 +1,8 @@
 export type AssetId='player-idle'|'player-move'|'player-attack'|'player-dodge'|'player-hurt'|'support-hachiware'|'support-usagi'|'mob-wisp'|'boss-ribbon-wisp'|'icon-heart'|'icon-bond';
 export type VisualAsset={id:AssetId;url?:string;format:'svg'|'png';nativeWidth:number;nativeHeight:number;width:number;height:number;originX:number;originY:number;groundOffsetY:number};
 /** Only existing files enter the loader. Absent art never causes a network request. */
-const files=import.meta.glob('/src/assets/second-pass/*.{svg,png}',{eager:true,query:'?url',import:'default'}) as Record<string,string>;
+// Separate files also avoid Phaser 3 SVGFile treating Vite's percent-encoded data URI as base64.
+const files=import.meta.glob('/src/assets/second-pass/*.{svg,png}',{eager:true,query:'?url&no-inline',import:'default'}) as Record<string,string>;
 const slot=(id:AssetId,native:number,width:number,height:number,groundOffsetY:number,icon=false):VisualAsset=>{
  const svg=files['/src/assets/second-pass/'+id+'.svg'],png=files['/src/assets/second-pass/'+id+'.png'];
  return {id,url:svg||png,format:svg?'svg':'png',nativeWidth:native,nativeHeight:native,width,height,originX:.5,originY:icon?.5:1,groundOffsetY};

@@ -1,0 +1,124 @@
+{
+  "before": {
+    "model": {
+      "phase": "boss",
+      "elapsed": 0,
+      "hp": 6,
+      "kills": 0,
+      "bond": 0,
+      "attackCd": 0,
+      "dodgeCd": 0,
+      "skillCd": 0,
+      "bossHp": 2100,
+      "bossMax": 2100,
+      "message": "원형 낙하 / 십자 파동 — 예고 바깥으로!",
+      "runId": 1,
+      "attacks": 0,
+      "hits": 0,
+      "dodges": 0,
+      "skills": 0
+    },
+    "visual": {
+      "mode": "assets",
+      "loaded": [
+        "player-idle",
+        "player-move",
+        "player-attack",
+        "player-dodge",
+        "player-hurt",
+        "support-hachiware",
+        "support-usagi",
+        "mob-wisp",
+        "boss-ribbon-wisp",
+        "icon-heart",
+        "icon-bond"
+      ],
+      "missing": [],
+      "visibleImages": 3,
+      "fallbackEntities": 0,
+      "playerState": "player-idle"
+    }
+  },
+  "graphics": {
+    "model": {
+      "phase": "boss",
+      "elapsed": 0,
+      "hp": 6,
+      "kills": 0,
+      "bond": 0,
+      "attackCd": 0,
+      "dodgeCd": 0,
+      "skillCd": 0,
+      "bossHp": 2100,
+      "bossMax": 2100,
+      "message": "원형 낙하 / 십자 파동 — 예고 바깥으로!",
+      "runId": 1,
+      "attacks": 0,
+      "hits": 0,
+      "dodges": 0,
+      "skills": 0
+    },
+    "visual": {
+      "mode": "graphics",
+      "loaded": [
+        "player-idle",
+        "player-move",
+        "player-attack",
+        "player-dodge",
+        "player-hurt",
+        "support-hachiware",
+        "support-usagi",
+        "mob-wisp",
+        "boss-ribbon-wisp",
+        "icon-heart",
+        "icon-bond"
+      ],
+      "missing": [],
+      "visibleImages": 0,
+      "fallbackEntities": 3,
+      "playerState": "player-idle"
+    }
+  },
+  "missing": {
+    "model": {
+      "phase": "boss",
+      "elapsed": 0,
+      "hp": 6,
+      "kills": 0,
+      "bond": 0,
+      "attackCd": 0,
+      "dodgeCd": 0,
+      "skillCd": 0,
+      "bossHp": 2100,
+      "bossMax": 2100,
+      "message": "원형 낙하 / 십자 파동 — 예고 바깥으로!",
+      "runId": 1,
+      "attacks": 0,
+      "hits": 0,
+      "dodges": 0,
+      "skills": 0
+    },
+    "visual": {
+      "mode": "assets",
+      "loaded": [
+        "player-move",
+        "player-attack",
+        "player-dodge",
+        "player-hurt",
+        "support-hachiware",
+        "support-usagi",
+        "mob-wisp",
+        "boss-ribbon-wisp",
+        "icon-heart",
+        "icon-bond"
+      ],
+      "missing": [
+        "player-idle"
+      ],
+      "visibleImages": 2,
+      "fallbackEntities": 1,
+      "playerState": "player-idle"
+    }
+  },
+  "errors": []
+}

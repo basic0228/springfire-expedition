@@ -3,3 +3,4 @@
 :root .header-actions{flex-wrap:wrap;justify-content:flex-end}
 :root .hud-label{color:#c9c7df}
 :root .status-note{border-color:#a88d9d}
+:root .bond-icon{width:18px;height:18px;vertical-align:middle;margin-right:6px}

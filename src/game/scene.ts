@@ -8,6 +8,7 @@ export class Arena extends Phaser.Scene {
   model=new Combat();soundFx=new AudioEngine();paused=false;keys!:Record<string,Phaser.Input.Keyboard.Key>;
   presenter!:BattlePresenter;focusGuard?:FocusGuard;cleaned=false;lastSuspendReason='';
   static liveScenes=0;
+  graphicsOnly=false;
   onSnapshot:(s:Snapshot,paused:boolean)=>void=()=>{};lastPublish=0;mouseAttack=false;
   dodgeRequested=false;skillRequested=false;attackRequested=false;pauseRequested=false;
   constructor(){super('Arena');}
@@ -15,6 +16,7 @@ export class Arena extends Phaser.Scene {
   create(){
     this.cleaned=false;Arena.liveScenes++;
     this.presenter=new BattlePresenter(this);
+    this.presenter.forceGraphics=this.graphicsOnly;
     this.keys=this.input.keyboard!.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,J,K,SPACE,ESC') as Record<string,Phaser.Input.Keyboard.Key>;
     this.input.keyboard!.addCapture(['SPACE','UP','DOWN','LEFT','RIGHT']);
     this.input.keyboard!.on('keydown-SPACE',(event:KeyboardEvent)=>{if(!event.repeat&&this.model.active&&!this.paused)this.dodgeRequested=true;});

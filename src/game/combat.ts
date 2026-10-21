@@ -6,6 +6,8 @@ export type Effect = {kind:'attack'|'hit'|'dodge'|'bond'|'spawn';x:number;y:numb
 export type Event = 'attack'|'hit'|'dodge'|'bond'|'warning'|'clear'|'victory'|'defeat';
 export const RULES = {width:960,height:580,margin:48,playerRadius:16,speed:205,dodgeSpeed:580,dodgeDuration:.24,dodgeCooldown:1.15,hitInvulnerable:.9,attackCooldown:.4,attackRange:110,skillCooldown:12,normalMax:12,bossHp:2100,bossMinTime:75} as const;
 export const blankInput = ():Input => ({x:0,y:0,attack:false,dodge:false,skill:false});
+// A timer at its intended boundary is zero, not a floating-point extra tick.
+const countdown=(value:number,dt:number)=>{const remaining=value-dt;return remaining>1e-9?remaining:0;};
 export class Combat {
   phase:Phase='title'; elapsed=0; hp=6; kills=0; bond=0; attackCd=0; dodgeCd=0; skillCd=0; invulnerable=0; dodging=0;
   x=480;y=400;faceX=0;faceY=-1;dx=0;dy=-1; enemies:Enemy[]=[];hazards:Hazard[]=[];effects:Effect[]=[];
@@ -29,7 +31,7 @@ export class Combat {
   tick(dt:number,input:Input){
     this.events=[];if(!this.active)return;
     dt=Math.max(0,Math.min(.05,dt));this.elapsed+=dt;
-    for(const key of ['attackCd','dodgeCd','skillCd','invulnerable','dodging'] as const)this[key]=Math.max(0,this[key]-dt);
+    for(const key of ['attackCd','dodgeCd','skillCd','invulnerable','dodging'] as const)this[key]=countdown(this[key],dt);
     this.effects=this.effects.filter(e=>(e.life-=dt)>0);
     let x=input.x,y=input.y;const n=Math.hypot(x,y);if(n>0){x/=n;y/=n;this.faceX=x;this.faceY=y;}
     if(input.dodge&&this.dodgeCd<=0){
@@ -48,7 +50,7 @@ export class Combat {
       this.nextWave+=18;
     }
     for(const e of this.enemies){
-      e.vulnerable=Math.max(0,e.vulnerable-dt);e.next-=dt;
+      e.vulnerable=countdown(e.vulnerable,dt);e.next=countdown(e.next,dt);
       const d=Math.hypot(e.x-this.x,e.y-this.y);
       if(!e.boss&&d>70){e.x+=(this.x-e.x)/d*42*dt;e.y+=(this.y-e.y)/d*42*dt;}
       if(e.next<=0){
@@ -65,9 +67,9 @@ export class Combat {
       }
     }
     for(const h of this.hazards){
-      if(h.warn>0){h.warn-=dt;if(h.warn<=0){const owner=this.enemies.find(e=>e.id===h.owner);if(owner?.boss)owner.vulnerable=2.5;}else continue;}
-      h.active-=dt;
-      if(!h.hit&&this.contains(h)){
+      if(h.warn>0){h.warn=countdown(h.warn,dt);if(h.warn<=0){const owner=this.enemies.find(e=>e.id===h.owner);if(owner?.boss)owner.vulnerable=2.5;}else continue;}
+      h.active=countdown(h.active,dt);
+      if(h.active>0&&!h.hit&&this.contains(h)){
         if(this.invulnerable>0){if(this.dodging>0){this.bond=Math.min(100,this.bond+9);h.hit=true;}}
         else {h.hit=true;this.damage();}
       }

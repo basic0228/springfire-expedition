@@ -9,6 +9,7 @@ page.on('pageerror',e=>errors.push({type:'exception',message:String(e)}));
 page.on('console',m=>{if(m.type()==='error')errors.push({type:'console',message:m.text(),location:m.location()});});
 page.on('response',r=>{if(r.status()>=400)requests.push({url:r.url(),status:r.status()});});
 await page.goto(process.env.QA_URL||'http://127.0.0.1:4173');await page.waitForFunction(()=>window.__DEMO_STATE__?.canvasCount===1);
+await page.waitForFunction(()=>window.__DEMO_STATE__?.presentation?.loaded.length===11);
 await page.screenshot({path:OUT+'/final-title.png',fullPage:true});
 await page.getByRole('button',{name:'결계에 들어가기 →'}).click();
 await page.screenshot({path:OUT+'/final-guide.png',fullPage:true});

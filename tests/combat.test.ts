@@ -2,6 +2,31 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Combat,blankInput,RULES,type Hazard} from '../src/game/combat';
 const STEP=1/120;
+test('PQ01 active expiry minus one tick hits, exact expiry and next tick do not hit invisibly',()=>{
+ for(const kind of ['circle','row','column'] as const){
+  for(const remaining of [STEP*2,STEP,0]){
+   const m=isolated();m.hazards=[hazard(kind,{active:remaining})];m.tick(STEP,blankInput());
+   assert.equal(m.hp,remaining>STEP?5:6,kind+' active='+remaining);
+   if(remaining<=STEP)assert.equal(m.hazards.length,0);
+  }
+ }
+});
+test('PQ01 actual dodge, damage and skill expiry are probed with fresh hazards at minus/exact/plus tick',()=>{
+ for(const source of ['dodge','hit','skill'] as const){
+  const duration=source==='dodge'?RULES.dodgeDuration:source==='hit'?RULES.hitInvulnerable:.7;
+  const expiry=Math.ceil(duration/STEP);
+  for(const offset of [-1,0,1]){
+   const m=isolated();
+   if(source==='dodge')m.tick(STEP,{...blankInput(),dodge:true});
+   if(source==='skill'){m.bond=100;m.tick(STEP,{...blankInput(),skill:true});}
+   if(source==='hit'){m.hazards=[hazard('circle',{size:1000})];m.tick(STEP,blankInput());m.hazards=[];}
+   const hp=m.hp;
+   for(let i=0;i<expiry+offset-1;i++)m.tick(STEP,blankInput());
+   m.hazards=[hazard('circle',{id:200+offset,size:1000,x:m.x,y:m.y})];m.tick(STEP,blankInput());
+   assert.equal(m.hp,offset<0?hp:hp-1,source+' expiry offset '+offset+' remaining '+m.invulnerable);
+  }
+ }
+});
 function isolated(){const m=new Combat();m.begin();m.nextWave=Infinity;return m;}
 function hazard(kind:Hazard['kind'],overrides:Partial<Hazard>={}):Hazard{return {id:100,kind,x:480,y:400,size:50,warn:0,active:.5,hit:false,owner:0,...overrides};}
 test('PQ01 all three danger shapes include the exact player-radius boundary',()=>{

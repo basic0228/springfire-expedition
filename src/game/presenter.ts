@@ -66,7 +66,7 @@ export class BattlePresenter {
   draw(m:Combat,time:number){
     if(!this.ink)return;this.fallbacks=0;for(const layer of this.layers)layer.clear();for(const image of this.images.values())image.setVisible(false);let g=this.background;
     const moved=Math.hypot(m.x-this.lastX,m.y-this.lastY)>.01;this.lastX=m.x;this.lastY=m.y;
-    this.playerState=m.dodging>0?'player-dodge':m.effects.some(e=>e.kind==='hit')?'player-hurt':m.effects.some(e=>e.kind==='attack')?'player-attack':m.active&&moved?'player-move':'player-idle';
+    this.playerState=m.effects.some(e=>e.kind==='hit')?'player-hurt':m.dodging>0?'player-dodge':m.effects.some(e=>e.kind==='attack')?'player-attack':m.active&&moved?'player-move':'player-idle';
     g.fillGradientStyle(0x202544,0x202544,0x111c32,0x111c32,1);g.fillRect(0,0,960,580);
     for(let i=0;i<45;i++){const x=(i*139+35)%960,y=(i*91+33)%580;g.fillStyle(0xc5b9ef,.15+Math.sin(time*.0008+i)*.08);g.fillCircle(x,y,i%3===0?2:1);}
     g.lineStyle(2,0x9480ba,.3);g.strokeRoundedRect(33,66,894,475,60);

@@ -10,6 +10,7 @@ page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
 const responses=[];page.on('response',r=>{if(r.status()>=400)responses.push({url:r.url(),status:r.status()});});
 await page.goto(process.env.QA_URL||'http://127.0.0.1:4173');
 await page.waitForFunction(()=>window.__DEMO_STATE__?.canvasCount===1);
+await page.waitForFunction(()=>window.__DEMO_STATE__?.presentation?.loaded.length===11);
 await page.screenshot({path:OUT+'/01-title.png',fullPage:true});
 await page.getByRole('button',{name:'결계에 들어가기 →'}).click();
 await page.screenshot({path:OUT+'/02-guide.png',fullPage:true});
