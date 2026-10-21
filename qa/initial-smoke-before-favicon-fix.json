@@ -1,0 +1,346 @@
+{
+  "browser": "155.0.8059.85",
+  "initial": {
+    "phase": "battle",
+    "elapsed": 1.393913333333331,
+    "hp": 6,
+    "kills": 0,
+    "bond": 0,
+    "attackCd": 0,
+    "dodgeCd": 0,
+    "skillCd": 0,
+    "bossHp": 0,
+    "bossMax": 420,
+    "message": "붉은 원을 피하고 가까이서 스틱으로 반격하세요.",
+    "runId": 1,
+    "attacks": 0,
+    "hits": 0,
+    "dodges": 0,
+    "skills": 0,
+    "paused": false,
+    "x": 480,
+    "y": 400,
+    "invulnerable": 0,
+    "dodging": 0,
+    "pattern": 0,
+    "enemies": [
+      {
+        "id": 1,
+        "x": 224.2413337109178,
+        "y": 178.3424892161268,
+        "hp": 24,
+        "max": 24,
+        "next": 0.20608666666666878,
+        "boss": false,
+        "vulnerable": 0
+      },
+      {
+        "id": 2,
+        "x": 480,
+        "y": 198.54435999999995,
+        "hp": 24,
+        "max": 24,
+        "next": 0.8060866666666701,
+        "boss": false,
+        "vulnerable": 0
+      },
+      {
+        "id": 3,
+        "x": 735.7586662890853,
+        "y": 178.3424892161268,
+        "hp": 24,
+        "max": 24,
+        "next": 1.4060866666666731,
+        "boss": false,
+        "vulnerable": 0
+      }
+    ],
+    "hazards": [],
+    "canvasCount": 1
+  },
+  "moved": {
+    "phase": "battle",
+    "elapsed": 1.954093333333331,
+    "hp": 6,
+    "kills": 0,
+    "bond": 0,
+    "attackCd": 0,
+    "dodgeCd": 0,
+    "skillCd": 0,
+    "bossHp": 0,
+    "bossMax": 420,
+    "message": "붉은 원을 피하고 가까이서 스틱으로 반격하세요.",
+    "runId": 1,
+    "attacks": 0,
+    "hits": 0,
+    "dodges": 0,
+    "skills": 0,
+    "paused": false,
+    "x": 589.3716000000005,
+    "y": 400,
+    "invulnerable": 0,
+    "dodging": 0,
+    "pattern": 0,
+    "enemies": [
+      {
+        "id": 1,
+        "x": 243.35291298142104,
+        "y": 192.00984432621635,
+        "hp": 24,
+        "max": 24,
+        "next": 3.4481933333333354,
+        "boss": false,
+        "vulnerable": 0
+      },
+      {
+        "id": 2,
+        "x": 486.23854449255214,
+        "y": 220.92267329492086,
+        "hp": 24,
+        "max": 24,
+        "next": 0.24590666666667046,
+        "boss": false,
+        "vulnerable": 0
+      },
+      {
+        "id": 3,
+        "x": 720.2187045241956,
+        "y": 195.88987965499925,
+        "hp": 24,
+        "max": 24,
+        "next": 0.8459066666666735,
+        "boss": false,
+        "vulnerable": 0
+      }
+    ],
+    "hazards": [
+      {
+        "id": 4,
+        "kind": "circle",
+        "x": 519.9838833333331,
+        "y": 400,
+        "size": 58,
+        "warn": 0.5398600000000011,
+        "active": 0.22,
+        "hit": false,
+        "owner": 1
+      }
+    ],
+    "canvasCount": 1
+  },
+  "dodged": {
+    "phase": "battle",
+    "elapsed": 2.0474833333333304,
+    "hp": 6,
+    "kills": 0,
+    "bond": 0,
+    "attackCd": 0,
+    "dodgeCd": 1.0782833333333335,
+    "skillCd": 0,
+    "bossHp": 0,
+    "bossMax": 420,
+    "message": "붉은 원을 피하고 가까이서 스틱으로 반격하세요.",
+    "runId": 1,
+    "attacks": 0,
+    "hits": 0,
+    "dodges": 1,
+    "skills": 0,
+    "paused": false,
+    "x": 635.8006000000006,
+    "y": 400,
+    "invulnerable": 0.16828333333333342,
+    "dodging": 0.16828333333333342,
+    "pattern": 0,
+    "enemies": [
+      {
+        "id": 1,
+        "x": 246.7654839050659,
+        "y": 193.94235199242334,
+        "hp": 24,
+        "max": 24,
+        "next": 3.354803333333336,
+        "boss": false,
+        "vulnerable": 0
+      },
+      {
+        "id": 2,
+        "x": 488.4720143181481,
+        "y": 224.1392100348627,
+        "hp": 24,
+        "max": 24,
+        "next": 0.1525166666666706,
+        "boss": false,
+        "vulnerable": 0
+      },
+      {
+        "id": 3,
+        "x": 718.3798192045305,
+        "y": 199.34693104349014,
+        "hp": 24,
+        "max": 24,
+        "next": 0.7525166666666738,
+        "boss": false,
+        "vulnerable": 0
+      }
+    ],
+    "hazards": [
+      {
+        "id": 4,
+        "kind": "circle",
+        "x": 519.9838833333331,
+        "y": 400,
+        "size": 58,
+        "warn": 0.4464700000000013,
+        "active": 0.22,
+        "hit": false,
+        "owner": 1
+      }
+    ],
+    "canvasCount": 1
+  },
+  "paused": {
+    "phase": "battle",
+    "elapsed": 2.1355033333333298,
+    "hp": 6,
+    "kills": 0,
+    "bond": 0,
+    "attackCd": 0,
+    "dodgeCd": 0.9902633333333337,
+    "skillCd": 0,
+    "bossHp": 0,
+    "bossMax": 420,
+    "message": "붉은 원을 피하고 가까이서 스틱으로 반격하세요.",
+    "runId": 1,
+    "attacks": 0,
+    "hits": 0,
+    "dodges": 1,
+    "skills": 0,
+    "paused": true,
+    "x": 686.8522000000008,
+    "y": 400,
+    "invulnerable": 0.08026333333333337,
+    "dodging": 0.08026333333333337,
+    "pattern": 0,
+    "enemies": [
+      {
+        "id": 1,
+        "x": 250.07847024500813,
+        "y": 195.58188079178,
+        "hp": 24,
+        "max": 24,
+        "next": 3.2667833333333367,
+        "boss": false,
+        "vulnerable": 0
+      },
+      {
+        "id": 2,
+        "x": 491.0738392583493,
+        "y": 226.76080721425924,
+        "hp": 24,
+        "max": 24,
+        "next": 0.06449666666667056,
+        "boss": false,
+        "vulnerable": 0
+      },
+      {
+        "id": 3,
+        "x": 717.413655484126,
+        "y": 202.9063311838295,
+        "hp": 24,
+        "max": 24,
+        "next": 0.6644966666666738,
+        "boss": false,
+        "vulnerable": 0
+      }
+    ],
+    "hazards": [
+      {
+        "id": 4,
+        "kind": "circle",
+        "x": 519.9838833333331,
+        "y": 400,
+        "size": 58,
+        "warn": 0.35845000000000105,
+        "active": 0.22,
+        "hit": false,
+        "owner": 1
+      }
+    ],
+    "canvasCount": 1
+  },
+  "pausedAfter": {
+    "phase": "battle",
+    "elapsed": 2.1355033333333298,
+    "hp": 6,
+    "kills": 0,
+    "bond": 0,
+    "attackCd": 0,
+    "dodgeCd": 0.9902633333333337,
+    "skillCd": 0,
+    "bossHp": 0,
+    "bossMax": 420,
+    "message": "붉은 원을 피하고 가까이서 스틱으로 반격하세요.",
+    "runId": 1,
+    "attacks": 0,
+    "hits": 0,
+    "dodges": 1,
+    "skills": 0,
+    "paused": true,
+    "x": 686.8522000000008,
+    "y": 400,
+    "invulnerable": 0.08026333333333337,
+    "dodging": 0.08026333333333337,
+    "pattern": 0,
+    "enemies": [
+      {
+        "id": 1,
+        "x": 250.07847024500813,
+        "y": 195.58188079178,
+        "hp": 24,
+        "max": 24,
+        "next": 3.2667833333333367,
+        "boss": false,
+        "vulnerable": 0
+      },
+      {
+        "id": 2,
+        "x": 491.0738392583493,
+        "y": 226.76080721425924,
+        "hp": 24,
+        "max": 24,
+        "next": 0.06449666666667056,
+        "boss": false,
+        "vulnerable": 0
+      },
+      {
+        "id": 3,
+        "x": 717.413655484126,
+        "y": 202.9063311838295,
+        "hp": 24,
+        "max": 24,
+        "next": 0.6644966666666738,
+        "boss": false,
+        "vulnerable": 0
+      }
+    ],
+    "hazards": [
+      {
+        "id": 4,
+        "kind": "circle",
+        "x": 519.9838833333331,
+        "y": 400,
+        "size": 58,
+        "warn": 0.35845000000000105,
+        "active": 0.22,
+        "hit": false,
+        "owner": 1
+      }
+    ],
+    "canvasCount": 1
+  },
+  "errors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "responses": []
+}
