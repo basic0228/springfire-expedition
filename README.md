@@ -51,9 +51,29 @@ https://docs.phaser.io/api-documentation/3.90.0/class/scene
 백엔드·Spring·PostgreSQL·로그인·원격 저장·과금·분석 수집은 없습니다. 원문 이미지와 노래는 플레이 자산에 포함하지 않습니다. 프레임 좌표를 Vue 반응형 상태로 관리하지 않으며 HUD 읽기용 스냅샷만 제공합니다.
 
 ## 저장소·배포
-새 로컬 Git 저장소(main)를 초기화했습니다. remote 없음. basic0228 CLI 등록은 확인했으나 토큰 invalid로 인증 확인/원격 private 저장소 생성은 미완료. 연결된 기존 브라우저 세션도 제공되지 않았습니다. 원격 저장소 URL은 없습니다. 사용자 조작: GitHub CLI에서 basic0228 기존 계정으로 재인증한 뒤 계정 확인; 신규 토큰/권한 확대가 필요하면 별도 승인. 후보 이름 magical-chiikawa-action-demo.
+새 로컬 Git 저장소(main)에 구현 및 QA 결과를 커밋했습니다. remote 없음. basic0228 CLI 등록은 확인했으나 토큰 invalid로 인증 확인/원격 private 저장소 생성은 미완료. 연결된 기존 브라우저 세션도 제공되지 않았습니다. 원격 저장소 URL은 없습니다. 사용자 조작: GitHub CLI에서 basic0228 기존 계정으로 재인증한 뒤 계정 확인; 신규 토큰/권한 확대가 필요하면 별도 승인. 후보 이름 magical-chiikawa-action-demo.
 Railway는 향후 신규 환경 후보일 뿐 프로젝트·서비스·시연 URL을 만들지 않았습니다. 공개 배포·외부 연락 없음. 비공개 Git과 시연 URL 접근 제한은 별개입니다. 게임 전용 신규 환경만 사용합니다.
 
 ## 검토·운영
 docs/proposal-draft.html은 기획 초안, docs/proposal.html은 실제 결과를 반영하는 최종 내부 검토본입니다. 시연 영상은 미촬영입니다. 소개와 30–60초 시연 구성/피드백 양식은 보고서에 있습니다. 알려진 문제와 실제 브라우저 범위는 docs/QA.md에 표시합니다.
 
+
+
+## GitHub 기존 계정 재인증 — 사용자가 직접 수행
+현재 gh auth status는 github.com의 basic0228 기본 토큰이 invalid라고 보고합니다. 연결된 기존 브라우저 세션도 없습니다. 에이전트는 로그인·토큰 발급·권한 변경을 실행하지 않았습니다.
+
+1. Windows PowerShell에서 아래 명령으로 기존 계정의 웹 재인증을 시작합니다.
+   ```powershell
+   gh auth login --hostname github.com --web
+   ```
+2. CLI가 표시하는 일회용 코드를 사용자가 직접 확인하고, 안내된 GitHub 브라우저 화면에 입력합니다. 브라우저에 로그인한 계정이 **basic0228**인지 확인합니다. 다른 계정이면 basic0228로 전환합니다.
+3. Git 전송 방식 질문이 나오면 현재 사용 중인 HTTPS 방식을 유지합니다. SSH 키 생성/업로드나 추가 scope 옵션은 선택하지 않습니다. 브라우저에 표시되는 요청 권한을 확인하고, 기존 권한을 넘어서는 확대나 신규 자격증명 수동 생성이 필요하면 별도 승인 후 진행합니다. 토큰을 대화나 문서에 붙여 넣지 않습니다.
+4. 재인증을 완료한 뒤 아래 읽기 명령으로 성공과 계정을 확인합니다.
+   ```powershell
+   gh auth status --hostname github.com
+   gh api user --jq .login
+   ```
+   마지막 출력이 **basic0228**이고 상태가 정상이어야 합니다. 인증 완료 사실만 알려주면 됩니다.
+5. 이 절차에서는 저장소 생성·푸시·배포를 수행하지 않습니다. 원격 비공개 저장소와 외부 시연 URL은 현재 모두 없습니다.
+
+명령과 절차는 이 PC에 설치된 gh auth login --help 및 gh auth status 출력으로 확인했습니다. 인증정보 저장은 GitHub CLI의 사용자 재인증 과정에서 처리되며, 에이전트가 자격증명을 직접 만들거나 변경하지 않습니다.
