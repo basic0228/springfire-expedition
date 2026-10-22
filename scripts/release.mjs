@@ -1,14 +1,17 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {spawnSync} from 'node:child_process';
-import {REQUIRED,sha256,readJson,writeJson,git,sourceState,runtime,inventory,makeManifest,verifyManifest,httpCheck,diagnoseMock,rollbackCheck,withServer} from './release-lib.mjs';
+import {REQUIRED,sha256,readJson,writeJson,git,sourceState,runtime,inventory,makeManifest,verifyManifest,httpCheck,diagnoseMock,rollbackCheck,withServer,runQuietChild} from './release-lib.mjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const [command,...args]=process.argv.slice(2);
 const npmCli=process.env.npm_execpath||path.join(path.dirname(process.execPath),'node_modules/npm/bin/npm-cli.js');
-function npmRun(args,inherit=true) {
-  return spawnSync(process.execPath,[npmCli,...args],{cwd:root,stdio:inherit?'inherit':'pipe',encoding:'utf8',windowsHide:true});
+function npmRun(args,versionProbe=false) {
+  const env={...process.env};
+  for(const key of Object.keys(env))if(key.toLowerCase()==='npm_config_logs_max')delete env[key];
+  // Suppress npm's own debug-log persistence as well as the wrapper's output forwarding.
+  env.npm_config_logs_max='0';
+  return runQuietChild(process.execPath,[npmCli,...args],{cwd:root,env,versionProbe});
 }
 function privateOutput(value) {
   const result=path.resolve(root,value),allowed=path.join(root,'.release')+path.sep;
@@ -22,14 +25,17 @@ async function validate() {
   const out=privateOutput('.release/runs/'+new Date().toISOString().replaceAll(':','-')+'-'+process.pid);
   fs.mkdirSync(out,{recursive:true});
   const before=sourceState(root), checks=[];
-  const version=npmRun(['--version'],false);
-  const environment=runtime(version.status===0?version.stdout.trim():'UNKNOWN');
+  const version=npmRun(['--version'],true);
+  const environment=runtime(version.npmVersion);
   let files=[],httpResults=null,failed=false;
   const run=(name,argv)=>{
     const startedAt=new Date().toISOString(),start=Date.now();
+    console.log(name+': RUNNING (child output discarded)');
     const result=npmRun(argv);
     const check={name,command:['npm',...argv],startedAt,finishedAt:new Date().toISOString(),durationMs:Date.now()-start,
-      status:result.status===0?'PASS':'FAIL',exitCode:result.status??1};
+      status:result.exitCode===0?'PASS':'FAIL',exitCode:result.exitCode,
+      childOutcome:result.outcome,summary:result.summary,outputPolicy:result.outputPolicy};
+    console.log(name+': '+check.status+' (exit '+check.exitCode+'; '+result.summary+')');
     checks.push(check);if(check.status==='FAIL')failed=true;
   };
   // npm ci enforces package-lock.json; ignore dependency lifecycle scripts intentionally.
@@ -52,7 +58,7 @@ async function validate() {
       fs.cpSync(dist,build,{recursive:true,errorOnExist:true,force:false});
       if(JSON.stringify(inventory(build))!==JSON.stringify(files))throw new Error('Snapshot mismatch');
       checks.push({name:'package-scan',status:'PASS',exitCode:0});
-      httpResults=await httpCheck(build);
+      httpResults=await httpCheck(build,files);
       if(JSON.stringify(before)!==JSON.stringify(sourceState(root)))throw new Error('Source changed during verification');
       checks.push({name:'local-http',status:'PASS',exitCode:0});
     } catch(error) {
@@ -101,11 +107,12 @@ async function main() {
     console.log('Tracked inventory written: '+assets.length+' files; IP/publication approval UNCONFIRMED');return;
   }
   if(command==='serve'&&args.length===2) {
-    verifyManifest(args[0],readJson(args[1]));
+    const manifest=readJson(args[1]);
+    verifyManifest(args[0],manifest);
     return withServer(args[0],async url=>{
       console.log('Own temporary loopback server: '+url+' (Ctrl+C to stop; manual smoke checklist in docs/RELEASE-READINESS.md)');
       await new Promise(resolve=>process.once('SIGINT',resolve));
-    });
+    },manifest.files);
   }
   throw new Error('See docs/RELEASE-READINESS.md for command usage');
 }

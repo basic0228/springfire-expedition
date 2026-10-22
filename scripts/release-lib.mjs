@@ -36,6 +36,20 @@ export function sourceState(cwd) {
 export function runtime(npmVersion='NOT_RUN') {
   return {node:process.version, npm:npmVersion, platform:process.platform, arch:process.arch, osRelease:os.release()};
 }
+export function runQuietChild(executable,args,{cwd,env=process.env,timeoutMs=600000,maxOutputBytes=262144,versionProbe=false}={}) {
+  // Bounded transient buffers are discarded. Never return, print or persist child text.
+  const r=spawnSync(executable,args,{cwd,env,stdio:['ignore','pipe','pipe'],encoding:'utf8',
+    timeout:timeoutMs,maxBuffer:maxOutputBytes,killSignal:'SIGTERM',windowsHide:true});
+  const outcome=r.error?.code==='ENOBUFS'?'OUTPUT_LIMIT':r.error?.code==='ETIMEDOUT'?'TIMEOUT':
+    r.error?'START_FAILED':r.signal?'TERMINATED':r.status===0?'COMPLETED':'NONZERO_EXIT';
+  const exitCode=outcome==='COMPLETED'?0:Number.isInteger(r.status)&&r.status!==0?r.status:1;
+  const summaries={COMPLETED:'Child completed; output discarded',NONZERO_EXIT:'Child failed; output discarded',
+    OUTPUT_LIMIT:'Child output limit exceeded; child terminated',TIMEOUT:'Child time limit exceeded; child terminated',
+    START_FAILED:'Child could not start',TERMINATED:'Child terminated before completion'};
+  // npm version is a typed value, not arbitrary probe output. stderr is always discarded.
+  const npmVersion=versionProbe&&exitCode===0&&/^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(r.stdout?.trim()||'')?r.stdout.trim():'UNKNOWN';
+  return {exitCode,outcome,summary:summaries[outcome],...(versionProbe?{npmVersion}:{}),outputPolicy:'DISCARDED'};
+}
 const forbidden = /^(?:\.env.*|\.git|node_modules|\.npmrc|\.netrc|\.aws|\.ssh|credentials(?:\..*)?|id_rsa|id_ed25519)$/i;
 const allowedExtensions = new Set(['.html','.js','.css','.svg','.png','.jpg','.jpeg','.webp','.gif','.ico','.woff','.woff2','.ttf','.json','.txt']);
 // Heuristics supplement a strict file allowlist; findings never contain matched values.
@@ -95,25 +109,65 @@ export function verifyManifest(root, manifest, {requireValidated=true}={}) {
   return {artifactIntegrity:'PASS',technicalValidation:manifest.technicalValidation,fileCount:files.length,artifactSetSha256:manifest.artifactSetSha256};
 }
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.json':'application/json'};
-export async function withServer(root, fn) {
-  root=path.resolve(root);
-  inventory(root);
-  const server=http.createServer((req,res)=>{
+export async function withServer(root, fn, expectedFiles=inventory(root)) {
+  const actual=inventory(root);
+  if(JSON.stringify(actual)!==JSON.stringify(expectedFiles))throw new Error('HTTP snapshot does not match expected file set');
+  root=fs.realpathSync(root);
+  // Copy entries so callers cannot expand the allowlist while the server is running.
+  const allowed=new Map(expectedFiles.map(f=>[f.path,{...f}]));
+  if(allowed.size!==expectedFiles.length)throw new Error('Duplicate HTTP snapshot path');
+  async function checkPath(file,relative) {
+    let part=root;
+    for(const segment of ['',...relative.split('/')]) {
+      if(segment)part=path.join(part,segment);
+      if((await fs.promises.lstat(part)).isSymbolicLink())throw Object.assign(new Error('Snapshot path denied'),{code:'SNAPSHOT_PATH'});
+    }
+    const real=await fs.promises.realpath(file);
+    if(!real.startsWith(root+path.sep))throw Object.assign(new Error('Snapshot path denied'),{code:'SNAPSHOT_PATH'});
+  }
+  const server=http.createServer(async (req,res)=>{
+    const reject=(status,message)=>res.writeHead(status,{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store'}).end(message);
+    if(!['GET','HEAD'].includes(req.method)){reject(405,'Method not allowed');return;}
     let pathname;
-    try { pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname); } catch { res.writeHead(400).end(); return; }
-    const file=path.resolve(root,'.'+(pathname==='/'?'/index.html':pathname));
-    if (!file.startsWith(root+path.sep)) { res.writeHead(403).end(); return; }
-    fs.readFile(file,(err,data)=>{
-      if (err) { res.writeHead(404,{'Cache-Control':'no-store'}).end('Not found'); return; }
-      res.writeHead(200,{'Content-Type':mime[path.extname(file)]||'application/octet-stream','Cache-Control':'no-store'}).end(data);
-    });
+    try { pathname=decodeURIComponent(req.url.split(/[?#]/,1)[0]); } catch { reject(400,'Invalid path');return; }
+    if(!pathname.startsWith('/')||pathname.includes('\0')){reject(400,'Invalid path');return;}
+    const relative=pathname==='/'?'index.html':pathname.slice(1);
+    if(pathname.includes('\\')||pathname.includes(':')||relative.split('/').some(s=>!s||s.startsWith('.'))) {
+      reject(403,'Snapshot path denied');return;
+    }
+    const entry=allowed.get(relative);
+    if(!entry){reject(404,'Not found');return;}
+    const file=path.join(root,...relative.split('/'));
+    let handle;
+    try {
+      await checkPath(file,relative);
+      handle=await fs.promises.open(file,'r');
+      const stat=await handle.stat();
+      if(!stat.isFile()||stat.size!==entry.bytes)throw new Error('Snapshot integrity failure');
+      // Read at most the expected size plus one byte; growth cannot allocate an unbounded response.
+      const buffer=Buffer.alloc(entry.bytes+1);let length=0;
+      while(length<buffer.length) {
+        const {bytesRead}=await handle.read(buffer,length,buffer.length-length,null);
+        if(!bytesRead)break;
+        length+=bytesRead;
+      }
+      const data=buffer.subarray(0,length);
+      if(length!==entry.bytes||sha256(data)!==entry.sha256)throw new Error('Snapshot integrity failure');
+      await checkPath(file,relative);
+      // This is the exact checked buffer, never a second read after verification.
+      res.writeHead(200,{'Content-Type':mime[path.extname(relative)]||'application/octet-stream',
+        'Content-Length':data.length,'Cache-Control':'no-store'}).end(req.method==='HEAD'?undefined:data);
+    } catch(error) {
+      const status=['ENOENT','ENOTDIR'].includes(error.code)?404:error.code==='SNAPSHOT_PATH'?403:409;
+      reject(status,status===404?'Not found':status===403?'Snapshot path denied':'Snapshot integrity failure');
+    } finally { if(handle)await handle.close(); }
   });
   await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve);});
   try { return await fn('http://127.0.0.1:'+server.address().port); }
   finally { server.closeAllConnections(); await new Promise(resolve=>server.close(resolve)); }
 }
-export async function httpCheck(root) {
-  const files=inventory(root);
+export async function httpCheck(root,expectedFiles=inventory(root)) {
+  const files=expectedFiles.map(f=>({...f}));
   return withServer(root,async base=>{
     const results=[];
     for (const entry of files) {
@@ -133,7 +187,7 @@ export async function httpCheck(root) {
     if(response.status!==404) throw new Error('Missing asset must return 404, not SPA fallback');
     results.push({path:'/',expected:200,status:home.status,hashMatches:true},{path:missing,expected:404,status:response.status});
     return {scope:'temporary loopback server; no JavaScript/game execution',results};
-  });
+  },files);
 }
 export function diagnoseMock(event) {
   // Intentionally no arbitrary message, stack, URL query, user identifier or event payload.
@@ -152,7 +206,7 @@ export async function rollbackCheck(currentRoot,currentManifest,stableRoot,stabl
   const report={createdAt:new Date().toISOString(),selected:'previous-stable-local-candidate',
     current:{commit:currentManifest.source.commit,...currentResult},stable:{commit:stableManifest.source.commit,...stableResult},
     identicalArtifacts:currentManifest.artifactSetSha256===stableManifest.artifactSetSha256,
-    fileSelection:'PASS',localHttp:await httpCheck(stable),manualGameSmoke:'NOT_RUN',externalPlatformRollback:'NOT_RUN',
+    fileSelection:'PASS',localHttp:await httpCheck(stable,stableManifest.files),manualGameSmoke:'NOT_RUN',externalPlatformRollback:'NOT_RUN',
     limitation:'Read-only selection rehearsal. Stability is an operator designation; no live pointer or external platform was changed.'};
   writeJson(output,report);
   return report;
