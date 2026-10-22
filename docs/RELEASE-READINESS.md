@@ -31,6 +31,14 @@ node scripts/release.mjs check dist .release/unreviewed.json --hash-only
 
 ## 패키징과 권리 근거
 
+Windows 제한 실행 환경에서 기본 Vite config bundling이 상위 디렉터리 읽기 `Access is denied`로 실패할 때는 설치된 Vite 6.3.1의 내장 runner를 명시적으로 선택할 수 있다:
+
+```powershell
+node scripts/release.mjs validate --offline --config-loader-runner
+```
+
+이는 기존 `npm run build`에 `-- --configLoader runner`만 전달한다. 게임 소스나 Vite 설정 파일을 변경하지 않는다. 실제 사용한 명령은 manifest에 남는다. 계정/권한/전역 Git trust 변경은 하지 않는다. PowerShell npm wrapper의 인자 전달 차이를 피하려면 offline 검증은 위 Node 직접 실행 형식을 사용한다.
+
 패키징 대상은 검증된 `build/` 내용뿐이다. 소스/qa/manifest 자체/lockfile/node_modules/.git/.env는 배포 디렉터리에 넣지 않는다. 확장자 allowlist를 사용하며 credential 파일, 모든 `.env*`(example 포함), `.npmrc`, 키 파일, symlink/junction, 소스맵을 거부한다. 알려진 token/private key/비밀 할당/credential URL 패턴도 검사하고 오류에는 rule 이름만 출력한다. 알려진 패턴 검사이므로 모든 형태의 비밀 탐지를 보장하지 않는다. 실제 배포 전 담당자가 최종 정적 산출물을 검토한다. Vite의 공개 환경변수로도 비밀을 넣지 않는다.
 
 ```powershell

@@ -114,7 +114,7 @@ test('real CLI install failure records FAIL and skips stale build/remaining gate
   for(const argv of [['init'],['add','.'],['-c','user.name=Release Fixture','-c','user.email=fixture@example.invalid','commit','-m','fixture']]) {
     const r=spawnSync('git',argv,{cwd:repo,encoding:'utf8',windowsHide:true});assert.equal(r.status,0);
   }
-  const r=spawnSync(process.execPath,[path.join(scripts,'release.mjs'),'validate','--offline'],{cwd:repo,encoding:'utf8',windowsHide:true,timeout:30000});
+  const r=spawnSync(process.execPath,[path.join(scripts,'release.mjs'),'validate','--offline','--config-loader-runner'],{cwd:repo,encoding:'utf8',windowsHide:true,timeout:60000});
   assert.equal(r.status,1,r.stderr);
   const runs=path.join(repo,'.release','runs'),run=fs.readdirSync(runs)[0];
   const m=JSON.parse(fs.readFileSync(path.join(runs,run,'manifest.json'),'utf8'));

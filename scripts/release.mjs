@@ -18,7 +18,7 @@ function privateOutput(value) {
   return result;
 }
 async function validate() {
-  if(args.some(a=>a!=='--offline')) throw new Error('Usage: release:verify [-- --offline]');
+  if(args.some(a=>!['--offline','--config-loader-runner'].includes(a))) throw new Error('Usage: node scripts/release.mjs validate [--offline] [--config-loader-runner]');
   const out=privateOutput('.release/runs/'+new Date().toISOString().replaceAll(':','-')+'-'+process.pid);
   fs.mkdirSync(out,{recursive:true});
   const before=sourceState(root), checks=[];
@@ -36,7 +36,7 @@ async function validate() {
   run('lockfile-install',['ci','--ignore-scripts','--no-audit','--no-fund','--cache','.npm-cache',...(args.includes('--offline')?['--offline']:[])]);
   if(!failed)run('typecheck',['run','typecheck']);
   if(!failed)run('unit',['test']);
-  if(!failed)run('production-build',['run','build']);
+  if(!failed)run('production-build',['run','build',...(args.includes('--config-loader-runner')?['--','--configLoader','runner']:[])]);
   if(!failed) {
     try {
       const after=sourceState(root);
