@@ -102,3 +102,6 @@ docs/proposal-draft.html은 기획 초안, docs/proposal.html은 실제 결과�
 
 ## Edge 최종 판정 구분
 Edge 전체 하네스 최종 판정: FAIL (collector assertion). 189.65초 승리/HP6/스킬12 및 패배·재시작5회는 기능 관찰 증거이며 전체 PASS를 뜻하지 않는다. URL 쿼리 수집과 후처리 오류를 고친 별도 무음 Edge smoke만 최종 exit0 PASS이다. 독립 Chrome 완주가 필수 완주 기준의 근거이며 Edge 전체를 재실행하지 않았다.
+
+## 로컬 릴리즈 준비
+[명령과 검증 범위](docs/RELEASE-READINESS.md)를 참고하세요. 기술 검사 PASS와 공개 출시 승인은 별개입니다. 외부 배포/CI 등록/수집 endpoint는 추가하지 않았습니다.

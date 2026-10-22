@@ -4,6 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "typecheck": "vue-tsc --noEmit",
+    "release:verify": "node scripts/release.mjs validate",
+    "test:release": "node --test tests/release-tools.test.mjs",
     "dev": "vite --host 127.0.0.1",
     "build": "vue-tsc --noEmit && vite build",
     "preview": "vite preview --host 127.0.0.1",
