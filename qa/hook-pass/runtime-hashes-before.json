@@ -1,0 +1,9 @@
+{
+  "utc": "2026-10-22T00:09:36.801Z",
+  "runtimeCommit": "3cb4f456efc3b7c73430b02efd8cfcf392f9104b",
+  "files": {
+    "src/game/combat.ts": "68dfa643bd61c630e0d8b9cf4e2467a7d7b1c0b1cfac740be7ee90cddac1b767",
+    "dist-hook/assets/index-Au63MRs5.css": "7d9f13f3b5b8390ca42f8d68f6ad2e229df2bdc8b70d9fdb341fa8da59e6f0d6",
+    "dist-hook/assets/index-DlU7fyVv.js": "4c1094d5b2a485b5ffb6e996344be9bb2263e58521229261e76ead0479e837fd"
+  }
+}
