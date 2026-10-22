@@ -1,3 +1,5 @@
+> 첫 조우 개선 로컬 후보 · feature/first-victory-pass · [변경 수치/팀별 업무/자체 QA](FIRST-VICTORY.md). 단위39/39·타입/별도빌드·무음 자동완주188.93초·재시작5/수명10·일반/보스5해상도 회귀 완료. 독립 QA 전이며 원격/main/배포/Library 변경 없음. 이전 기록은 아래 보존합니다.
+
 > 2026-10-22 로컬 표시 개선 후보: feature/review-clarity-pass · [이번 자체 검증과 제한](REVIEW-CLARITY.md). 단위33/33, 타입/빌드, 무음 Chrome 승리188.54초 및 패배/재시작5회 통과. 기존 hook4175/빌드는 보존하며 새 production4177은 독립 QA 인계 전입니다. 아래 이전 기록과 구분합니다. 원격 push/업로드/병합/배포 없음.
 
 # 최신 2차 QA
