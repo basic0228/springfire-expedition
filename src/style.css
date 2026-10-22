@@ -13,3 +13,6 @@
 @media(max-width:1050px){.keyart-dialog{max-width:850px;padding:18px;gap:17px}.menu-copy h2{font-size:27px}}
 @media(max-width:600px){.keyart-dialog{display:block}.menu-art{display:none}.intro-trio{height:85px;gap:5px}.intro-trio img{width:52px;height:52px}.intro-trio img:nth-of-type(2){width:66px;height:66px}.intro-dialog h2{font-size:22px}.intro-actions{gap:5px;flex-wrap:wrap}.support-slot{flex-basis:78px;width:78px;height:45px}.support-portraits img{width:30px;height:30px}.support-portraits{height:30px}.support-slot b{font-size:9px}.bottom-hud{gap:10px}}
 @media(prefers-reduced-motion:reduce){.intro-trio *,.support-slot.is-active .support-portraits{animation:none!important}}
+/* Reserve vertical space for HP, boss bar and the fixed friend slot at PC heights. */
+@media(min-width:601px) and (min-height:700px){.arena-wrap{max-height:calc(100dvh - 330px)}}
+.intro-dialog{padding:18px}.intro-dialog h2{font-size:24px;margin:10px 0 4px}.intro-trio{height:84px;gap:10px}.intro-trio img{width:66px;height:66px}.intro-trio img:nth-of-type(2){width:78px;height:78px}.intro-dialog p{font-size:12px;line-height:1.5;margin:6px 0}.intro-dialog>small{font-size:9px;margin-top:6px}.intro-actions{margin-top:8px}.intro-actions .primary{padding:11px 18px}

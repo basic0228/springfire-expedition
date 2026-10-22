@@ -1,0 +1,1 @@
+{"command":"npx vue-tsc --noEmit","exitCode":0,"evidence":"Final build shell only invoked Vite after vue-tsc exit0; successful build is recorded in build-final.txt. The silent typecheck produced no stdout file."}

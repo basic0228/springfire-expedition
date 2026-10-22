@@ -24,15 +24,21 @@ try{
  const before=await read();await page.waitForTimeout(350);let s=await read();assert.equal(s.elapsed,0);assert.equal(s.enemies.length,0);assert.equal(s.runId,0);await capture(page,'intro');
  await page.evaluate(()=>window.dispatchEvent(new Event('blur')));await page.waitForFunction(()=>window.__DEMO_STATE__.hookPresentation.mode==='intro-paused');
  const frozen=await read();await page.waitForTimeout(2100);s=await read();assert.equal(s.elapsed,0);assert.equal(s.enemies.length,0);assert.equal(s.hookPresentation.introElapsed,frozen.hookPresentation.introElapsed);await capture(page,'intro-suspended');checks.syntheticBlur={clockFrozen:true,battleNotStarted:true,nativeOS:'NOT RUN; synthetic blur only'};
+ await page.getByRole('button',{name:'연출 계속하기',exact:true}).click();await page.waitForTimeout(100);
+ await page.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>true});document.dispatchEvent(new Event('visibilitychange'));});await page.waitForFunction(()=>window.__DEMO_STATE__.lastSuspendReason==='document-hidden');
+ const hidden=await read();await page.waitForTimeout(350);assert.equal((await read()).hookPresentation.introElapsed,hidden.hookPresentation.introElapsed);
+ await page.evaluate(()=>{delete document.hidden;document.dispatchEvent(new Event('visibilitychange'));});await page.waitForTimeout(200);assert.equal((await read()).hookPresentation.mode,'intro-paused');assert.equal((await read()).elapsed,0);await capture(page,'intro-visibility-paused');checks.syntheticVisibility={clockFrozen:true,visibleDoesNotAutoResume:true,nativeOS:'NOT RUN; synthetic document.hidden override/event'};
  // Presses made before the run may not become actions after skip.
  for(const key of ['w','j','k','Space'])await page.keyboard.down(key);
  await page.keyboard.press('Enter');await page.waitForFunction(()=>window.__DEMO_STATE__.phase==='battle');
+ const nextFrame=await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>resolve({phase:window.__DEMO_STATE__.phase,runId:window.__DEMO_STATE__.runId}))));assert.equal(nextFrame.phase,'battle');assert.equal(nextFrame.runId,1);checks.skipNextFrame=nextFrame;
  const entered=await read();await page.waitForTimeout(250);s=await read();assert.equal(s.runId,1);assert.equal(s.x,480);assert.equal(s.y,400);assert.equal(s.attacks,0);assert.equal(s.dodges,0);assert.equal(s.skills,0);assert.equal(s.hookPresentation.cutinRemaining,0);
  for(const key of ['w','j','k','Space'])await page.keyboard.up(key);
  await page.keyboard.press('Enter');await page.waitForTimeout(60);assert.equal((await read()).runId,1);
  await page.keyboard.down('d');await page.waitForTimeout(250);await page.keyboard.up('d');assert.ok((await read()).x>480);
  await page.keyboard.press('j');await page.waitForFunction(()=>window.__DEMO_STATE__.attacks>0);await page.keyboard.press('Space');await page.waitForFunction(()=>window.__DEMO_STATE__.dodges>0);await page.keyboard.press('k');assert.equal((await read()).skills,0);assert.equal((await read()).hookPresentation.cutinRemaining,0);
  checks.skip={before,entered,afterHeld:s,beginOnce:true,heldInputSuppressed:true,freshInputWorks:true,rejectedKNoCutin:true};await capture(page,'battle-after-skip');
+ const slotLayouts=[];for(const viewport of [{width:1366,height:900},{width:1024,height:768}]){await page.setViewportSize(viewport);const box=await page.locator('.support-slot').evaluate(e=>{const r=e.getBoundingClientRect();return {top:r.top,bottom:r.bottom,left:r.left,right:r.right,width:innerWidth,height:innerHeight};});assert.ok(box.top>=0&&box.bottom<=box.height&&box.left>=0&&box.right<=box.width);slotLayouts.push({viewport,...box});}checks.reservedSlotInsideViewport=slotLayouts;
  await page.waitForFunction(()=>window.__DEMO_STATE__.phase==='defeat',null,{timeout:45000});await capture(page,'defeat');
  await page.locator('.result-overlay .primary').click();await page.waitForFunction(()=>window.__DEMO_STATE__.phase==='battle');s=await read();assert.equal(s.runId,2);assert.equal(s.hp,6);assert.equal(s.hookPresentation.screen,'game');assert.equal(s.hookPresentation.introElapsed,entered.hookPresentation.introElapsed);assert.equal(s.hookPresentation.firstSkillSeen,false);checks.restartNoIntro=true;
  // New page/session gets exactly one automatic intro, while elapsed remains zero until begin.

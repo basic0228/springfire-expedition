@@ -68,8 +68,8 @@ while(Date.now()-wallStart<360000){
   await page.waitForFunction(n=>window.__DEMO_STATE__.skills>n&&window.__DEMO_STATE__.hookPresentation.cutinRemaining>0,oldSkills);
   const before=await read();const direction=before.x>480?'a':'d';await keys(new Set(['j',direction]));await page.waitForTimeout(100);const after=await read();
   assert.ok(after.elapsed>before.elapsed);assert.ok(Math.abs(after.x-before.x)>1);assert.equal(after.skills,oldSkills+1);
-  const layout=await page.evaluate(()=>{const slot=document.querySelector('.support-slot').getBoundingClientRect(),canvas=document.querySelector('canvas').getBoundingClientRect(),hud=document.querySelector('.hud').getBoundingClientRect(),meter=document.querySelector('.bond').getBoundingClientRect();const intersect=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;return {visible:slot.width>0&&slot.height>0,outsideCanvas:!intersect(slot,canvas),outsideHUD:!intersect(slot,hud),outsideMeter:!intersect(slot,meter),viewport:innerWidth};});
-  assert.equal(layout.visible,true);assert.equal(layout.outsideCanvas,true);assert.equal(layout.outsideHUD,true);assert.equal(layout.outsideMeter,true);assert.equal(layout.viewport,1024);
+  const layout=await page.evaluate(()=>{const slot=document.querySelector('.support-slot').getBoundingClientRect(),canvas=document.querySelector('canvas').getBoundingClientRect(),hud=document.querySelector('.hud').getBoundingClientRect(),meter=document.querySelector('.bond').getBoundingClientRect();const intersect=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;return {visible:slot.width>0&&slot.height>0,insideViewport:slot.top>=0&&slot.bottom<=innerHeight&&slot.left>=0&&slot.right<=innerWidth,outsideCanvas:!intersect(slot,canvas),outsideHUD:!intersect(slot,hud),outsideMeter:!intersect(slot,meter),viewport:innerWidth,slotBottom:slot.bottom,viewportHeight:innerHeight};});
+  assert.equal(layout.visible,true);assert.equal(layout.insideViewport,true);assert.equal(layout.outsideCanvas,true);assert.equal(layout.outsideHUD,true);assert.equal(layout.outsideMeter,true);assert.equal(layout.viewport,1024);
   checks.firstCutin={beforeRemaining:before.hookPresentation.cutinRemaining,afterRemaining:after.hookPresentation.cutinRemaining,elapsedAdvanced:after.elapsed-before.elapsed,moved:after.x-before.x,layout};
   await page.screenshot({path:OUT+'/bond.png',fullPage:true});savedBond=true;
  }
@@ -78,6 +78,11 @@ while(Date.now()-wallStart<360000){
 }
 await keys(new Set());s=await read();const completed=s;
 await page.screenshot({path:OUT+'/result-'+s.phase+'.png',fullPage:true});
+if(s.phase==='victory'){
+ const art=await page.locator('.key-art').evaluate(img=>{const r=img.getBoundingClientRect(),scale=Math.max(r.width/img.naturalWidth,r.height/img.naturalHeight),w=r.width/scale,h=r.height/scale;const d=document.querySelector('.result-overlay .dialog').getBoundingClientRect(),a=document.querySelector('.arena-wrap').getBoundingClientRect();return {sourceWidth:img.naturalWidth,sourceHeight:img.naturalHeight,x:(img.naturalWidth-w)/2,y:(img.naturalHeight-h)/2,w,h,dialogFits:d.top>=a.top&&d.bottom<=a.bottom&&d.left>=a.left&&d.right<=a.right};});
+ assert.equal(art.sourceWidth,1672);assert.ok(art.x<=1672*.20&&art.x+art.w>=1672*.80);assert.ok(art.y<=941*.15&&art.y+art.h>=941*.77);assert.equal(art.dialogFits,true);checks.victoryKeyArt=art;
+ const beforeFallback=await read();await page.locator('.key-art').evaluate(img=>{img.src='data:image/png;base64,bm90LWFuLWltYWdl';});await page.waitForSelector('[data-keyart=fallback]');const afterFallback=await read();assert.equal(afterFallback.elapsed,beforeFallback.elapsed);assert.equal(afterFallback.hp,beforeFallback.hp);checks.victoryImageFailureFallback=true;await page.screenshot({path:OUT+'/victory-keyart-fallback.png',fullPage:true});
+}
 checks.normalToBoss=s.pattern>=2;checks.bossPatterns=savedCircle&&savedCross;checks.bond=s.skills>0;
 checks.victory=s.phase==='victory';
 console.log('RESULT',s.phase,s.elapsed,s.hp,s.bossHp);
