@@ -1,0 +1,11 @@
+{
+  "scope": "read-only copy of previous local review artifact",
+  "originalBuildCommit": "NOT_INFERRED",
+  "reviewedSourceBaseline": "a75d26c6cb4b8191b19b25992f99b172dfcd8a00",
+  "copyIntegrity": "PASS",
+  "fileCount": 18,
+  "artifactSetSha256": "0f8000b3f999f7493077183f391e2502bfe1bb27d88adfada55ea2a70310ff12",
+  "technicalValidation": "NOT_RUN",
+  "manualGameSmoke": "NOT_RUN",
+  "externalRollback": "NOT_RUN"
+}

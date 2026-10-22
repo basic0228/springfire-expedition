@@ -1,0 +1,147 @@
+{
+  "createdAt": "2026-10-22T10:08:01.882Z",
+  "selected": "previous-stable-local-candidate",
+  "current": {
+    "commit": "7327e446b7bca4dee2d7ea5647f77dd431dd2833",
+    "artifactIntegrity": "PASS",
+    "technicalValidation": "PASS",
+    "fileCount": 18,
+    "artifactSetSha256": "5cb95c1dcc509cebabd1ea29276d0e1a6efa56a77938d5b8f35ccbb3b3710b8e"
+  },
+  "stable": {
+    "commit": "7327e446b7bca4dee2d7ea5647f77dd431dd2833",
+    "artifactIntegrity": "PASS",
+    "technicalValidation": "PASS",
+    "fileCount": 18,
+    "artifactSetSha256": "5cb95c1dcc509cebabd1ea29276d0e1a6efa56a77938d5b8f35ccbb3b3710b8e"
+  },
+  "identicalArtifacts": true,
+  "fileSelection": "PASS",
+  "localHttp": {
+    "scope": "temporary loopback server; no JavaScript/game execution",
+    "results": [
+      {
+        "path": "assets/boss-ribbon-wisp-52ecsEPw.svg",
+        "expected": 200,
+        "status": 200,
+        "hashMatches": true
+      },
+      {
+        "path": "assets/icon-bond-B-JZPmIf.svg",
+        "expected": 200,
+        "status": 200,
+        "hashMatches": true
+      },
+      {
+        "path": "assets/icon-heart-5OY5TSC1.svg",
+        "expected": 200,
+        "status": 200,
+        "hashMatches": true
+      },
+      {
+        "path": "assets/index-BW7SAGgE.css",
+        "expected": 200,
+        "status": 200,
+        "hashMatches": true
+      },
+      {
+        "path": "assets/index-BvPkvVDt.js",
+        "expected": 200,
+        "status": 200,
+        "hashMatches": true
+      },
+      {
+        "path": "assets/keyart-trio-concept-v1-CzCAvfmV.png",
+        "expected": 200,
+        "status": 200,
+        "hashMatches": true
+      },
+      {
+        "path": "assets/mob-wisp-D5QRMAfr.svg",
+        "expected": 200,
+        "status": 200,
+        "hashMatches": true
+      },
+      {
+        "path": "assets/player-attack-XJDHbaWp.svg",
+        "expected": 200,
+        "status": 200,
+        "hashMatches": true
+      },
+      {
+        "path": "assets/player-dodge-D_sG5Sxk.svg",
+        "expected": 200,
+        "status": 200,
+        "hashMatches": true
+      },
+      {
+        "path": "assets/player-hurt-3em0IFc_.svg",
+        "expected": 200,
+        "status": 200,
+        "hashMatches": true
+      },
+      {
+        "path": "assets/player-idle-fh-Msxf3.svg",
+        "expected": 200,
+        "status": 200,
+        "hashMatches": true
+      },
+      {
+        "path": "assets/player-move-B3WqH0LJ.svg",
+        "expected": 200,
+        "status": 200,
+        "hashMatches": true
+      },
+      {
+        "path": "assets/support-hachiware-B5LygzXy.svg",
+        "expected": 200,
+        "status": 200,
+        "hashMatches": true
+      },
+      {
+        "path": "assets/support-usagi-CwtoAEx6.svg",
+        "expected": 200,
+        "status": 200,
+        "hashMatches": true
+      },
+      {
+        "path": "docs/internal-demo-kit.html",
+        "expected": 200,
+        "status": 200,
+        "hashMatches": true
+      },
+      {
+        "path": "docs/proposal-draft.html",
+        "expected": 200,
+        "status": 200,
+        "hashMatches": true
+      },
+      {
+        "path": "docs/proposal.html",
+        "expected": 200,
+        "status": 200,
+        "hashMatches": true
+      },
+      {
+        "path": "index.html",
+        "expected": 200,
+        "status": 200,
+        "hashMatches": true
+      },
+      {
+        "path": "/",
+        "expected": 200,
+        "status": 200,
+        "hashMatches": true
+      },
+      {
+        "path": "/__release_missing_de6112b2-6668-4f23-84a8-6fd32fe3a1ee.svg",
+        "expected": 404,
+        "status": 404
+      }
+    ]
+  },
+  "manualGameSmoke": "NOT_RUN",
+  "externalPlatformRollback": "NOT_RUN",
+  "limitation": "Read-only selection rehearsal. Stability is an operator designation; no live pointer or external platform was changed."
+}
