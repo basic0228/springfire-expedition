@@ -1,6 +1,7 @@
 node_modules/
 dist/
 dist-hook/
+dist-review/
 .npm-cache/
 .env*
 !.env.example

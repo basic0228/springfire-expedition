@@ -1,0 +1,27 @@
+[
+  {
+    "file": "src/game/combat.ts",
+    "sha": "68dfa643bd61c630e0d8b9cf4e2467a7d7b1c0b1cfac740be7ee90cddac1b767",
+    "actual": "68dfa643bd61c630e0d8b9cf4e2467a7d7b1c0b1cfac740be7ee90cddac1b767"
+  },
+  {
+    "file": "src/game/asset-manifest.ts",
+    "sha": "0be0af2fe7006a3b128e0ca5309d930e06d38100978a735f5363baf737805566",
+    "actual": "0be0af2fe7006a3b128e0ca5309d930e06d38100978a735f5363baf737805566"
+  },
+  {
+    "file": "src/game/audio.ts",
+    "sha": "ad76bce1f28362f737f424a4f7a20ddc1d99a5545e5ca9257c12d5dc1a5566b8",
+    "actual": "ad76bce1f28362f737f424a4f7a20ddc1d99a5545e5ca9257c12d5dc1a5566b8"
+  },
+  {
+    "file": "src/ui/presentation-flow.ts",
+    "sha": "c15f682110e97c033774d0210362a9ad717c5563260e50df4a9dd9703b782a22",
+    "actual": "c15f682110e97c033774d0210362a9ad717c5563260e50df4a9dd9703b782a22"
+  },
+  {
+    "file": "src/ui/input-release-gate.ts",
+    "sha": "45772bbc78b33f9dc874cf7a8f82f91c065087aa3d44e91973d601436c8aab73",
+    "actual": "45772bbc78b33f9dc874cf7a8f82f91c065087aa3d44e91973d601436c8aab73"
+  }
+]

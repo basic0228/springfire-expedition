@@ -4,13 +4,15 @@ import {BattlePresenter} from './presenter';
 import {FocusGuard} from './focus-guard';
 import { AudioEngine } from './audio';
 import {InputReleaseGate} from '../ui/input-release-gate';
-export type Snapshot = ReturnType<Combat['snapshot']>;
+import {AttackFeedback,viewCues,type ViewCues} from '../ui/view-cues';
+export type Snapshot = ReturnType<Combat['snapshot']> & {view:ViewCues};
 export class Arena extends Phaser.Scene {
   model=new Combat();soundFx=new AudioEngine();paused=false;keys!:Record<string,Phaser.Input.Keyboard.Key>;
   presenter!:BattlePresenter;focusGuard?:FocusGuard;cleaned=false;lastSuspendReason='';
   static liveScenes=0;
   graphicsOnly=false;
   readonly releaseGate=new InputReleaseGate();
+  readonly attackFeedback=new AttackFeedback();
   onSuspend:(reason:string)=>void=()=>{};
   private readonly heldDown=(event:KeyboardEvent)=>this.releaseGate.down(event.code);
   private readonly heldUp=(event:KeyboardEvent)=>this.releaseGate.up(event.code);
@@ -41,7 +43,7 @@ export class Arena extends Phaser.Scene {
   clearInput(){if(this.keys)for(const key of Object.values(this.keys))key.reset();this.mouseAttack=false;this.dodgeRequested=false;this.skillRequested=false;this.attackRequested=false;this.pauseRequested=false;}
   start(){this.releaseGate.blockHeld();this.model.begin();this.paused=false;this.clearInput();this.soundFx.unlock();this.publish();}
   pause(){if(this.model.active){this.paused=!this.paused;if(!this.paused)this.releaseGate.blockHeld();this.clearInput();this.soundFx.unlock();this.publish();}}
-  publish(){this.onSnapshot(this.model.snapshot(),this.paused);}
+  publish(){this.onSnapshot({...this.model.snapshot(),view:viewCues(this.model,this.attackFeedback.read(this.model))},this.paused);}
   update(time:number,delta:number){
     if(this.pauseRequested){this.pauseRequested=false;this.pause();}
     if(this.model.active&&!this.paused&&this.keys){
@@ -52,7 +54,8 @@ export class Arena extends Phaser.Scene {
       let remaining=Math.min(delta/1000,.1);
       while(remaining>0){const dt=Math.min(remaining,1/120);this.model.tick(dt,input);this.dodgeRequested=false;this.skillRequested=false;this.attackRequested=false;input.dodge=false;input.skill=false;input.attack=attackHeld;remaining-=dt;for(const event of this.model.events){this.soundFx.play(event);if(event==='hit')this.cameras.main.shake(90,.003);}if(!this.model.active)break;}
     }
-    this.presenter.draw(this.model,time);
+    this.attackFeedback.observe(this.model);
+    this.presenter.draw(this.model,time,this.attackFeedback.read(this.model));
     if(time-this.lastPublish>80){this.lastPublish=time;this.publish();}
   }
 }

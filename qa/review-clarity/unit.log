@@ -1,0 +1,208 @@
+TAP version 13
+# Subtest: PQ06 received asset manifest has eleven safe local SVGs and five distinct player poses
+ok 1 - PQ06 received asset manifest has eleven safe local SVGs and five distinct player poses
+  ---
+  duration_ms: 83.7959
+  type: 'test'
+  ...
+# Subtest: PQ01 active expiry minus one tick hits, exact expiry and next tick do not hit invisibly
+ok 2 - PQ01 active expiry minus one tick hits, exact expiry and next tick do not hit invisibly
+  ---
+  duration_ms: 6.2344
+  type: 'test'
+  ...
+# Subtest: PQ01 actual dodge, damage and skill expiry are probed with fresh hazards at minus/exact/plus tick
+ok 3 - PQ01 actual dodge, damage and skill expiry are probed with fresh hazards at minus/exact/plus tick
+  ---
+  duration_ms: 15.7495
+  type: 'test'
+  ...
+# Subtest: PQ01 all three danger shapes include the exact player-radius boundary
+ok 4 - PQ01 all three danger shapes include the exact player-radius boundary
+  ---
+  duration_ms: 0.8473
+  type: 'test'
+  ...
+# Subtest: PQ01 warning end activates once, no early damage, identical shapes
+ok 5 - PQ01 warning end activates once, no early damage, identical shapes
+  ---
+  duration_ms: 2.7467
+  type: 'test'
+  ...
+# Subtest: PQ01 invulnerability end minus one tick, exact end and plus one tick
+ok 6 - PQ01 invulnerability end minus one tick, exact end and plus one tick
+  ---
+  duration_ms: 5.1761
+  type: 'test'
+  ...
+# Subtest: PQ01 dodge and skill repeated inputs cannot bypass cooldown or extend invulnerability
+ok 7 - PQ01 dodge and skill repeated inputs cannot bypass cooldown or extend invulnerability
+  ---
+  duration_ms: 0.8567
+  type: 'test'
+  ...
+# Subtest: PQ01 same tick attack and lethal hazard resolve to one defeat, then clean boss restart
+ok 8 - PQ01 same tick attack and lethal hazard resolve to one defeat, then clean boss restart
+  ---
+  duration_ms: 19.3228
+  type: 'test'
+  ...
+# Subtest: title and results freeze combat; restart replaces every transient state
+ok 9 - title and results freeze combat; restart replaces every transient state
+  ---
+  duration_ms: 20.5871
+  type: 'test'
+  ...
+# Subtest: normalised diagonal movement and clamped arena bounds
+ok 10 - normalised diagonal movement and clamped arena bounds
+  ---
+  duration_ms: 19.5398
+  type: 'test'
+  ...
+# Subtest: telegraph and active hit use the same circle/ribbon boundary including player radius
+ok 11 - telegraph and active hit use the same circle/ribbon boundary including player radius
+  ---
+  duration_ms: 1.9758
+  type: 'test'
+  ...
+# Subtest: dodge invulnerability, cooldown and hit protection prevent multiple damage
+ok 12 - dodge invulnerability, cooldown and hit protection prevent multiple damage
+  ---
+  duration_ms: 1.5213
+  type: 'test'
+  ...
+# Subtest: melee needs range; vulnerability rewards a boss opening
+ok 13 - melee needs range; vulnerability rewards a boss opening
+  ---
+  duration_ms: 0.5872
+  type: 'test'
+  ...
+# Subtest: skill requires 100 bond and cooldown; capped heal; cannot double cast
+ok 14 - skill requires 100 bond and cooldown; capped heal; cannot double cast
+  ---
+  duration_ms: 0.5048
+  type: 'test'
+  ...
+# Subtest: boss waits for 12 kills AND minimum time; alternates both fixed warning shapes
+ok 15 - boss waits for 12 kills AND minimum time; alternates both fixed warning shapes
+  ---
+  duration_ms: 6.128
+  type: 'test'
+  ...
+# Subtest: defeat wins simultaneous boss/player death and final normal kill; result is stable
+ok 16 - defeat wins simultaneous boss/player death and final normal kill; result is stable
+  ---
+  duration_ms: 0.5042
+  type: 'test'
+  ...
+# Subtest: time-based speed and cooldown agree at 30/60/120fps
+ok 17 - time-based speed and cooldown agree at 30/60/120fps
+  ---
+  duration_ms: 2.2656
+  type: 'test'
+  ...
+# Subtest: PQ02 blur, hidden and pagehide suspend, visible change does not resume
+ok 18 - PQ02 blur, hidden and pagehide suspend, visible change does not resume
+  ---
+  duration_ms: 5.1592
+  type: 'test'
+  ...
+# Subtest: PQ02 ten listener ownership cycles leave only the current guard active
+ok 19 - PQ02 ten listener ownership cycles leave only the current guard active
+  ---
+  duration_ms: 3.204
+  type: 'test'
+  ...
+# Subtest: intro stays outside Combat and completes once at two active seconds
+ok 20 - intro stays outside Combat and completes once at two active seconds
+  ---
+  duration_ms: 3.8957
+  type: 'test'
+  ...
+# Subtest: skip and timeout races start at most once; repeat restart skips intro
+ok 21 - skip and timeout races start at most once; repeat restart skips intro
+  ---
+  duration_ms: 1.2983
+  type: 'test'
+  ...
+# Subtest: intro suspend freezes active time and hidden skip cannot start combat
+ok 22 - intro suspend freezes active time and hidden skip cannot start combat
+  ---
+  duration_ms: 0.5776
+  type: 'test'
+  ...
+# Subtest: only an actual first skill increment shows the nonblocking cutin per run
+ok 23 - only an actual first skill increment shows the nonblocking cutin per run
+  ---
+  duration_ms: 1.0412
+  type: 'test'
+  ...
+# Subtest: pause, suspend, result and dispose cancel cutin without rearming the same run
+ok 24 - pause, suspend, result and dispose cancel cutin without rearming the same run
+  ---
+  duration_ms: 0.617
+  type: 'test'
+  ...
+# Subtest: a skill that ends a run never puts the cutin above the result
+ok 25 - a skill that ends a run never puts the cutin above the result
+  ---
+  duration_ms: 0.454
+  type: 'test'
+  ...
+# Subtest: input release gate masks held/repeated keys until keyup, then accepts fresh input
+ok 26 - input release gate masks held/repeated keys until keyup, then accepts fresh input
+  ---
+  duration_ms: 2.5039
+  type: 'test'
+  ...
+# Subtest: clarity: actual stick Effect boundary normal130 and boss148, including opposite facing
+ok 27 - clarity: actual stick Effect boundary normal130 and boss148, including opposite facing
+  ---
+  duration_ms: 4.6793
+  type: 'test'
+  ...
+# Subtest: clarity: multiple enemies feedback follows existing nearest selection and never stale lastAttackTarget
+ok 28 - clarity: multiple enemies feedback follows existing nearest selection and never stale lastAttackTarget
+  ---
+  duration_ms: 0.8709
+  type: 'test'
+  ...
+# Subtest: clarity: rejected cooldown emits no miss, hints throttle and no-enemy boss wait suppresses approach
+ok 29 - clarity: rejected cooldown emits no miss, hints throttle and no-enemy boss wait suppresses approach
+  ---
+  duration_ms: 3.5443
+  type: 'test'
+  ...
+# Subtest: clarity: K four states and every positive cooldown reads at least0.1, without false healing
+ok 30 - clarity: K four states and every positive cooldown reads at least0.1, without false healing
+  ---
+  duration_ms: 1.2258
+  type: 'test'
+  ...
+# Subtest: clarity: both boss patterns keep warning then active AND opening then opening alone; danger takes priority
+ok 31 - clarity: both boss patterns keep warning then active AND opening then opening alone; danger takes priority
+  ---
+  duration_ms: 9.388
+  type: 'test'
+  ...
+# Subtest: clarity: display read leaves all Combat bytes untouched and hatch endpoints stay on logical geometry
+ok 32 - clarity: display read leaves all Combat bytes untouched and hatch endpoints stay on logical geometry
+  ---
+  duration_ms: 3.1011
+  type: 'test'
+  ...
+# Subtest: clarity: frame fits all requested PC sizes without distorting960:580
+ok 33 - clarity: frame fits all requested PC sizes without distorting960:580
+  ---
+  duration_ms: 0.9252
+  type: 'test'
+  ...
+1..33
+# tests 33
+# suites 0
+# pass 33
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2311.9744

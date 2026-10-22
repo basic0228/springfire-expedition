@@ -1,0 +1,91 @@
+{
+  "error": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  assert.ok(Math.abs(metrics.canvas.width-metrics.hud.width)<2)\n",
+  "rows": [
+    {
+      "size": [
+        1024,
+        768
+      ],
+      "canvas": {
+        "x": 69.5,
+        "y": 132,
+        "width": 885,
+        "height": 534.6875,
+        "right": 954.5,
+        "bottom": 666.6875
+      },
+      "frame": {
+        "x": 68.5,
+        "y": 132,
+        "width": 887,
+        "height": 535.890625,
+        "right": 955.5,
+        "bottom": 667.890625
+      },
+      "hud": {
+        "x": 68.5,
+        "y": 74,
+        "width": 887,
+        "height": 58,
+        "right": 955.5,
+        "bottom": 132
+      },
+      "bottom": {
+        "x": 68.5,
+        "y": 667.890625,
+        "width": 887,
+        "height": 77.390625,
+        "right": 955.5,
+        "bottom": 745.28125
+      },
+      "keys": {
+        "x": 172.5,
+        "y": 719.046875,
+        "width": 569,
+        "height": 12,
+        "right": 741.5,
+        "bottom": 731.046875
+      },
+      "k": {
+        "x": 751.5,
+        "y": 694.890625,
+        "width": 192,
+        "height": 43.390625,
+        "right": 943.5,
+        "bottom": 738.28125
+      },
+      "slot": {
+        "x": 20,
+        "y": 73,
+        "width": 984,
+        "height": 673.28125,
+        "right": 1004,
+        "bottom": 746.28125
+      },
+      "panel": {
+        "x": 67.5,
+        "y": 73,
+        "width": 889,
+        "height": 673.28125,
+        "right": 956.5,
+        "bottom": 746.28125
+      },
+      "state": {
+        "danger": "none",
+        "bossOpen": false,
+        "message": "근거리 스틱 · 가까운 적을 자동으로 향해요",
+        "shortMessage": "",
+        "attackHint": "",
+        "skill": {
+          "state": "bond",
+          "ready": false,
+          "resource": "유대 부족 0 / 100",
+          "reuse": "재사용 준비",
+          "label": "유대 부족 0 / 100"
+        }
+      }
+    }
+  ],
+  "errors": [],
+  "http": []
+}

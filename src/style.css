@@ -14,5 +14,25 @@
 @media(max-width:600px){.keyart-dialog{display:block}.menu-art{display:none}.intro-trio{height:85px;gap:5px}.intro-trio img{width:52px;height:52px}.intro-trio img:nth-of-type(2){width:66px;height:66px}.intro-dialog h2{font-size:22px}.intro-actions{gap:5px;flex-wrap:wrap}.support-slot{flex-basis:78px;width:78px;height:45px}.support-portraits img{width:30px;height:30px}.support-portraits{height:30px}.support-slot b{font-size:9px}.bottom-hud{gap:10px}}
 @media(prefers-reduced-motion:reduce){.intro-trio *,.support-slot.is-active .support-portraits{animation:none!important}}
 /* Reserve vertical space for HP, boss bar and the fixed friend slot at PC heights. */
-@media(min-width:601px) and (min-height:700px){.arena-wrap{max-height:calc(100dvh - 330px)}}
+
 .intro-dialog{padding:18px}.intro-dialog h2{font-size:24px;margin:10px 0 4px}.intro-trio{height:84px;gap:10px}.intro-trio img{width:66px;height:66px}.intro-trio img:nth-of-type(2){width:78px;height:78px}.intro-dialog p{font-size:12px;line-height:1.5;margin:6px 0}.intro-dialog>small{font-size:9px;margin-top:6px}.intro-actions{margin-top:8px}.intro-actions .primary{padding:11px 18px}
+/* The complete frame, HUD included, fits the viewport. Logical canvas stays 960x580. */
+.play-frame-slot{min-width:0;display:flex;justify-content:center;align-items:flex-start}
+.play-panel{max-width:100%;flex-shrink:0}
+.arena-wrap{width:100%;max-height:none;flex-shrink:0}
+.canvas-host{position:absolute;inset:0}
+.canvas-host canvas{width:100%!important;height:100%!important;margin:0!important}
+.essential-keys{font-size:10px;color:#dbd7ed;white-space:nowrap;margin:7px 0 0}
+.essential-keys b{font-weight:600;color:#fff0d9}
+.cooldowns{display:flex;flex-direction:column;gap:5px;min-width:192px}
+.skill-state{color:#ddd4e7;line-height:1.4}.skill-state b{font-size:11px}.skill-state span{font-size:10px;white-space:nowrap}.skill-state small{font-size:9px;color:#c4bed5}.skill-state.ready b{color:#aee8d8}
+.bond>div:first-child{margin-bottom:5px}
+.bottom-hud{padding:10px 15px;gap:12px}
+@media(max-height:780px) and (min-width:601px){
+ .shell{padding:12px 20px}.mast{margin-bottom:12px}.eyebrow{margin-top:0;margin-bottom:7px}h1{font-size:22px}.layout{grid-template-columns:1fr}aside{display:none}
+ .hud{min-height:58px;padding:8px 16px}.hud strong{font-size:16px}.hud-label{font-size:9px;margin-bottom:2px}.heart-icon{width:19px!important;height:19px!important}
+ .bossbar{padding:5px 16px 7px}.bossbar>div{height:5px;margin-top:4px}.bossbar span{font-size:9px}
+ .bottom-hud{padding:7px 12px;gap:10px}.support-slot{flex-basis:82px;width:82px}.bond-icon{width:15px!important;height:15px!important}.essential-keys{font-size:9px}
+ footer{margin-top:9px}.guide-dialog{padding:14px}.guide-dialog h2{font-size:23px;margin:8px 0}.instructions p{padding:6px 9px}.guide-dialog .primary{padding:9px 18px;margin-top:7px}
+ .keyart-dialog{padding:14px;gap:14px}.menu-copy h2{font-size:24px;margin:12px 0 8px}.menu-copy p{font-size:12px}.menu-copy .stats{margin:10px 0}.menu-copy .primary{padding:10px 16px;min-width:170px}.menu-copy>small{margin-top:8px;font-size:9px}
+}

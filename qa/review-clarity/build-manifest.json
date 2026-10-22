@@ -1,0 +1,62 @@
+{
+  "base": "46082717df477094e3608b3b16d7dfb8a7ca262e",
+  "branch": "feature/review-clarity-pass",
+  "rules": [
+    {
+      "file": "src/game/combat.ts",
+      "baseline": "68dfa643bd61c630e0d8b9cf4e2467a7d7b1c0b1cfac740be7ee90cddac1b767",
+      "actual": "68dfa643bd61c630e0d8b9cf4e2467a7d7b1c0b1cfac740be7ee90cddac1b767",
+      "unchanged": true
+    },
+    {
+      "file": "src/game/asset-manifest.ts",
+      "baseline": "0be0af2fe7006a3b128e0ca5309d930e06d38100978a735f5363baf737805566",
+      "actual": "0be0af2fe7006a3b128e0ca5309d930e06d38100978a735f5363baf737805566",
+      "unchanged": true
+    },
+    {
+      "file": "src/game/audio.ts",
+      "baseline": "ad76bce1f28362f737f424a4f7a20ddc1d99a5545e5ca9257c12d5dc1a5566b8",
+      "actual": "ad76bce1f28362f737f424a4f7a20ddc1d99a5545e5ca9257c12d5dc1a5566b8",
+      "unchanged": true
+    },
+    {
+      "file": "src/ui/presentation-flow.ts",
+      "baseline": "c15f682110e97c033774d0210362a9ad717c5563260e50df4a9dd9703b782a22",
+      "actual": "c15f682110e97c033774d0210362a9ad717c5563260e50df4a9dd9703b782a22",
+      "unchanged": true
+    },
+    {
+      "file": "src/ui/input-release-gate.ts",
+      "baseline": "45772bbc78b33f9dc874cf7a8f82f91c065087aa3d44e91973d601436c8aab73",
+      "actual": "45772bbc78b33f9dc874cf7a8f82f91c065087aa3d44e91973d601436c8aab73",
+      "unchanged": true
+    }
+  ],
+  "files": [
+    {
+      "file": "dist-hook/assets/index-DlU7fyVv.js",
+      "sha256": "4c1094d5b2a485b5ffb6e996344be9bb2263e58521229261e76ead0479e837fd"
+    },
+    {
+      "file": "dist-hook/assets/index-Au63MRs5.css",
+      "sha256": "7d9f13f3b5b8390ca42f8d68f6ad2e229df2bdc8b70d9fdb341fa8da59e6f0d6"
+    },
+    {
+      "file": "dist-review/assets/index-BvPkvVDt.js",
+      "sha256": "4929bf0a532a32deb78ca30969f35719eeccf1cf6dd58a3db417c71b2325da46"
+    },
+    {
+      "file": "dist-review/assets/index-BW7SAGgE.css",
+      "sha256": "76df5e9d8f1ba3480858c37a788af3699cb6b5b0a689424db6a326df8862d3a7"
+    }
+  ],
+  "build": "C:\\Users\\lilie\\Documents\\Codex\\2026-10-21\\task\\magical-chiikawa-action-demo\\dist-review",
+  "ports": {
+    "production": 4177,
+    "fixture": 4178,
+    "preservedHook": 4175
+  },
+  "method": "local only; no upload/push/merge/deploy",
+  "date": "2026-10-22T04:05:03.607Z"
+}
