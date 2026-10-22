@@ -1,3 +1,4 @@
+import {FirstEncounter,FIRST_ENCOUNTER} from './first-encounter';
 export type Phase = 'title'|'guide'|'battle'|'boss'|'victory'|'defeat';
 export type Input = {x:number;y:number;attack:boolean;dodge:boolean;skill:boolean};
 export type Enemy = {id:number;x:number;y:number;hp:number;max:number;next:number;boss:boolean;vulnerable:number};
@@ -13,6 +14,7 @@ export class Combat {
   x=480;y=400;faceX=0;faceY=-1;dx=0;dy=-1; enemies:Enemy[]=[];hazards:Hazard[]=[];effects:Effect[]=[];
   events:Event[]=[];nextId=1;spawned=0;nextWave=0;pattern=0;attacks=0;hits=0;dodges=0;skills=0;
   defeatedBoss=false;runId=0;lastAttackTarget=0;
+  firstEncounter=new FirstEncounter();
   begin(){this.reset();this.phase='battle';this.effects.push({kind:'spawn',x:this.x,y:this.y,life:1,max:1,color:0xffb6d9});}
   reset(){const id=this.runId+1;Object.assign(this,new Combat());this.runId=id;}
   get active(){return this.phase==='battle'||this.phase==='boss';}
@@ -32,6 +34,7 @@ export class Combat {
     this.events=[];if(!this.active)return;
     dt=Math.max(0,Math.min(.05,dt));this.elapsed+=dt;
     for(const key of ['attackCd','dodgeCd','skillCd','invulnerable','dodging'] as const)this[key]=countdown(this[key],dt);
+    this.firstEncounter.skillReady(this.bond,this.skillCd,this.elapsed);
     this.effects=this.effects.filter(e=>(e.life-=dt)>0);
     let x=input.x,y=input.y;const n=Math.hypot(x,y);if(n>0){x/=n;y/=n;this.faceX=x;this.faceY=y;}
     if(input.dodge&&this.dodgeCd<=0){
@@ -46,15 +49,21 @@ export class Combat {
     if(input.attack&&this.attackCd<=0&&this.dodging<=0)this.attack();
     if(input.skill&&this.bond>=100&&this.skillCd<=0)this.skill();
     if(this.phase==='battle'&&this.spawned<12&&this.elapsed>=this.nextWave){
-      for(let i=0;i<3;i++)this.spawn();
-      this.nextWave+=18;
+      if(this.spawned===0){
+        this.spawn();const first=this.enemies[this.enemies.length-1];
+        Object.assign(first,{x:FIRST_ENCOUNTER.x,y:FIRST_ENCOUNTER.y,hp:FIRST_ENCOUNTER.hp,max:FIRST_ENCOUNTER.hp,next:FIRST_ENCOUNTER.initialDelay});
+        this.firstEncounter.enemyId=first.id;this.nextWave=Infinity;
+      }else{
+        const count=Math.min(this.spawned===1?2:3,RULES.normalMax-this.spawned);
+        for(let i=0;i<count;i++)this.spawn();this.nextWave=this.elapsed+18;
+      }
     }
     for(const e of this.enemies){
       e.vulnerable=countdown(e.vulnerable,dt);e.next=countdown(e.next,dt);
       const d=Math.hypot(e.x-this.x,e.y-this.y);
       if(!e.boss&&d>70){e.x+=(this.x-e.x)/d*42*dt;e.y+=(this.y-e.y)/d*42*dt;}
       if(e.next<=0){
-        e.next=e.boss?5:3.8;
+        e.next=e.boss?5:e.id===this.firstEncounter.enemyId?FIRST_ENCOUNTER.interval:3.8;
         if(e.boss){
           this.pattern++;
           if(this.pattern%2===1)this.hazards.push({id:this.nextId++,kind:'circle',x:this.x,y:this.y,size:100,warn:1.1,active:.28,hit:false,owner:e.id});
@@ -62,21 +71,27 @@ export class Combat {
             this.hazards.push({id:this.nextId++,kind:'row',x:480,y:this.y,size:38,warn:1.2,active:.3,hit:false,owner:e.id});
             this.hazards.push({id:this.nextId++,kind:'column',x:this.x,y:290,size:38,warn:1.2,active:.3,hit:false,owner:e.id});
           }
-        }else this.hazards.push({id:this.nextId++,kind:'circle',x:this.x,y:this.y,size:58,warn:.9,active:.22,hit:false,owner:e.id});
+        }else{
+          const first=e.id===this.firstEncounter.enemyId;
+          const h:Hazard={id:this.nextId++,kind:'circle',x:this.x,y:this.y,size:58,warn:first?FIRST_ENCOUNTER.warning:.9,active:.22,hit:false,owner:e.id};
+          this.hazards.push(h);if(first)this.firstEncounter.warning(h.id,this.contains(h));
+        }
         this.events.push('warning');
       }
     }
     for(const h of this.hazards){
       if(h.warn>0){h.warn=countdown(h.warn,dt);if(h.warn<=0){const owner=this.enemies.find(e=>e.id===h.owner);if(owner?.boss)owner.vulnerable=2.5;}else continue;}
       h.active=countdown(h.active,dt);
-      if(h.active>0&&!h.hit&&this.contains(h)){
-        if(this.invulnerable>0){if(this.dodging>0){this.bond=Math.min(100,this.bond+9);h.hit=true;}}
-        else {h.hit=true;this.damage();}
+      const inside=this.contains(h);let dodgeBlocked=false,damaged=false;
+      if(h.active>0&&!h.hit&&inside){
+        if(this.invulnerable>0){if(this.dodging>0){this.bond=Math.min(100,this.bond+9);h.hit=true;dodgeBlocked=true;}}
+        else {h.hit=true;const hp=this.hp;this.damage();damaged=this.hp<hp;}
       }
+      if(h.owner===this.firstEncounter.enemyId){if(h.active>0)this.firstEncounter.active(h.id,inside,dodgeBlocked,damaged);else this.firstEncounter.expire(h.id,this.elapsed);}
     }
     this.hazards=this.hazards.filter(h=>h.active>0);
     const dead=this.enemies.filter(e=>e.hp<=0);
-    for(const e of dead){if(e.boss)this.defeatedBoss=true;else{this.kills++;this.bond=Math.min(100,this.bond+5);this.events.push('clear');}}
+    for(const e of dead){if(e.boss)this.defeatedBoss=true;else{this.kills++;this.bond=Math.min(100,this.bond+5);this.events.push('clear');if(this.firstEncounter.killed(e.id,this.elapsed))this.nextWave=this.elapsed+FIRST_ENCOUNTER.reinforcementDelay;}}
     this.enemies=this.enemies.filter(e=>e.hp>0);
     // Defeat wins a simultaneous lethal tick, before wave/boss transitions.
     if(this.hp<=0){this.finish('defeat');return;}
@@ -85,6 +100,7 @@ export class Combat {
       this.hazards=[];this.spawn(true);this.phase='boss';this.hp=Math.min(6,this.hp+2);this.bond=Math.min(100,this.bond+25);
       this.effects.push({kind:'spawn',x:480,y:210,life:1.5,max:1.5,color:0xc3a5ff});
     }
+    this.firstEncounter.skillReady(this.bond,this.skillCd,this.elapsed);
   }
   contains(h:Hazard){
     if(h.kind==='circle')return Math.hypot(this.x-h.x,this.y-h.y)<=h.size+RULES.playerRadius;
@@ -105,6 +121,6 @@ export class Combat {
     this.effects.push({kind:'bond',x:this.x,y:this.y,life:1.05,max:1.05,color:0x99ecd6});this.events.push('bond');
   }
   finish(phase:'victory'|'defeat'){if(!this.active)return;this.phase=phase;this.events.push(phase);this.hazards=[];}
-  snapshot(){return {phase:this.phase,elapsed:this.elapsed,hp:this.hp,kills:this.kills,bond:this.bond,attackCd:this.attackCd,dodgeCd:this.dodgeCd,skillCd:this.skillCd,bossHp:this.boss?.hp??0,bossMax:RULES.bossHp,message:this.message,runId:this.runId,attacks:this.attacks,hits:this.hits,dodges:this.dodges,skills:this.skills};}
+  snapshot(){return {phase:this.phase,elapsed:this.elapsed,hp:this.hp,kills:this.kills,bond:this.bond,attackCd:this.attackCd,dodgeCd:this.dodgeCd,skillCd:this.skillCd,bossHp:this.boss?.hp??0,bossMax:RULES.bossHp,message:this.message,runId:this.runId,attacks:this.attacks,hits:this.hits,dodges:this.dodges,skills:this.skills,firstEncounter:this.firstEncounter.snapshot()};}
 }
 

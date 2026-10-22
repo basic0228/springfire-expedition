@@ -1,0 +1,93 @@
+{
+  "error": "AssertionError [ERR_ASSERTION]: HUD within viewport",
+  "rows": [
+    {
+      "size": [
+        1024,
+        768
+      ],
+      "canvas": {
+        "x": 21,
+        "y": 132,
+        "width": 982,
+        "height": 593.28125,
+        "right": 1003,
+        "bottom": 725.28125
+      },
+      "frame": {
+        "x": 21,
+        "y": 132,
+        "width": 982,
+        "height": 593.28125,
+        "right": 1003,
+        "bottom": 725.28125
+      },
+      "hud": {
+        "x": 21,
+        "y": 74,
+        "width": 982,
+        "height": 58,
+        "right": 1003,
+        "bottom": 132
+      },
+      "bottom": {
+        "x": 21,
+        "y": 725.28125,
+        "width": 982,
+        "height": 77.390625,
+        "right": 1003,
+        "bottom": 802.671875
+      },
+      "keys": {
+        "x": 125,
+        "y": 776.4375,
+        "width": 664,
+        "height": 12,
+        "right": 789,
+        "bottom": 788.4375
+      },
+      "k": {
+        "x": 799,
+        "y": 752.28125,
+        "width": 192,
+        "height": 43.390625,
+        "right": 991,
+        "bottom": 795.671875
+      },
+      "slot": {
+        "x": 20,
+        "y": 73,
+        "width": 984,
+        "height": 730.671875,
+        "right": 1004,
+        "bottom": 803.671875
+      },
+      "panel": {
+        "x": 20,
+        "y": 73,
+        "width": 984,
+        "height": 730.671875,
+        "right": 1004,
+        "bottom": 803.671875
+      },
+      "state": {
+        "danger": "none",
+        "bossOpen": false,
+        "message": "근거리 스틱 · 가까운 적을 자동으로 향해요",
+        "firstHint": "",
+        "avoidanceHint": "",
+        "shortMessage": "",
+        "attackHint": "",
+        "skill": {
+          "state": "bond",
+          "ready": false,
+          "resource": "유대 부족 0 / 100",
+          "reuse": "재사용 준비",
+          "label": "유대 부족 0 / 100"
+        }
+      }
+    }
+  ],
+  "errors": [],
+  "http": []
+}
