@@ -1,6 +1,0 @@
-{
-  "status": "FAIL final collector assertion",
-  "functionalChecks": "victory/defeat5/restart5/errors0/requests0 all recorded in browser-results.json",
-  "cause": "collector checked URL endsWith .svg, but all production SVG URLs end with .svg?no-inline; empty collection is a test harness defect",
-  "fix": "URL.pathname endsWith .svg; retest isolated Edge smoke with real network+HUD decode; no runtime or client build changes"
-}

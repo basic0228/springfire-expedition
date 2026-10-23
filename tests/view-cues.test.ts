@@ -5,7 +5,7 @@ import {AttackFeedback,skillCue,viewCues,hatchSegments} from '../src/ui/view-cue
 import {fitFrame} from '../src/ui/frame-fit';
 const step=1/120;
 function model(){const m=new Combat();m.begin();m.nextWave=Infinity;return m;}
-test('clarity: actual stick Effect boundary normal130 and boss148, including opposite facing',()=>{
+test('clarity: actual melee Effect boundary normal130 and boss148, including opposite facing',()=>{
  for(const boss of [false,true])for(const delta of [-.1,0,.1]){
   const m=model(),feedback=new AttackFeedback();m.x=400;m.y=300;m.faceX=-1;m.faceY=0;m.spawn(boss);const e=m.enemies[0];e.x=m.x+(boss?148:130)+delta;e.y=m.y;const hp=e.hp;
   m.attack();feedback.observe(m);const cue=feedback.read(m);assert.equal(cue?.kind,delta<=0?'hit':'miss');assert.equal(e.hp<hp,delta<=0);
@@ -39,7 +39,7 @@ test('clarity: both boss patterns keep warning then active AND opening then open
   for(let i=0;i<160&&viewCues(m).danger!=='active';i++)m.tick(step,blankInput());
   assert.equal(viewCues(m).danger,'active');assert.equal(viewCues(m).bossOpen,true);assert.match(viewCues(m).message,/공격 진행 중/);
   for(let i=0;i<50&&m.hazards.length;i++)m.tick(step,blankInput());
-  assert.equal(viewCues(m).danger,'none');assert.equal(viewCues(m).bossOpen,true);assert.match(viewCues(m).message,/스틱 피해 증가/);assert.doesNotMatch(viewCues(m).message,/안전/);
+  assert.equal(viewCues(m).danger,'none');assert.equal(viewCues(m).bossOpen,true);assert.match(viewCues(m).message,/기력 베기 피해 증가/);assert.doesNotMatch(viewCues(m).message,/안전/);
  }
 });
 test('clarity: display read leaves all Combat bytes untouched and hatch endpoints stay on logical geometry',()=>{

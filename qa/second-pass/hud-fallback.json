@@ -1,7 +1,0 @@
-{
-  "fault": "intentionally invalid image data URI",
-  "heartsFallback": true,
-  "hpUnchanged": true,
-  "clockUnchanged": true,
-  "exceptions": []
-}

@@ -20,8 +20,8 @@ export class Combat {
   get active(){return this.phase==='battle'||this.phase==='boss';}
   get boss(){return this.enemies.find(e=>e.boss);}
   get message(){
-    if(this.phase==='battle')return this.kills>=12?'결계가 흔들린다… 잠시 숨을 고르세요.':'붉은 원을 피하고 가까이서 스틱으로 반격하세요.';
-    if(this.phase==='boss'){const b=this.boss;return b&&b.vulnerable>0?'빈틈! 지금 가까이서 스틱 공격':'원형 낙하 / 십자 파동 — 예고 바깥으로!';}
+    if(this.phase==='battle')return this.kills>=12?'성문 앞에 적장이 다가온다… 잠시 숨을 고르세요.':'붉은 원을 피하고 가까이서 기력 베기으로 반격하세요.';
+    if(this.phase==='boss'){const b=this.boss;return b&&b.vulnerable>0?'빈틈! 지금 가까이서 기력 베기 공격':'원형 낙하 / 십자 파동 — 예고 바깥으로!';}
     return '';
   }
   spawn(boss=false){

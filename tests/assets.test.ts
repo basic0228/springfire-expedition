@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 test('PQ06 received asset manifest has eleven safe local SVGs and five distinct player poses',()=>{
- const root='src/assets/second-pass/';const manifest=JSON.parse(fs.readFileSync(root+'manifest.json','utf8'));
+ const root='src/assets/iron-oath/';const manifest=JSON.parse(fs.readFileSync(root+'manifest.json','utf8'));
  assert.equal(manifest.assets.length,11);const poses=new Set();
  for(const asset of manifest.assets){
   const svg=fs.readFileSync(root+asset.svg,'utf8');

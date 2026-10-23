@@ -1,9 +1,0 @@
-{
-  "status": "Earlier candidate functional run, not final layout sign-off",
-  "victory": 189.61419333335505,
-  "hp": 6,
-  "skills": 12,
-  "cutinMilliseconds": 594.7000002861023,
-  "issue": "1024x768 full-page capture showed cutin below viewport; initial layout assertion only checked nonintersection, not viewport containment",
-  "correction": "Cap arena height at PC sizes; compact intro; require insideViewport assertion; final run will use separate play-final directory"
-}
