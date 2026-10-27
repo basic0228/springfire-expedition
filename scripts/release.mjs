@@ -49,8 +49,8 @@ async function validate() {
       if(JSON.stringify(before)!==JSON.stringify(after))throw new Error('Source changed during verification');
       const dist=path.join(root,'dist');
       files=inventory(dist);
-      const assetIds=readJson(path.join(root,'src/assets/iron-oath/manifest.json')).assets.map(a=>a.key);
-      for(const id of [...assetIds,'iron-oath-keyart']) {
+      const assetIds=readJson(path.join(root,'src/assets/springfire/manifest.json')).assets.map(a=>a.key);
+      for(const id of [...assetIds,'springfire-background']) {
         if(!files.some(f=>f.path.startsWith('assets/'+id+'-')))throw new Error('Required emitted asset missing: '+id);
       }
       if(!files.some(f=>f.path.endsWith('.js'))||!files.some(f=>f.path.endsWith('.css')))throw new Error('Required JS/CSS missing');
@@ -98,8 +98,8 @@ async function main() {
     const assets=names.map(file=>({path:file,sha256:sha256(fs.readFileSync(path.join(root,file))),
       rights:file.startsWith('licenses/')?'SEE_TRACKED_LICENSE_TEXT':file.startsWith('qa/')?'QA_CAPTURE_PUBLICATION_PERMISSION_UNCONFIRMED':file.includes('keyart')?'ORIGINAL_CODE_ART_REVIEW_PENDING':
         file.endsWith('.svg')?'ORIGINAL_CODE_ART_REVIEW_PENDING':'SEE_PROVENANCE_DOCS_NO_PUBLICATION_APPROVAL',
-      evidence:file.startsWith('licenses/')?file:file.startsWith('src/assets/iron-oath/')?'src/assets/iron-oath/ASSET_NOTES.md':
-        file.startsWith('src/assets/iron-oath/')?'src/assets/iron-oath/ASSET_NOTES.md':'docs/ASSETS.md'}));
+      evidence:file.startsWith('licenses/')?file:file.startsWith('src/assets/springfire/')?'src/assets/springfire/ASSET_NOTES.md':
+        file.startsWith('src/assets/springfire/')?'src/assets/springfire/ASSET_NOTES.md':'docs/ASSETS.md'}));
     const lock=readJson(path.join(root,'package-lock.json'));
     const runtimePackages=['phaser','vue','eventemitter3'].map(name=>({name,version:lock.packages['node_modules/'+name]?.version,
       licenseReported:readJson(path.join(root,'node_modules',name,'package.json')).license,evidence:'package-lock.json + installed package metadata; licenses/'}));
