@@ -9,7 +9,7 @@ export const HEROES=[
 ] as const;
 export type Point={x:number,y:number};
 export type Warning={kind:'circle'|'line',x:number,y:number,tx:number,ty:number,r:number,time:number,total:number};
-export type Enemy={id:number,type:'soot'|'shield'|'boss',x:number,y:number,hp:number,max:number,r:number,face:Point,wait:number,warning:Warning|null,open:number,stun:number,mark:number,mode:'walk'|'warning'|'active'|'open',timer:number,pattern:number,chain:number,hitDone:boolean,objective:boolean};
+export type Enemy={id:number,type:'soot'|'shield'|'boss'|'archer',x:number,y:number,hp:number,max:number,r:number,face:Point,wait:number,warning:Warning|null,open:number,stun:number,mark:number,mode:'walk'|'warning'|'active'|'open',timer:number,pattern:number,chain:number,hitDone:boolean,objective:boolean};
 export type Arrow={id:number,x:number,y:number,dx:number,dy:number,left:number,damage:number,skill:boolean,pierce:number,hit:number[],group?:string,groupHit?:number[],marks?:boolean};
 export type Effect={id:number,kind:'hit'|'slash'|'arrow'|'shield'|'switch'|'purify'|'hurt',x:number,y:number,time:number,angle:number,text?:string};
 export type Input={x:number,y:number,attack?:boolean,aim?:Point,interact?:boolean};
@@ -21,17 +21,18 @@ export class Expedition{
  phase:Phase='approach';hero:Hero=0;x=155;y=425;face:Point={x:1,y:0};hp=120;shield=0;shieldTime=0;stun=0;hurtGrace=0;
  attackCd=0;skillCd=[0,0,0];switchCd=0;dodgeCd=0;dodgeLeft=0;dodgeVector:Point={x:1,y:0};pierceTime=0;
  elapsed=0;sectionTime=0;round=0;checkpoint=0;checkpointSnacks=[true,true];snacks=[true,true];defenseStarted=false;defenseTime=0;lantern=100;
- enemies:Enemy[]=[];arrows:Arrow[]=[];effects:Effect[]=[];queue:('soot'|'shield')[]=[];wave=0;id=1;spawnCount=0;
+ enemies:Enemy[]=[];arrows:Arrow[]=[];effects:Effect[]=[];queue:('soot'|'shield'|'archer')[]=[];wave=0;id=1;spawnCount=0;
  kills=0;dodges=0;switches=0;skills=[0,0,0];retries=0;bossEnraged=false;bossPatterns:string[]=[];toast='길을 막은 그을음을 풀고, 성문 표식으로 가요.';toastTime=6;lastAttack=-10;lastSkill=-10;failedReason='';
  onSound:((kind:string)=>void)=()=>{};
  constructor(){this.spawnApproach();}
  get playing(){return ['approach','defense','boss','purify'].includes(this.phase);}
  get speed(){return HEROES[this.hero].speed*CELL*(this.hero===1&&this.shield>0?1.1:1);}
  get invulnerable(){return this.dodgeLeft>RULES.dodgeTime-RULES.dodgeInvuln;}
+ get defensePosition():Point{return {x:480,y:355};}
  get target():Point{return this.phase==='approach'?{x:790,y:245}:this.phase==='defense'?{x:480,y:355}:{x:710,y:270};}
  say(text:string){this.toast=text;this.toastTime=4;}
  effect(kind:Effect['kind'],x=this.x,y=this.y,text?:string,angle=Math.atan2(this.face.y,this.face.x)){this.effects.push({id:this.id++,kind,x,y,time:kind==='purify'?1.2:.45,angle,text});this.onSound(kind);}
- spawn(type:Enemy['type'],x:number,y:number){const serial=this.spawnCount++;const max=type==='boss'?500:type==='shield'?75:35;this.enemies.push({id:this.id++,type,x,y,hp:max,max,r:type==='boss'?35:type==='shield'?21:17,face:{x:-1,y:0},wait:1,warning:null,open:0,stun:0,mark:0,mode:'walk',timer:1.4,pattern:0,chain:0,hitDone:false,objective:this.phase==='defense'&&serial%3===0});}
+ spawn(type:Enemy['type'],x:number,y:number){const serial=this.spawnCount++;const max=type==='boss'?500:type==='archer'?45:type==='shield'?75:35;this.enemies.push({id:this.id++,type,x,y,hp:max,max,r:type==='boss'?35:type==='shield'?21:17,face:{x:-1,y:0},wait:1,warning:null,open:0,stun:0,mark:0,mode:'walk',timer:1.4,pattern:0,chain:0,hitDone:false,objective:this.phase==='defense'&&serial%3===0});}
  spawnApproach(){for(let i=0;i<4;i++)this.spawn(i%3===1?'shield':'soot',525+(i%2)*165,245+Math.floor(i/2)*175);}
  switchTo(hero:Hero){if(!this.playing||hero===this.hero||this.switchCd>0)return false;this.hero=hero;this.switchCd=3;this.switches++;this.pierceTime=hero===2?3:0;this.effect('switch');return true;}
  dodge(move:Point){if(!this.playing||this.dodgeCd>0||this.stun>0)return false;const l=Math.hypot(move.x,move.y);this.dodgeVector=l?{x:move.x/l,y:move.y/l}:{...this.face};this.dodgeCd=1.6;this.dodgeLeft=.24;this.dodges++;this.onSound('dodge');return true;}

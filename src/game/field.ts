@@ -40,7 +40,7 @@ export class Field extends Phaser.Scene{
  paint(move:Point){const m=this.model,g=this.g;g.clear();const ending=m.phase==='ending';this.art.setTint(ending?0xffedc8:0xffffff);
  // All collision-safe ground is indicated by the pale courtyard, not decorative mountains.
  g.fillStyle(0xefd9ad,.15).fillRoundedRect(58,165,844,388,24);g.lineStyle(1,0xe9d1a3,.35).strokeRoundedRect(58,165,844,388,24);
- if(m.phase==='defense'){this.lantern.setVisible(true).setPosition(480,355).setTint(m.lantern>0?0xffffff:0x605345);g.lineStyle(2,0x138575,.7).strokeCircle(480,370,45);}
+ if(m.phase==='defense'){const at=m.defensePosition;this.lantern.setVisible(true).setPosition(at.x,at.y).setTint(m.lantern>0?0xffffff:0x605345);g.lineStyle(2,0x138575,.7).strokeCircle(at.x,at.y+15,45);}
  else this.lantern.setVisible(m.phase==='ending').setPosition(710,270);
  const t=m.target;if((m.phase==='approach'&&m.enemies.length===0)||(m.phase==='defense'&&!m.defenseStarted)||m.phase==='purify'){g.fillStyle(0xffcd55,.28+.1*Math.sin(m.elapsed*4)).fillCircle(t.x,t.y,38);g.lineStyle(3,0xffedb2).strokeCircle(t.x,t.y,40);}
  for(let i=0;i<2;i++)if(m.snacks[i]){const p=[{x:150,y:495},{x:810,y:490}][i];g.fillStyle(0x344c32).fillRoundedRect(p.x-14,p.y-8,28,16,5);g.fillStyle(0xfff5d3).fillTriangle(p.x-11,p.y+1,p.x+11,p.y+1,p.x,p.y-19);g.lineStyle(1,0x79573d).strokeTriangle(p.x-11,p.y+1,p.x+11,p.y+1,p.x,p.y-19);}

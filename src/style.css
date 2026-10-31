@@ -14,3 +14,5 @@ main.map-hidden{position:fixed;left:-20000px;top:0;width:min(1404px,calc(100vw -
 .save-transfer{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:14px 0;font-size:11px}.save-transfer small{color:#75644f}
 
 .import-preview{padding:18px;background:#e0e8d4;border:2px solid #688977;border-radius:10px;font-size:12px}.puzzle-panel{position:absolute;left:10%;right:10%;bottom:12%;z-index:25;background:#fff7e2f5;border:2px solid #8b734d;padding:16px;border-radius:12px;box-shadow:0 8px 24px #332a2533;display:flex;gap:8px;flex-wrap:wrap;font-size:12px}.puzzle-panel b,.puzzle-panel small{width:100%;line-height:1.6}.will-strip{padding:12px 18px;background:#e8e5c9;font-size:12px;display:grid;gap:8px}.will-strip small{font-size:10px}.will-strip .meter i{background:#8a78a9}@media(max-width:600px){.puzzle-panel{left:2%;right:2%;bottom:3%;padding:8px;font-size:9px;gap:4px}.puzzle-panel button{font-size:9px;padding:5px}.will-strip{font-size:10px}}
+
+.campaign-complete{padding:18px;background:#e0e8d4;border:2px solid #759b72;border-radius:12px;font-size:14px;line-height:1.7}
