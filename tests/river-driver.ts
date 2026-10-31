@@ -1,0 +1,12 @@
+import {route,crosses,blocked} from '../src/campaign/stages';import {decide,D} from './campaign-driver';
+export function riverDecision(s:any){if(!s.stage.startsWith('2-'))return decide(s);const walls=[...s.map.solids,...s.map.hazards];let goal:any,target:any,interact=false,attack=false,dodge=false;
+ if(s.stage==='2-3'&&s.phase==='approach')goal=s.map.landmarks.find((l:any)=>l.id==='turtle-gate');
+ else if(s.stage==='2-3'&&s.phase==='purify')goal=s.map.landmarks.find((l:any)=>l.id===(!s.flags.includes('turtle-purify')?'turtle-purify':!s.flags.includes('river-record')?'river-record':'central-gate'));
+ else if(s.stage==='2-3'&&s.river.gateActive)goal=s.map.landmarks.find((l:any)=>l.id===s.river.gateActive);
+ else if(s.stage==='2-2'&&s.river.boat.state==='ready')goal=s.map.landmarks.find((l:any)=>l.id==='escort-start');
+ else if(s.enemies.length){target=s.enemies.slice().sort((a:any,b:any)=>s.stage==='2-2'?(Number(b.objective)-Number(a.objective)||D(a,s.river.boat)-D(b,s.river.boat)):D(s,a)-D(s,b))[0];attack=true;const range=s.hero===2?180:s.hero===1?44.8+target.r-5:70.4+target.r-5;if(D(s,target)>range||crosses(s,target,s.map.solids)){goal=target;if(blocked(target,walls,16)){const choices=[];for(let x=80;x<890;x+=16)for(let y=190;y<540;y+=16)if(!blocked({x,y},walls,18)&&!crosses({x,y},target,s.map.solids))choices.push({x,y});goal=choices.sort((a,b)=>D(a,target)-D(b,target)||D(s,a)-D(s,b))[0]||target;}}}
+ else if(s.stage==='2-1')goal=s.map.landmarks.find((l:any)=>['knot','riverlamp','parcel'].includes(l.kind)&&!s.flags.includes(l.id))||s.map.landmarks.find((l:any)=>l.kind==='exit');
+ else if(s.stage==='2-2')goal={x:s.river.boat.x,y:435};
+ let v={x:0,y:0};if(goal){if(D(s,goal)<(goal.kind==='exit'?22:goal.kind?40:18))interact=!!goal.kind&&goal.kind!=='exit';else{const path=route(s,goal,walls);while(path.length>1&&D(s,path[0])<4)path.shift();const p=!crosses(s,goal,walls,18)?goal:path[0]||goal;v={x:p.x-s.x,y:p.y-s.y};}}
+ for(const e of s.enemies){const w=e.warning;if(!w)continue;const dx=w.tx-w.x,dy=w.ty-w.y,len=Math.hypot(dx,dy)||1,along=((s.x-w.x)*dx+(s.y-w.y)*dy)/len;const hit=w.kind==='circle'?D(s,{x:w.tx,y:w.ty})<w.r+27:along>=-25&&along<=len+25&&Math.abs((s.x-w.x)*dy-(s.y-w.y)*dx)/len<w.r+25;if(!hit)continue;if(w.kind==='circle')v={x:s.x-w.tx||1,y:s.y-w.ty||1};else{v={x:-dy,y:dx};if(s.x+Math.sign(v.x)*90<78||s.x+Math.sign(v.x)*90>880||s.y+Math.sign(v.y)*90<188||s.y+Math.sign(v.y)*90>530)v={x:dy,y:-dx};}dodge=w.time<.4&&s.dodgeCd===0;interact=false;break;}
+ return {v,target,interact,attack,dodge};}

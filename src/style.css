@@ -10,3 +10,5 @@
 
 /* Keep Phaser measurable while the stage map is visible. */
 main.map-hidden{position:fixed;left:-20000px;top:0;width:min(1404px,calc(100vw - 56px));visibility:hidden;pointer-events:none}
+
+.save-transfer{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:14px 0;font-size:11px}.save-transfer small{color:#75644f}

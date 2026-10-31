@@ -16,7 +16,7 @@ export class ChapterWorld extends Expedition{
  const cpFlag=this.config.checkpointFlags[(cp?.checkpoint||0)-1];const anchor=this.config.landmarks.find(l=>l.id===cpFlag);if(anchor){this.x=anchor.x;this.y=anchor.y+40;}
  this.phase=this.stageId==='1-2'?'defense':'approach';
  if(this.stageId==='1-3'&&this.flags.has('gate')){this.phase='boss';this.x=280;this.y=395;this.spawn('boss',710,270);}
- else for(const e of this.config.spawns)if(!this.cleared.has(e.id)){this.spawn(e.type,e.x,e.y);this.spawnRefs.set(this.enemies.at(-1)!.id,e.id);}
+ else for(const e of this.config.spawns.filter(e=>e.leg===undefined))if(!this.cleared.has(e.id)){this.spawn(e.type,e.x,e.y);this.spawnRefs.set(this.enemies.at(-1)!.id,e.id);}
  this.safe={x:this.x,y:this.y};this.checkpointState=this.resume();this.talk(...this.config.intro[0]);}
  resume():Resume{return {stage:this.stageId,checkpoint:this.checkpoint,hero:this.hero,flags:[...this.flags],cleared:[...this.cleared],snacks:[...this.snacks],elapsed:this.elapsed,optionalDodge:this.optionalDodge,seenHeroes:[...this.seenHeroes]};}
  saveCheckpoint(n:number){this.checkpoint=n;this.hp=120;this.shield=0;this.shieldTime=0;this.stun=0;this.hurtGrace=0;this.attackCd=0;this.skillCd=[0,0,0];this.dodgeCd=0;this.dodgeLeft=0;this.switchCd=0;this.shoutCd=0;this.pierceTime=0;this.arrows=[];this.checkpointState=this.resume();this.onCheckpoint(this.checkpointState);this.talk('쉼터','여기까지의 길을 기억했어요. 체력과 기술이 회복됐어요.');}
