@@ -27,6 +27,7 @@ v2/v3 파일과 같은origin의 기존 키를 v4로 읽습니다. 이전키는 �
     npm run build -- --configLoader runner
     npm run test:browser
     npx --no-install tsx tests/royal-contract.ts
+    npx --no-install tsx tests/will-browser.ts
     node scripts/release.mjs validate --offline --config-loader-runner
     node scripts/audit-resources.mjs dist
 
