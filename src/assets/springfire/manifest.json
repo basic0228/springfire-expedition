@@ -2,6 +2,18 @@
   "assets": [
     {
       "key": "springfire-atlas"
+    },
+    {
+      "key": "springfire-background"
+    },
+    {
+      "key": "springfire-forest"
+    },
+    {
+      "key": "springfire-trail"
+    },
+    {
+      "key": "springfire-props"
     }
   ]
 }

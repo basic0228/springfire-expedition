@@ -98,8 +98,8 @@ async function main() {
     const assets=names.map(file=>({path:file,sha256:sha256(fs.readFileSync(path.join(root,file))),
       rights:file.startsWith('licenses/')?'SEE_TRACKED_LICENSE_TEXT':file.startsWith('qa/')?'QA_CAPTURE_PUBLICATION_PERMISSION_UNCONFIRMED':file.includes('keyart')?'ORIGINAL_CODE_ART_REVIEW_PENDING':
         file.endsWith('.svg')?'ORIGINAL_CODE_ART_REVIEW_PENDING':'SEE_PROVENANCE_DOCS_NO_PUBLICATION_APPROVAL',
-      evidence:file.startsWith('licenses/')?file:file.startsWith('src/assets/springfire/')?'src/assets/springfire/ASSET_NOTES.md':
-        file.startsWith('src/assets/springfire/')?'src/assets/springfire/ASSET_NOTES.md':'docs/ASSETS.md'}));
+      evidence:file.startsWith('licenses/')?file:file.startsWith('src/assets/springfire/')?'docs/ASSETS.md':
+        file.startsWith('src/assets/springfire/')?'docs/ASSETS.md':'docs/ASSETS.md'}));
     const lock=readJson(path.join(root,'package-lock.json'));
     const runtimePackages=['phaser','vue','eventemitter3'].map(name=>({name,version:lock.packages['node_modules/'+name]?.version,
       licenseReported:readJson(path.join(root,'node_modules',name,'package.json')).license,evidence:'package-lock.json + installed package metadata; licenses/'}));

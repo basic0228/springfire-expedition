@@ -1,6 +1,6 @@
 {
-  "name": "springfire-expedition",
-  "version": "0.1.0",
+  "name": "springfire-chapter-one",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -11,7 +11,7 @@
     "build": "vue-tsc --noEmit && vite build",
     "preview": "vite preview --host 127.0.0.1",
     "test": "tsx --test tests/*.test.ts",
-    "test:browser": "node tests/browser.mjs"
+    "test:browser": "tsx tests/campaign-browser.ts"
   },
   "dependencies": {
     "phaser": "3.90.0",

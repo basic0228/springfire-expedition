@@ -12,7 +12,7 @@ export type Warning={kind:'circle'|'line',x:number,y:number,tx:number,ty:number,
 export type Enemy={id:number,type:'soot'|'shield'|'boss',x:number,y:number,hp:number,max:number,r:number,face:Point,wait:number,warning:Warning|null,open:number,stun:number,mark:number,mode:'walk'|'warning'|'active'|'open',timer:number,pattern:number,chain:number,hitDone:boolean,objective:boolean};
 export type Arrow={id:number,x:number,y:number,dx:number,dy:number,left:number,damage:number,skill:boolean,pierce:number,hit:number[]};
 export type Effect={id:number,kind:'hit'|'slash'|'arrow'|'shield'|'switch'|'purify'|'hurt',x:number,y:number,time:number,angle:number,text?:string};
-export type Input={x:number,y:number,attack?:boolean,aim?:Point};
+export type Input={x:number,y:number,attack?:boolean,aim?:Point,interact?:boolean};
 const clamp=(n:number,min:number,max:number)=>Math.max(min,Math.min(max,n));
 export const dist=(a:Point,b:Point)=>Math.hypot(a.x-b.x,a.y-b.y);
 export function direction(a:Point,b:Point):Point {const d=dist(a,b)||1;return {x:(b.x-a.x)/d,y:(b.y-a.y)/d};}
@@ -45,7 +45,7 @@ export class Expedition{
  else {this.melee(3*CELL,32,true,.15);this.effect('slash',this.x,this.y,'볕가르기');}
  return true;}
  fire(damage:number,range:number,skill:boolean,pierce:number){this.arrows.push({id:this.id++,x:this.x,y:this.y,dx:this.face.x,dy:this.face.y,left:range*CELL,damage,skill,pierce,hit:[]});}
- melee(range:number,damage:number,skill:boolean,cone:number){for(const e of this.enemies){if(e.hp<=0)continue;const d=dist(this,e),v=direction(this,e);if(d<=range+e.r&&(d<e.r+8||v.x*this.face.x+v.y*this.face.y>=cone)){this.hitEnemy(e,damage,skill);if(skill&&e.type!=='boss'&&e.hp>0){e.x=clamp(e.x+this.face.x*CELL,65,895);e.y=clamp(e.y+this.face.y*CELL,175,545);e.stun=.4;e.warning=null;e.mode='walk';}}}}
+ melee(range:number,damage:number,skill:boolean,cone:number){for(const e of this.enemies){if(e.hp<=0||!this.lineOfSight(this,e))continue;const d=dist(this,e),v=direction(this,e);if(d<=range+e.r&&(d<e.r+8||v.x*this.face.x+v.y*this.face.y>=cone)){this.hitEnemy(e,damage,skill);if(skill&&e.type!=='boss'&&e.hp>0){e.x=clamp(e.x+this.face.x*CELL,65,895);e.y=clamp(e.y+this.face.y*CELL,175,545);e.stun=.4;e.warning=null;e.mode='walk';}}}}
  hitEnemy(e:Enemy,damage:number,skill:boolean,attacker:Hero=this.hero){if(e.hp<=0)return 0;let amount=damage;
  if(skill&&attacker!==2&&e.mark>0){amount*=1.3;e.mark=0;}
  if(e.type==='boss'&&e.mode!=='open')amount*=.5;
@@ -77,27 +77,38 @@ export class Expedition{
  for(const key of ['attackCd','switchCd','dodgeCd','shieldTime','stun','hurtGrace','pierceTime','toastTime'] as const)this[key]=Math.max(0,this[key]-dt);
  this.skillCd=this.skillCd.map(c=>Math.max(0,c-dt));if(this.shieldTime===0)this.shield=0;
  this.effects=this.effects.filter(e=>(e.time-=dt)>0);
+ const beforeMove={x:this.x,y:this.y};
  if(this.dodgeLeft>0){const moveDt=Math.min(dt,this.dodgeLeft);this.x+=this.dodgeVector.x*(96/.24)*moveDt;this.y+=this.dodgeVector.y*(96/.24)*moveDt;this.dodgeLeft=Math.max(0,this.dodgeLeft-dt);}
  else if(this.stun<=0){const l=Math.hypot(input.x,input.y);if(l){this.x+=input.x/l*this.speed*dt;this.y+=input.y/l*this.speed*dt;this.face={x:input.x/l,y:input.y/l};}}
- this.x=clamp(this.x,65,895);this.y=clamp(this.y,175,545);if(input.attack)this.attack(input.aim);
- if(this.phase==='defense'&&this.defenseStarted){this.defenseTime=Math.min(60,this.defenseTime+dt);if(this.wave<3&&this.defenseTime>=this.wave*20)this.enqueueWave();if(this.queue.length&&this.enemies.length<5){const type=this.queue.shift()!;const n=this.spawnCount;this.spawn(type,n%2?85:875,220+(n%4)*75);} }
- for(const e of [...this.enemies]){if(e.hp<=0)continue;e.mark=Math.max(0,e.mark-dt);e.open=Math.max(0,e.open-dt);e.stun=Math.max(0,e.stun-dt);if(e.type==='boss')this.bossStep(e,dt);else this.enemyStep(e,dt);}
- for(const a of this.arrows){const old={x:a.x,y:a.y};const move=Math.min(a.left,520*dt);a.x+=a.dx*move;a.y+=a.dy*move;a.left-=move;
+ this.x=clamp(this.x,65,895);this.y=clamp(this.y,175,545);this.resolvePlayerMovement(beforeMove);if(input.attack)this.attack(input.aim);
+ this.missionStep(dt);
+ for(const e of [...this.enemies]){if(e.hp<=0)continue;const beforeEnemy={x:e.x,y:e.y};e.mark=Math.max(0,e.mark-dt);e.open=Math.max(0,e.open-dt);e.stun=Math.max(0,e.stun-dt);if(e.type==='boss')this.bossStep(e,dt);else this.enemyStep(e,dt);this.resolveEnemyMovement(e,beforeEnemy);}
+ for(const a of this.arrows){const old={x:a.x,y:a.y};const move=Math.min(a.left,520*dt);a.x+=a.dx*move;a.y+=a.dy*move;a.left-=move;if(!this.lineOfSight(old,a)){a.left=0;continue;}
  const targets=this.enemies.filter(e=>e.hp>0&&!a.hit.includes(e.id)&&segmentDistance(e,old,a)<e.r+5).sort((a,b)=>dist(old,a)-dist(old,b));
  for(const e of targets){if(a.pierce<=0)break;this.hitEnemy(e,a.damage,a.skill,2);if(a.skill&&e.hp>0)e.mark=4;a.hit.push(e.id);a.pierce--;}}
  this.arrows=this.arrows.filter(a=>a.left>0&&a.pierce>0);this.enemies=this.enemies.filter(e=>e.hp>0);
- if(this.phase==='defense'&&this.defenseStarted&&this.defenseTime>=60&&this.enemies.length===0&&this.queue.length===0){this.phase='boss';this.setCheckpoint(2);this.x=285;this.y=390;this.sectionTime=0;this.spawn('boss',710,270);this.say('돌장군 · 예고를 피한 뒤 열린 매듭을 노리세요.');}
+ this.missionCompletion();
  }
+
+ resolvePlayerMovement(_before:Point){}
+ resolveEnemyMovement(_e:Enemy,_before:Point){}
+ lineOfSight(_a:Point,_b:Point){return true;}
+ enemyMoveRate(_e:Enemy){return 1;}
+ missionStep(dt:number){
+ if(this.phase==='defense'&&this.defenseStarted){this.defenseTime=Math.min(60,this.defenseTime+dt);if(this.wave<3&&this.defenseTime>=this.wave*20)this.enqueueWave();if(this.queue.length&&this.enemies.length<5){const type=this.queue.shift()!;const n=this.spawnCount;this.spawn(type,n%2?85:875,220+(n%4)*75);} }
+ }
+ missionCompletion(){
+ if(this.phase==='defense'&&this.defenseStarted&&this.defenseTime>=60&&this.enemies.length===0&&this.queue.length===0){this.phase='boss';this.setCheckpoint(2);this.x=285;this.y=390;this.sectionTime=0;this.spawn('boss',710,270);this.say('돌장군 · 예고를 피한 뒤 열린 매듭을 노리세요.');} }
  enemyStep(e:Enemy,dt:number){if(e.stun>0)return;const objective=this.phase==='defense'&&e.objective;const target=objective?{x:480,y:355}:this;
  if(e.warning){e.warning.time-=dt;if(e.warning.time<=0){const w=e.warning;if(w.kind==='circle'){e.x=clamp(w.tx,65,895);e.y=clamp(w.ty,175,545);}const hits=(p:Point,r:number)=>{if(w.kind==='circle')return Math.hypot(p.x-w.tx,p.y-w.ty)<=w.r+r;const dx=w.tx-w.x,dy=w.ty-w.y,len=Math.hypot(dx,dy)||1,px=p.x-w.x,py=p.y-w.y,along=(px*dx+py*dy)/len,across=Math.abs(px*dy-py*dx)/len;return along>=-r&&along<=len+r&&across<=w.r+r;};if(hits(this,16))this.hurt(e.type==='soot'?8:12);if(objective&&hits({x:480,y:355},35))this.hurtLantern(e.type==='soot'?8:12);e.warning=null;e.wait=e.type==='soot'?2.2:2.4;e.open=e.type==='shield'?1.5:0;e.mode='walk';}return;}
  e.wait-=dt;e.face=direction(e,target);const d=dist(e,target);
  if(e.wait<=0&&d<(e.type==='soot'?100:65)){const time=e.type==='soot'?.8:1;const tx=clamp(target.x,65,895),ty=clamp(target.y,175,545);e.warning={kind:e.type==='soot'?'circle':'line',x:e.x,y:e.y,tx,ty,r:e.type==='soot'?36:30,time,total:time};e.mode='warning';}
- else if(d>38){const speed=e.type==='soot'?54:40;e.x+=e.face.x*speed*dt;e.y+=e.face.y*speed*dt;}}
+ else if(d>38){const speed=e.type==='soot'?54:40;e.x+=e.face.x*speed*dt*this.enemyMoveRate(e);e.y+=e.face.y*speed*dt*this.enemyMoveRate(e);}}
  bossStep(e:Enemy,dt:number){e.timer-=dt;
  if(e.mode==='walk'&&e.timer<=0){const charge=e.pattern%2===0;const v=direction(e,this);e.face=v;const time=charge?1:1.2;e.warning={kind:charge?'line':'circle',x:e.x,y:e.y,tx:clamp(e.x+v.x*160,65,895),ty:clamp(e.y+v.y*160,175,545),r:charge?35:88,time,total:time};if(!charge){e.warning.tx=this.x;e.warning.ty=this.y;}e.mode='warning';e.timer=time;e.hitDone=false;this.bossPatterns.push(charge?'charge-warning':'slam-warning');}
  else if(e.mode==='warning'){if(e.warning)e.warning.time=Math.max(0,e.timer);if(e.timer<=0){e.mode='active';e.timer=e.warning?.kind==='line'?.35:.18;e.hitDone=false;}}
  else if(e.mode==='active'){const w=e.warning!;
- if(w.kind==='line'){e.x=clamp(e.x+e.face.x*(160/.35)*dt,65,895);e.y=clamp(e.y+e.face.y*(160/.35)*dt,175,545);if(!e.hitDone&&dist(e,this)<50){this.hurt(18);e.hitDone=true;}}
+ if(w.kind==='line'){e.x=clamp(e.x+e.face.x*(160/.35)*dt*this.enemyMoveRate(e),65,895);e.y=clamp(e.y+e.face.y*(160/.35)*dt*this.enemyMoveRate(e),175,545);if(!e.hitDone&&dist(e,this)<50){this.hurt(18);e.hitDone=true;}}
  else if(!e.hitDone){if(dist(this,{x:w.tx,y:w.ty})<=w.r+16)this.hurt(18);e.hitDone=true;}
  if(e.timer<=0){if(w.kind==='line'&&this.bossEnraged&&e.chain===0){e.chain=1;e.mode='walk';e.timer=.25;this.bossPatterns.push('second-charge-separate-warning');}
  else{e.chain=0;e.mode='open';e.timer=w.kind==='circle'||this.bossEnraged?3:2;e.warning=null;this.say('매듭이 열렸어요! 반격할 시간이에요.');}}}

@@ -109,7 +109,7 @@ export function verifyManifest(root, manifest, {requireValidated=true}={}) {
   return {artifactIntegrity:'PASS',technicalValidation:manifest.technicalValidation,fileCount:files.length,artifactSetSha256:manifest.artifactSetSha256};
 }
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.json':'application/json'};
-export async function withServer(root, fn, expectedFiles=inventory(root)) {
+export async function withServer(root, fn, expectedFiles=inventory(root),options={}) {
   const actual=inventory(root);
   if(JSON.stringify(actual)!==JSON.stringify(expectedFiles))throw new Error('HTTP snapshot does not match expected file set');
   root=fs.realpathSync(root);
@@ -162,7 +162,7 @@ export async function withServer(root, fn, expectedFiles=inventory(root)) {
       reject(status,status===404?'Not found':status===403?'Snapshot path denied':'Snapshot integrity failure');
     } finally { if(handle)await handle.close(); }
   });
-  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve);});
+  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(options.port??0,'127.0.0.1',resolve);});
   try { return await fn('http://127.0.0.1:'+server.address().port); }
   finally { server.closeAllConnections(); await new Promise(resolve=>server.close(resolve)); }
 }

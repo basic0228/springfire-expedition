@@ -29,13 +29,13 @@ export class Field extends Phaser.Scene{
  restart(all=false){if(all)this.model=new Expedition();else this.model.retry();this.model.onSound=k=>this.soundNote(k);this.start();}
  down(e:KeyboardEvent){if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(e.repeat||this.blocked.has(e.code)||document.hidden)return;
  if(e.code==='Escape'){if(this.model.playing)this.pause();return;}if(this.paused)return;
- this.held.add(e.code);if(e.code==='Space')this.model.dodge(this.move());if(e.code==='KeyK')this.model.skill(this.aimPoint);if(e.code==='KeyE')this.model.interact();
+ this.held.add(e.code);if(e.code==='Space')this.model.dodge(this.move());if(e.code==='KeyK')this.model.skill(this.aimPoint);if(e.code==='KeyE')this.model.interact();if(e.code==='KeyL')(this.model as any).shout?.(this.aimPoint);
  if(['Digit1','Digit2','Digit3'].includes(e.code))this.model.switchTo((Number(e.code.slice(-1))-1) as 0|1|2);
  if(e.code==='KeyQ')this.model.switchTo(((this.model.hero+1)%3) as 0|1|2);this.emit();}
  up(e:KeyboardEvent){this.held.delete(e.code);this.blocked.delete(e.code);}
  soundNote(kind:string){if(this.muted)return;try{this.audio??=new AudioContext();if(this.audio.state==='suspended')void this.audio.resume();const o=this.audio.createOscillator(),v=this.audio.createGain();o.type=kind==='hurt'?'triangle':'sine';o.frequency.value=kind==='ending'?660:kind==='hit'?360:kind==='switch'?540:220;v.gain.setValueAtTime(.035,this.audio.currentTime);v.gain.exponentialRampToValueAtTime(.0001,this.audio.currentTime+.12);o.connect(v);v.connect(this.audio.destination);o.start();o.stop(this.audio.currentTime+.12);}catch{}}
  emit(){this.onSnapshot({...this.model.snapshot(),paused:this.paused,ready:this.ready,canvasCount:document.querySelectorAll('canvas').length});}
- update(_time:number,ms:number){if(!this.ready)return;const dt=Math.min(ms/1000,.05);const move=this.move();if(!this.paused)this.model.step(dt,{...move,attack:this.held.has('KeyJ')||this.held.has('Mouse'),aim:this.aimPoint});this.paint(move);
+ update(_time:number,ms:number){if(!this.ready)return;const dt=Math.min(ms/1000,.05);const move=this.move();if(!this.paused)this.model.step(dt,{...move,attack:this.held.has('KeyJ')||this.held.has('Mouse'),aim:this.aimPoint,interact:this.held.has('KeyE')});this.paint(move);
  if(this.model.elapsed-this.lastUI>.08||!this.model.playing){this.lastUI=this.model.elapsed;this.emit();}}
  paint(move:Point){const m=this.model,g=this.g;g.clear();const ending=m.phase==='ending';this.art.setTint(ending?0xffedc8:0xffffff);
  // All collision-safe ground is indicated by the pale courtyard, not decorative mountains.
@@ -60,6 +60,6 @@ export class Field extends Phaser.Scene{
  this.player.setVisible(this.started).setFrame(frame).setPosition(m.x+(attack&&!this.reduced?m.face.x*6:0),m.y-15+(!this.reduced&&(move.x||move.y)?Math.sin(m.elapsed*13)*2:0)).setFlipX(m.face.x<0).setAlpha(m.invulnerable?.68:1).setTint(m.hurtGrace>.4?0xffd0ad:0xffffff);
  g.fillStyle(0x443a2b,.23).fillEllipse(m.x,m.y+20,38,12);
  if(m.shield>0){g.lineStyle(3,0x67ceca,.9).strokeEllipse(m.x,m.y-10,77,90);g.lineStyle(1,0xeaffef,.7).strokeEllipse(m.x,m.y-10,83,96);}
- for(const e of m.effects){const a=Math.min(1,e.time/(e.kind==='purify'?1.2:.45));if(e.kind==='slash'){g.lineStyle(e.text?9:5,0xffd577,Math.min(1,a));const r=e.text?96:m.hero===1?45:70;g.beginPath();g.arc(e.x,e.y,r,e.angle-.7,e.angle+.7);g.strokePath();}if(e.kind==='switch'||e.kind==='purify'){g.lineStyle(2,e.kind==='purify'?0x75b78a:0xffdc80,Math.min(1,a));g.strokeCircle(e.x,e.y,10+(1-a)*32);}if(e.kind==='hit'){g.lineStyle(3,0xfff0bc,Math.min(1,a));g.lineBetween(e.x-8,e.y-8,e.x+8,e.y+8);g.lineBetween(e.x+8,e.y-8,e.x-8,e.y+8);}}
+ for(const e of m.effects){const a=Math.min(1,e.time/(e.kind==='purify'?1.2:.45));if(e.kind==='slash'){g.lineStyle(e.text?9:5,0xffd577,Math.min(1,a));const shout=e.text==='산마루 함성',r=shout?128:e.text?96:m.hero===1?45:70,angle=shout?Math.acos(.15):.7;g.beginPath();g.arc(e.x,e.y,r,e.angle-angle,e.angle+angle);g.strokePath();}if(e.kind==='switch'||e.kind==='purify'){g.lineStyle(2,e.kind==='purify'?0x75b78a:0xffdc80,Math.min(1,a));g.strokeCircle(e.x,e.y,10+(1-a)*32);}if(e.kind==='hit'){g.lineStyle(3,0xfff0bc,Math.min(1,a));g.lineBetween(e.x-8,e.y-8,e.x+8,e.y+8);g.lineBetween(e.x+8,e.y-8,e.x-8,e.y+8);}}
  }
 }
