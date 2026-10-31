@@ -10,7 +10,7 @@ export const HEROES=[
 export type Point={x:number,y:number};
 export type Warning={kind:'circle'|'line',x:number,y:number,tx:number,ty:number,r:number,time:number,total:number};
 export type Enemy={id:number,type:'soot'|'shield'|'boss',x:number,y:number,hp:number,max:number,r:number,face:Point,wait:number,warning:Warning|null,open:number,stun:number,mark:number,mode:'walk'|'warning'|'active'|'open',timer:number,pattern:number,chain:number,hitDone:boolean,objective:boolean};
-export type Arrow={id:number,x:number,y:number,dx:number,dy:number,left:number,damage:number,skill:boolean,pierce:number,hit:number[]};
+export type Arrow={id:number,x:number,y:number,dx:number,dy:number,left:number,damage:number,skill:boolean,pierce:number,hit:number[],group?:string,groupHit?:number[],marks?:boolean};
 export type Effect={id:number,kind:'hit'|'slash'|'arrow'|'shield'|'switch'|'purify'|'hurt',x:number,y:number,time:number,angle:number,text?:string};
 export type Input={x:number,y:number,attack?:boolean,aim?:Point,interact?:boolean};
 const clamp=(n:number,min:number,max:number)=>Math.max(min,Math.min(max,n));
@@ -84,12 +84,15 @@ export class Expedition{
  this.missionStep(dt);
  for(const e of [...this.enemies]){if(e.hp<=0)continue;const beforeEnemy={x:e.x,y:e.y};e.mark=Math.max(0,e.mark-dt);e.open=Math.max(0,e.open-dt);e.stun=Math.max(0,e.stun-dt);if(e.type==='boss')this.bossStep(e,dt);else this.enemyStep(e,dt);this.resolveEnemyMovement(e,beforeEnemy);}
  for(const a of this.arrows){const old={x:a.x,y:a.y};const move=Math.min(a.left,520*dt);a.x+=a.dx*move;a.y+=a.dy*move;a.left-=move;if(!this.lineOfSight(old,a)){a.left=0;continue;}
- const targets=this.enemies.filter(e=>e.hp>0&&!a.hit.includes(e.id)&&segmentDistance(e,old,a)<e.r+5).sort((a,b)=>dist(old,a)-dist(old,b));
- for(const e of targets){if(a.pierce<=0)break;this.hitEnemy(e,a.damage,a.skill,2);if(a.skill&&e.hp>0)e.mark=4;a.hit.push(e.id);a.pierce--;}}
+ if(!this.arrowStep(a,old,a))continue;
+ const targets=this.enemies.filter(e=>e.hp>0&&!a.hit.includes(e.id)&&!a.groupHit?.includes(e.id)&&segmentDistance(e,old,a)<e.r+5).sort((a,b)=>dist(old,a)-dist(old,b));
+ for(const e of targets){if(a.pierce<=0)break;this.hitArrow(a,e);if(a.skill&&a.marks!==false&&e.hp>0)e.mark=4;a.hit.push(e.id);a.groupHit?.push(e.id);a.pierce--;}}
  this.arrows=this.arrows.filter(a=>a.left>0&&a.pierce>0);this.enemies=this.enemies.filter(e=>e.hp>0);
  this.missionCompletion();
  }
 
+ hitArrow(a:Arrow,e:Enemy){return this.hitEnemy(e,a.damage,a.skill,2);}
+ arrowStep(_a:Arrow,_old:Point,_next:Point){return true;}
  resolvePlayerMovement(_before:Point){}
  resolveEnemyMovement(_e:Enemy,_before:Point){}
  lineOfSight(_a:Point,_b:Point){return true;}

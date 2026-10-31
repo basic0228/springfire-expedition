@@ -1,12 +1,13 @@
 import {IMPLEMENTED,STAGES,type StageId} from './stages';
-export const SAVE_KEY='springfire.campaign.v3';
-export const LEGACY_KEY='springfire.campaign.v2';
-const CH1=['P-01','1-1','1-2','1-3'];
+export const SAVE_KEY='springfire.campaign.v4';
+export const LEGACY_KEY='springfire.campaign.v3';
+export const CH1_KEY='springfire.campaign.v2';
+const CH1=['P-01','1-1','1-2','1-3'];const CH2=[...CH1,'2-1','2-2','2-3'];
 export type BoatResume={leg:number,hp:number,arrivals:number[]};
 export type Resume={stage:StageId,checkpoint:number,hero:0|1|2,flags:string[],cleared:string[],snacks:boolean[],elapsed:number,optionalDodge:boolean,seenHeroes:number[],river?:{boat:BoatResume}};
 export type RecordEntry={clears:number,optional:boolean,bestSeconds:number};
-export type Save={schema:3,records:Partial<Record<StageId,RecordEntry>>,active:Resume|null,options:{muted:boolean,reduced:boolean}};
-export const fresh=():Save=>({schema:3,records:{},active:null,options:{muted:true,reduced:false}});
+export type Save={schema:4,records:Partial<Record<StageId,RecordEntry>>,active:Resume|null,will:number,options:{muted:boolean,reduced:boolean}};
+export const fresh=():Save=>({schema:4,records:{},active:null,will:0,options:{muted:true,reduced:false}});
 const finite=(v:unknown,min:number,max:number):v is number=>typeof v==='number'&&Number.isFinite(v)&&v>=min&&v<=max;
 export function validateResume(raw:any):Resume|null{
  if(!raw||!IMPLEMENTED.includes(raw.stage))return null;const stage=STAGES[raw.stage as StageId];
@@ -21,24 +22,26 @@ export function validateResume(raw:any):Resume|null{
 }
 export function decode(raw:string|null):{save:Save,status:string,valid:boolean}{
  if(!raw)return {save:fresh(),status:'새 원정 · 이 브라우저에 저장',valid:true};
- try{const x=JSON.parse(raw);if(x.schema===1&&Array.isArray(x.completed)){const n=fresh();for(const id of CH1){if(x.completed.includes(id)||id==='P-01'&&x.completed.includes('P-1'))n.records[id as StageId]={clears:1,optional:false,bestSeconds:0};else break;}return {save:n,status:'v1 기록을 v3로 옮겼어요',valid:true};}
-  if(![2,3].includes(x.schema)||!x.records||typeof x.records!=='object'||Array.isArray(x.records))throw Error('version');
-  const allowed=x.schema===2?CH1:IMPLEMENTED;if(Object.keys(x.records).some(id=>!allowed.includes(id)))throw Error('unknown stage');
+ try{const x=JSON.parse(raw);if(x.schema===1&&Array.isArray(x.completed)){const n=fresh();for(const id of CH1){if(x.completed.includes(id)||id==='P-01'&&x.completed.includes('P-1'))n.records[id as StageId]={clears:1,optional:false,bestSeconds:0};else break;}return {save:n,status:'v1 기록을 v4로 옮겼어요',valid:true};}
+  if(![2,3,4].includes(x.schema)||!x.records||typeof x.records!=='object'||Array.isArray(x.records))throw Error('version');
+  const allowed=x.schema===2?CH1:x.schema===3?CH2:IMPLEMENTED;if(Object.keys(x.records).some(id=>!allowed.includes(id)))throw Error('unknown stage');
   const s=fresh();let locked=false;for(const id of IMPLEMENTED){const r=x.records[id];if(!r){locked=true;continue;}if(locked||!Number.isInteger(r.clears)||r.clears<1||r.clears>999||!finite(r.bestSeconds,0,7200)||typeof r.optional!=='boolean')throw Error('record');s.records[id]={clears:r.clears,optional:r.optional,bestSeconds:r.bestSeconds};}
   s.options={muted:x.options?.muted!==false,reduced:x.options?.reduced===true};
-  if(x.active!==null&&x.active!==undefined){if(x.schema===2&&!CH1.includes(x.active.stage))throw Error('legacy resume');const a=validateResume(x.active);if(!a||!isUnlocked(s,a.stage))throw Error('resume');s.active=a;}
-  return {save:s,status:x.schema===2?'1장 v2 기록을 v3로 옮겼어요 · 이전 저장은 보존':'v3 저장 복구 · 마지막 쉼터에서 계속',valid:true};
+  if(x.schema===4){if(!finite(x.will,0,100)||!s.records['3-3']&&x.will!==0)throw Error('will');s.will=x.will;}
+  if(x.active!==null&&x.active!==undefined){if(!allowed.includes(x.active.stage))throw Error('legacy resume');const a=validateResume(x.active);if(!a||!isUnlocked(s,a.stage))throw Error('resume');s.active=a;}
+  return {save:s,status:x.schema<4?`v${x.schema} 기록을 v4로 옮겼어요 · 이전 저장은 보존`:'v4 저장 복구 · 마지막 쉼터에서 계속',valid:true};
  }catch{return {save:fresh(),status:'손상되었거나 지원하지 않는 저장 · 새 원정으로 시작',valid:false};}
 }
 export function isUnlocked(save:Save,id:StageId){const i=IMPLEMENTED.indexOf(id);return i===0||i>0&&!!save.records[IMPLEMENTED[i-1]];}
 export function seedCount(save:Save){return IMPLEMENTED.reduce((sum,id)=>sum+(save.records[id]?STAGES[id].reward:0),0);}
-export function rewards(save:Save){return {seeds:seedCount(save),courageFire:!!save.records['1-3'],careFire:!!save.records['2-3'],hodamShout:!!save.records['1-3'],otterWave:!!save.records['2-3'],firstRecord:save.records['P-01']?.optional===true,courierLetter:save.records['1-1']?.optional===true,mountainFlag:save.records['1-2']?.optional===true,muralRecord:save.records['1-3']?.optional===true,artisanLetter:save.records['2-1']?.optional===true,lotusRibbon:save.records['2-2']?.optional===true,sluiceRecord:save.records['2-3']?.optional===true};}
+export function rewards(save:Save){return {seeds:seedCount(save),courageFire:!!save.records['1-3'],careFire:!!save.records['2-3'],promiseFire:!!save.records['3-3'],hodamShout:!!save.records['1-3'],otterWave:!!save.records['2-3'],solgitFan:!!save.records['3-2'],ultimates:!!save.records['3-3'],firstRecord:save.records['P-01']?.optional===true,courierLetter:save.records['1-1']?.optional===true,mountainFlag:save.records['1-2']?.optional===true,muralRecord:save.records['1-3']?.optional===true,artisanLetter:save.records['2-1']?.optional===true,lotusRibbon:save.records['2-2']?.optional===true,sluiceRecord:save.records['2-3']?.optional===true,starRecord:save.records['3-1']?.optional===true,threeSongs:save.records['3-2']?.optional===true,firstLantern:save.records['3-3']?.optional===true};}
 export class ProgressStore{
  save:Save;status:string;available=true;
- constructor(public storage:Pick<Storage,'getItem'|'setItem'>|null){let raw=null;if(!storage)this.available=false;try{raw=storage?.getItem(SAVE_KEY)??storage?.getItem(LEGACY_KEY)??null;}catch{this.available=false;}const result=decode(raw);this.save=result.save;this.status=this.available?result.status:'로컬 저장 불가 · 이번 창에서만 진행';}
- persist(){try{if(!this.storage)throw Error('unavailable');this.storage.setItem(SAVE_KEY,JSON.stringify(this.save));this.status='v3 저장됨 · 같은 주소의 이 브라우저에서 계속';return true;}catch{this.available=false;this.status='저장 실패 · 이번 창의 진행은 유지';return false;}}
+ constructor(public storage:Pick<Storage,'getItem'|'setItem'>|null){let raw=null;if(!storage)this.available=false;try{raw=storage?.getItem(SAVE_KEY)??storage?.getItem(LEGACY_KEY)??storage?.getItem(CH1_KEY)??null;}catch{this.available=false;}const result=decode(raw);this.save=result.save;this.status=this.available?result.status:'로컬 저장 불가 · 이번 창에서만 진행';}
+ persist(){try{if(!this.storage)throw Error('unavailable');this.storage.setItem(SAVE_KEY,JSON.stringify(this.save));this.status='v4 저장됨 · 같은 주소의 이 브라우저에서 계속';return true;}catch{this.available=false;this.status='저장 실패 · 이번 창의 진행은 유지';return false;}}
  checkpoint(snapshot:Resume){const v=validateResume(snapshot);if(!v||!isUnlocked(this.save,v.stage))throw Error('Invalid checkpoint');this.save.active=v;this.persist();}
  complete(id:StageId,optional:boolean,seconds:number){if(!isUnlocked(this.save,id)||!finite(seconds,0,7200))throw Error('Locked stage');const old=this.save.records[id];this.save.records[id]={clears:Math.min(999,(old?.clears||0)+1),optional:!!old?.optional||optional,bestSeconds:old?Math.min(old.bestSeconds||seconds,seconds):seconds};this.save.active=null;this.persist();return {first:!old,awardedSeeds:old?0:STAGES[id].reward,rewards:rewards(this.save)};}
+ setWill(n:number){if(!finite(n,0,100)||!this.save.records['3-3'])return false;this.save.will=n;return this.persist();}
  options(muted:boolean,reduced:boolean){this.save.options={muted,reduced};this.persist();}
  importProgress(raw:string){if(!raw.trim()||raw.length>65536)return false;const r=decode(raw);if(!r.valid)return false;this.save=r.save;this.persist();return true;}
 }
