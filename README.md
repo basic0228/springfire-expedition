@@ -1,22 +1,20 @@
 # 작은 장수들: 봄불 원정대
 
-**두 번째 플레이 리뷰의 배포 완료 버전**입니다. 초기 그림 로딩, 보스 추적, 공격 방향/입력, 보스 목적 대화, 버섯 보관/섭취와 마른 잎/화로를 개선합니다. 검증 커밋 a9718dbd7bf67072584a64cd35d18136d4fff497를 기존 Git 배포 브랜치에 fast-forward push했고 Railway SUCCESS와 공개 대상 검사를 확인했습니다. 공개 주소: https://springfire-expedition-production.up.railway.app
+**UI/UX 가이드 권고를 로컬에 반영한 검토 버전**입니다. 데스크톱 전장/조작 배치, 키보드 상호작용과 focus, 전장 밖 획득 안내, 설정 이름과 역할 토큰을 개선했습니다. 규칙·저장·서사·아트는 유지합니다. 이번 수정은 push/배포하지 않았고 공개 버전은 a9718db입니다.
 
-- 작업 경로: `C:\workspace\springfire-review2`
-- 브랜치: `feature/springfire-gameplay-review`
-- 기준: `eeb15742b5fa5c66250ff5641c4da5dfce0922e2`
-- 본인 로컬 미리보기: http://127.0.0.1:63420
-
-Node22와 기존 설치를 사용합니다. 미리보기 서버가 없는 경우:
+- 경로: C:\workspace\springfire-ui-ux
+- 브랜치: feature/springfire-ui-ux-guide
+- 코드: 591a3d6cd69d135a2ca9878a3877c1152a039a51
+- 미리보기: http://127.0.0.1:63430
 
 ```powershell
-cd C:\workspace\springfire-review2
+cd C:\workspace\springfire-ui-ux
 npm run build
-$env:SPRINGFIRE_PORT='63420'
+$env:SPRINGFIRE_PORT='63430'
 node scripts/serve.mjs
 ```
 
-서버는 시작 시 파일 목록과 매 요청의 동일 바이트 해시를 검사합니다. dist를 다시 빌드하면 본인이 띄운 서버만 종료하고 재시작하세요. 사용 중인 포트의 다른 프로세스는 종료하지 마세요.
+Node22와 고정 lockfile/기존 의존성을 사용합니다. 이미 켜진63430은 중복 시작하지 않고, dist를 다시 빌드하면 본인이 시작한 서버만 확인 후 재시작합니다.
 
 이동 WASD/방향키, 바라보는 쪽 공격 J, 클릭한 쪽 공격 마우스, 기술 K, 회피 Space, 교대1/2/3/Q, 조사/채취/줍기 E, **버섯 먹기 H**, 해금 기술 L/U입니다. 버섯은 체력20을 회복하며 가득 찬 체력에서는 소비하지 않습니다. 마른 잎을 E로 주워, 화로 곁에서 E를 길게 눌러 한 장을 넣습니다. 부족하면 화로 곁의 예비 잎을 먼저 주울 수 있습니다. 화면의 버섯/줍기 버튼도 작동합니다. 전체 이동/전투의 가상 조이스틱은 없습니다.
 
@@ -25,6 +23,7 @@ node scripts/serve.mjs
 ```powershell
 npm run release:verify
 npm run test:release
+npm run test:browser:guide
 npm run test:browser:review
 npm run test:browser:ux
 npm run test:browser
@@ -32,4 +31,4 @@ node node_modules/tsx/dist/cli.mjs tests/review2-contract.ts
 node scripts/audit-resources.mjs dist
 ```
 
-브라우저 검사는63420의 최종 dist와 독립 QA 저장을 사용합니다. 기존 장별 하네스는 과거 UI용이며 새 검증을 대신하지 않습니다. 타이틀 UX 하네스는 WebP 코어 게이트/비동기 진입/v6에 맞춰 유지합니다. 현재 변경과 근거/한계는 [REVIEW2.md](docs/REVIEW2.md), 이어가기 상태는 [SESSION_HANDOFF.md](docs/SESSION_HANDOFF.md)에 기록합니다. 실제 사용자 재미·조작감·청취·iOS는 별도 검수 항목입니다.
+브라우저 검사는63430의 최종 dist와 독립 QA 저장을 사용합니다. 기존 장별 하네스는 과거 UI용이며 새 검증을 대신하지 않습니다. 타이틀 UX 하네스는 WebP 코어 게이트/비동기 진입/v6에 맞춰 유지합니다. 현재 변경과 전후 근거/한계는 [UI_UX_REVIEW_2026-11-02.md](docs/UI_UX_REVIEW_2026-11-02.md), 이전 리뷰는 [REVIEW2.md](docs/REVIEW2.md), 이어가기 상태는 [SESSION_HANDOFF.md](docs/SESSION_HANDOFF.md)에 기록합니다. 실제 사용자 재미·조작감·청취·iOS는 별도 검수 항목입니다.
