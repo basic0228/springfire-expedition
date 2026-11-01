@@ -23,13 +23,13 @@ node scripts/serve.mjs
 타이틀 → 게임 시작/이어하기 → 초상 대화 → 플레이 흐름, 도움말/설정/대화 다시보기를 유지합니다. 메뉴/대화/포커스 이탈 중 시뮬레이션과 아이템 입력은 정지합니다. 저장 v6은 이전 v1~v5를 읽으며 원래 키는 보존합니다. 다른 주소/포트로 옮길 때 환경설정의 명시적 내보내기/가져오기를 사용합니다. v6 파일을 구버전 공개 게임에 가져오는 역방향 변환은 지원하지 않습니다.
 
 ```powershell
-npm run typecheck
-npm test
+npm run release:verify
 npm run test:release
-npm run build
 npm run test:browser:review
+npm run test:browser:ux
 npm run test:browser
+node node_modules/tsx/dist/cli.mjs tests/review2-contract.ts
 node scripts/audit-resources.mjs dist
 ```
 
-브라우저 검사는63420의 최종 dist와 독립 QA 저장을 사용합니다. 기존 장별/이전 UX 하네스는 과거 UI용이며 새 검증을 대신하지 않습니다. 현재 변경과 근거/한계는 [REVIEW2.md](docs/REVIEW2.md), 이어가기 상태는 [SESSION_HANDOFF.md](docs/SESSION_HANDOFF.md)에 기록합니다. 실제 사용자 재미·조작감·청취·iOS는 별도 검수 항목입니다.
+브라우저 검사는63420의 최종 dist와 독립 QA 저장을 사용합니다. 기존 장별 하네스는 과거 UI용이며 새 검증을 대신하지 않습니다. 타이틀 UX 하네스는 WebP 코어 게이트/비동기 진입/v6에 맞춰 유지합니다. 현재 변경과 근거/한계는 [REVIEW2.md](docs/REVIEW2.md), 이어가기 상태는 [SESSION_HANDOFF.md](docs/SESSION_HANDOFF.md)에 기록합니다. 실제 사용자 재미·조작감·청취·iOS는 별도 검수 항목입니다.
