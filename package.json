@@ -16,7 +16,8 @@
     "test:browser:ch2": "tsx tests/river-browser.ts",
     "test:browser:ch3": "tsx tests/royal-browser.ts",
     "test:browser:ux": "tsx tests/player-ux-browser.ts",
-    "test:browser:review": "tsx tests/review2-browser.ts"
+    "test:browser:review": "tsx tests/review2-browser.ts",
+    "test:browser:guide": "tsx tests/ui-ux-guide-browser.ts"
   },
   "dependencies": {
     "phaser": "3.90.0",
