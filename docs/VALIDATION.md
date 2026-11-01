@@ -1,3 +1,5 @@
+> 아래 결과는 부모4429c4b 검증 기록입니다. 이번 두 표시 후보의 현재 검사와 제한은 [VISUAL-CUES.md](VISUAL-CUES.md) 및 .release/visual-handoff.json을 참고하세요. 기존 전체12단계 완주를 이 후보의 새 전체 완주로 표시하지 않습니다.
+
 # 플레이 피드백 수정본 검증 — 2026-11-01
 
 대상 C:\workspace\springfire-feedback, 브랜치 feature/springfire-feedback-ux, 기준08ef138c03bce55f9b664a9637f3b10e7c47ae6a. 이전0c42483 결과와 구분한 새 검사입니다. 최종 커밋과 manifest 경로는 무시 디렉터리의 .release/feedback-handoff.json에 기록합니다.

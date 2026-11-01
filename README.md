@@ -1,3 +1,5 @@
+> **미배포 표시 개선 사본**: C:\workspace\springfire-visual-cues / feature/springfire-visual-cues / http://127.0.0.1:63220. 실행 시 SPRINGFIRE_PORT=63220을 지정하세요. [이번 변경·검증·제한](docs/VISUAL-CUES.md). 아래는 부모4429c4b 피드백 버전의 안내입니다.
+
 # 작은 장수들: 봄불 원정대 — 플레이 피드백 검토본
 
 12단계 캠페인의 대화·길 안내·공격 방향·퍼즐 및 끝인사 개선본입니다. 작업 폴더는 `C:\workspace\springfire-feedback`, 브랜치는 `feature/springfire-feedback-ux`입니다. 기존 `springfire-finale`과 공개 배포 브랜치는 보존했습니다. 이 변경은 로컬 검토용이며 push/배포하지 않았습니다.
