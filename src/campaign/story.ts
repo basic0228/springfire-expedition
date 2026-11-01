@@ -1,0 +1,19 @@
+import {STAGES,type StageId} from './stages';
+export type StoryLine={speaker:string,text:string,hero?:number,kind?:'mission'|'memory'|'story'|'farewell'|'together'};
+export type StoryMode='intro'|'resume'|'retry'|'replay'|'clear'|'context'|'puzzle'|'help';
+export function portraitHero(speaker:string){return speaker.includes('호담')?0:speaker.includes('여울')?1:speaker.includes('솔깃')?2:undefined;}
+export function stageStory(stage:StageId,mode:StoryMode):StoryLine[]{const c=STAGES[stage],lines:StoryLine[]=(mode==='clear'?c.clear:mode==='resume'||mode==='retry'?[]:c.intro).map(([speaker,text])=>({speaker,text,hero:portraitHero(speaker)}));if(mode==='clear')return lines;
+ const tips:Partial<Record<StageId,string>>={'P-01':'잔불 호롱 곁에서 E를 길게 눌러요. 그을음을 정화하고 길등 세 개를 켠 다음 숲 출구로 가요.','1-1':'짙은 테두리의 부서진 바닥을 피하고 위쪽 샛길로 돌아가요. 봉화 두 곳을 켜고 성문 표식으로 가요.','1-2':'등불 곁에서 E를 길게 누르면 수비가 시작돼요. 90초 동안 지킨 뒤 남은 적도 정리해요.','1-3':'성문 표식에서 E를 길게 눌러 전투를 시작해요. 쓰러진 돌장군이 있는 자리에서 E를 길게 눌러 정화해요.','2-1':'흙빛 둑과 나무다리로 걸어요. 파란 물은 빠지는 곳이에요. 매듭 세 개와 길등 두 개를 살리고 출구로 가요.','2-2':'호위 표식에서 E를 길게 눌러 출발해요. 우리는 둑과 다리를 따라가며, 정박할 때마다 적을 모두 정리해요. 어느 장수로도 끝낼 수 있어요.','2-3':'붉은 물줄기를 피한 뒤 매듭을 공격해요. 수문이 닫히면 빛나는 손잡이에서 E를 길게 눌러요. 정화 뒤 기록 조각은 오른쪽 위에 있어요.','3-2':'기록석 세 곳에서 E를 길게 눌러 무늬와 소리를 읽어요. 약속문에서는 문에 적힌 산 → 물 → 별 차례로 소리를 골라요. 모으면 수첩에 남아요.','3-3':'붉은 가지를 피하면 씨앗 매듭 세 개가 나타나요. 금빛 고리로 반짝이는 매듭을 J나 클릭으로 공격해요. 그다음 열린 파수꾼을 3초 동안 공격해요.'};
+ lines.push({speaker:'원정 안내',kind:'mission',text:(mode==='resume'?'마지막 쉼터에서 이어가요. ':mode==='retry'?'마지막 쉼터부터 다시 도전해요. 체력과 기술은 준비되고, 이 구간의 적과 임무는 다시 시작해요. ':'')+(tips[stage]||c.goal)});return lines;}
+export const recoveryStory:StoryLine[]=[{speaker:'여울',hero:1,text:'쉼터는 우리의 진행을 기억하는 지점이야. 쉼터 표식 옆에서 E를 길게 눌러 처음 켜면, 체력이 가득 차고 기술도 준비돼.'},{speaker:'여울',hero:1,text:'회복은 새 쉼터를 켤 때 한 번 이루어져. 주먹밥은 체력이 줄었을 때 가까이 가서 E로 먹으면 20을 회복해. 한 구간에 두 개가 있어.'},{speaker:'원정 안내',kind:'mission',text:'지도에 나가거나 새로고침하면 마지막 쉼터에서 계속할 수 있어요. 일시정지 화면의 「현재 쉼터 다시」는 그 구간의 적과 임무도 함께 처음으로 돌려요.'}];
+export class StoryCursor{index=0;constructor(public lines:StoryLine[]){if(!lines.length)throw Error('Empty story');}get line(){return this.lines[this.index];}get last(){return this.index===this.lines.length-1;}next(){if(this.last)return false;this.index++;return true;}back(){if(this.index===0)return false;this.index--;return true;}}
+
+export const FAREWELLS=[
+ {id:'end-hodam',speaker:'호담',hero:0,text:'무서운 건 안 없어졌어. 그런데 이제 혼자 무섭지는 않아.',action:'호담이 창을 내려놓고 친구들 쪽으로 몸을 돌려요.',reply:'다음 길도 함께 걸을게. 이제 깃발 아래에서 만나자.'},
+ {id:'end-yeoul',speaker:'여울',hero:1,text:'같이 지킬 자리를 남겼어. 나도 잠깐 기대어 쉬어 갈게.',action:'여울이 방패를 내려놓아요. 잔잔한 물결이 마을을 감싸요.',reply:'우리도 쉬어 갈 자리를 찾았어. 깃발 아래에서 조금 기대도 괜찮겠지?'},
+ {id:'end-solgit',speaker:'솔깃',hero:2,text:'모르는 길은 다음에도 물어볼래. 우리 쉼터를 지도에 그려 둘게.',action:'솔깃이 활을 접고 지도를 펼쳐요. 세 쉼터 위로 별이 반짝여요.',reply:'마지막 표시는 우리 깃발이야. 거기서 다음 길을 같이 고르자.'},
+ {id:'end-jaekong',speaker:'재콩',text:'작은 묵운과 등불집을 지키마. 불이 갈 곳을 함께 지켜 주렴.',action:'재콩의 등불이 따뜻하게 밝아져요. 작은 묵운도 곁에서 불빛을 바라봐요.',reply:'네 친구의 마음이 한 불빛으로 이어졌구나. 마을 등불 셋을 켜고 깃발 아래 모이렴.'}
+] as const;
+export const farewellClosing:StoryLine[]=[{speaker:'원정대',kind:'together',text:'용기를 낸 발걸음, 함께 지킨 자리, 다시 물어볼 약속. 네 인사가 마을의 한 불빛으로 이어져요.'},{speaker:'재콩',kind:'together',text:'마을 등불 세 개를 모두 켠 뒤, 원정대 깃발 아래에서 E를 길게 눌러 봄의 첫날을 마무리하렴.'}];
+export function farewellStory(speaker:string,text:string,all=false):StoryLine[]{const f=FAREWELLS.find(f=>f.speaker===speaker);if(!f)return [{speaker,text}];return [{speaker,hero:'hero' in f?f.hero:undefined,kind:'farewell',text:f.action},{speaker,hero:'hero' in f?f.hero:undefined,kind:'farewell',text},{speaker,hero:'hero' in f?f.hero:undefined,kind:'farewell',text:f.reply},...(all?farewellClosing:[])];}
+export function farewellReplay():StoryLine[]{return [...FAREWELLS.flatMap(f=>farewellStory(f.speaker,f.text)),...farewellClosing];}

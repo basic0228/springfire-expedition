@@ -36,7 +36,7 @@ export class Expedition{
  spawnApproach(){for(let i=0;i<4;i++)this.spawn(i%3===1?'shield':'soot',525+(i%2)*165,245+Math.floor(i/2)*175);}
  switchTo(hero:Hero){if(!this.playing||hero===this.hero||this.switchCd>0)return false;this.hero=hero;this.switchCd=3;this.switches++;this.pierceTime=hero===2?3:0;this.effect('switch');return true;}
  dodge(move:Point){if(!this.playing||this.dodgeCd>0||this.stun>0)return false;const l=Math.hypot(move.x,move.y);this.dodgeVector=l?{x:move.x/l,y:move.y/l}:{...this.face};this.dodgeCd=1.6;this.dodgeLeft=.24;this.dodges++;this.onSound('dodge');return true;}
- aim(point?:Point){if(point){this.face=direction(this,point);return;}const nearest=this.enemies.slice().sort((a,b)=>dist(this,a)-dist(this,b))[0];if(nearest)this.face=direction(this,nearest);}
+ aim(point?:Point){if(!point&&this.hero===2)return;if(point){this.face=direction(this,point);return;}const nearest=this.enemies.slice().sort((a,b)=>dist(this,a)-dist(this,b))[0];if(nearest)this.face=direction(this,nearest);}
  attack(point?:Point){if(!this.playing||this.attackCd>0||this.stun>0||this.dodgeLeft>0)return false;this.aim(point);const h=HEROES[this.hero];this.attackCd=h.attackCd;this.lastAttack=this.elapsed;this.effect(this.hero===2?'arrow':'slash');
  if(this.hero===2){this.fire(h.damage,h.range,false,this.pierceTime>0?2:1);this.pierceTime=0;}else this.melee(h.range*CELL,h.damage,false,RULES.aimCone);
  return true;}

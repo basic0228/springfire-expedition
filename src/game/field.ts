@@ -3,7 +3,7 @@ import {Expedition,type Point} from './expedition';
 export const BG=new URL('../assets/springfire/springfire-background.png',import.meta.url).href;
 export const ATLAS=new URL('../assets/springfire/springfire-atlas.png',import.meta.url).href;
 export class Field extends Phaser.Scene{
- model=new Expedition();paused=true;muted=true;reduced=false;ready=false;started=false;
+ model=new Expedition();aimMode:'facing'|'pointer'='facing';focusSuspended=false;paused=true;muted=true;reduced=false;ready=false;started=false;
  atlasUrl=ATLAS;onSnapshot:(s:any)=>void=()=>{};onReady:()=>void=()=>{};held=new Set<string>();blocked=new Set<string>();aimPoint:Point|undefined;
  art!:Phaser.GameObjects.Image;player!:Phaser.GameObjects.Sprite;lantern!:Phaser.GameObjects.Sprite;g!:Phaser.GameObjects.Graphics;
  actors=new Map<number,Phaser.GameObjects.Sprite>();labels=new Map<number,Phaser.GameObjects.Text>();seen=new Set<number>();lastUI=0;audio?:AudioContext;
@@ -15,27 +15,28 @@ export class Field extends Phaser.Scene{
  this.g=this.add.graphics().setDepth(4);this.lantern=this.add.sprite(480,355,'atlas',15).setDisplaySize(78,78).setDepth(3);
  this.player=this.add.sprite(155,425,'atlas',0).setDisplaySize(88,88).setDepth(10);
  this.input.keyboard?.on('keydown',this.down,this);this.input.keyboard?.on('keyup',this.up,this);
- this.input.on('pointermove',(p:Phaser.Input.Pointer)=>{if(p.y>170)this.aimPoint={x:p.x,y:p.y};});
- this.input.on('pointerdown',(p:Phaser.Input.Pointer)=>{this.aimPoint={x:p.x,y:p.y};if(!this.paused)this.held.add('Mouse');});
+ this.input.on('pointermove',(p:Phaser.Input.Pointer)=>{if(!this.paused&&p.x>=0&&p.x<=960&&p.y>=0&&p.y<=600){this.aimPoint={x:p.x,y:p.y};this.aimMode='pointer';}});
+ this.input.on('pointerdown',(p:Phaser.Input.Pointer)=>{if(!this.paused){this.aimPoint={x:p.x,y:p.y};this.aimMode='pointer';this.held.add('Mouse');}});
  this.input.on('pointerup',()=>this.held.delete('Mouse'));
  window.addEventListener('blur',this.suspend);document.addEventListener('visibilitychange',this.visibility);
  this.events.once('shutdown',()=>{window.removeEventListener('blur',this.suspend);document.removeEventListener('visibilitychange',this.visibility);this.audio?.close();});
  this.model.onSound=k=>this.soundNote(k);this.ready=true;this.onReady();this.emit();}
- suspend=()=>{this.pause(true);};visibility=()=>{if(document.hidden)this.suspend();};
+ get attackAim(){return this.aimMode==='pointer'?this.aimPoint:undefined;}
+ suspend=()=>{this.focusSuspended=true;this.pause(true);};visibility=()=>{if(document.hidden)this.suspend();};
  move(){return {x:(this.held.has('KeyD')||this.held.has('ArrowRight')?1:0)-(this.held.has('KeyA')||this.held.has('ArrowLeft')?1:0),y:(this.held.has('KeyS')||this.held.has('ArrowDown')?1:0)-(this.held.has('KeyW')||this.held.has('ArrowUp')?1:0)};}
  clear(){for(const c of this.held)this.blocked.add(c);this.held.clear();}
- pause(value=!this.paused){this.paused=value;this.clear();this.emit();}
- start(){this.started=true;this.paused=false;this.clear();this.emit();}
+ pause(value=!this.paused){this.paused=value;if(!value)this.focusSuspended=false;this.clear();this.emit();}
+ start(){this.focusSuspended=false;this.started=true;this.paused=false;this.clear();this.emit();}
  restart(all=false){if(all)this.model=new Expedition();else this.model.retry();this.model.onSound=k=>this.soundNote(k);this.start();}
  down(e:KeyboardEvent){if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(e.repeat||this.blocked.has(e.code)||document.hidden)return;
  if(e.code==='Escape'){if(this.model.playing)this.pause();return;}if(this.paused)return;
- this.held.add(e.code);if(e.code==='Space')this.model.dodge(this.move());if(e.code==='KeyK')this.model.skill(this.aimPoint);if(e.code==='KeyE')this.model.interact();if(e.code==='KeyL')(this.model as any).shout?.(this.aimPoint);if(e.code==='KeyU')(this.model as any).ultimate?.(this.aimPoint);
+ this.held.add(e.code);if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)){this.aimMode='facing';const v=this.move(),n=Math.hypot(v.x,v.y);if(n)this.model.face={x:v.x/n,y:v.y/n};}if(e.code==='Space')this.model.dodge(this.move());if(e.code==='KeyK')this.model.skill(this.attackAim);if(e.code==='KeyE')this.model.interact();if(e.code==='KeyL')(this.model as any).shout?.(this.attackAim);if(e.code==='KeyU')(this.model as any).ultimate?.(this.attackAim);
  if(['Digit1','Digit2','Digit3'].includes(e.code))this.model.switchTo((Number(e.code.slice(-1))-1) as 0|1|2);
  if(e.code==='KeyQ')this.model.switchTo(((this.model.hero+1)%3) as 0|1|2);this.emit();}
  up(e:KeyboardEvent){this.held.delete(e.code);this.blocked.delete(e.code);}
  soundNote(kind:string){if(this.muted)return;try{this.audio??=new AudioContext();if(this.audio.state==='suspended')void this.audio.resume();const o=this.audio.createOscillator(),v=this.audio.createGain();o.type=kind==='hurt'?'triangle':'sine';o.frequency.value=kind==='bell'?880:kind==='ending'?660:kind==='hit'?360:kind==='switch'?540:220;v.gain.setValueAtTime(.035,this.audio.currentTime);v.gain.exponentialRampToValueAtTime(.0001,this.audio.currentTime+.12);o.connect(v);v.connect(this.audio.destination);o.start();o.stop(this.audio.currentTime+.12);}catch{}}
  emit(){this.onSnapshot({...this.model.snapshot(),paused:this.paused,ready:this.ready,canvasCount:document.querySelectorAll('canvas').length});}
- update(_time:number,ms:number){if(!this.ready)return;const dt=Math.min(ms/1000,.05);const move=this.move();if(!this.paused)this.model.step(dt,{...move,attack:this.held.has('KeyJ')||this.held.has('Mouse'),aim:this.aimPoint,interact:this.held.has('KeyE')});this.paint(move);
+ update(_time:number,ms:number){if(!this.ready)return;const dt=Math.min(ms/1000,.05);const move=this.move();if(!this.paused)this.model.step(dt,{...move,attack:this.held.has('KeyJ')||this.held.has('Mouse'),aim:this.attackAim,interact:this.held.has('KeyE')});this.paint(move);
  if(this.model.elapsed-this.lastUI>.08||!this.model.playing){this.lastUI=this.model.elapsed;this.emit();}}
  paint(move:Point){const m=this.model,g=this.g;g.clear();const ending=m.phase==='ending';this.art.setTint(ending?0xffedc8:0xffffff);
  // All collision-safe ground is indicated by the pale courtyard, not decorative mountains.
@@ -55,6 +56,7 @@ export class Field extends Phaser.Scene{
  else{const dx=w.tx-w.x,dy=w.ty-w.y,len=Math.hypot(dx,dy)||1,nx=-dy/len*w.r,ny=dx/len*w.r;const points=[{x:w.x+nx,y:w.y+ny},{x:w.tx+nx,y:w.ty+ny},{x:w.tx-nx,y:w.ty-ny},{x:w.x-nx,y:w.y-ny}];g.fillPoints(points,true).strokePoints(points,true);for(let f=.15;f<1;f+=.2){g.lineBetween(w.x+dx*f+nx,w.y+dy*f+ny,w.x+dx*f-nx,w.y+dy*f-ny);}}
  }}
  for(const a of m.arrows){g.lineStyle(a.skill?4:2,a.skill?0xffc84c:0xfff3c2);g.lineBetween(a.x-a.dx*18,a.y-a.dy*18,a.x,a.y);g.fillStyle(0x9c5f32).fillCircle(a.x,a.y,3);}
+ if(this.started&&!this.paused){const p=this.attackAim,v=p?{x:p.x-m.x,y:p.y-m.y}:m.face,n=Math.hypot(v.x,v.y)||1,dx=v.x/n,dy=v.y/n;g.lineStyle(2,0xffe0a0,.95).lineBetween(m.x+dx*22,m.y+dy*22,m.x+dx*42,m.y+dy*42);g.fillStyle(0x946735).fillTriangle(m.x+dx*47,m.y+dy*47,m.x+dx*35-dy*5,m.y+dy*35+dx*5,m.x+dx*35+dy*5,m.y+dy*35-dx*5);}
  const attack=m.elapsed-m.lastAttack<.23||m.elapsed-m.lastSkill<.3;
  let frame=m.hero*4+(m.stun>0?3:attack?2:move.x||move.y?1:0);
  this.player.setVisible(this.started).setFrame(frame).setPosition(m.x+(attack&&!this.reduced?m.face.x*6:0),m.y-15+(!this.reduced&&(move.x||move.y)?Math.sin(m.elapsed*13)*2:0)).setFlipX(m.face.x<0).setAlpha(m.invulnerable?.68:1).setTint(m.hurtGrace>.4?0xffd0ad:0xffffff);
