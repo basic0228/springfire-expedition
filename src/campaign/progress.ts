@@ -1,4 +1,5 @@
 import {IMPLEMENTED,STAGES,type StageId} from './stages';
+export const BACKUP_KEY='springfire.campaign.before-new-game';
 export const SAVE_KEY='springfire.campaign.v5';
 export const LEGACY_KEY='springfire.campaign.v4';
 export const CH2_KEY='springfire.campaign.v3';
@@ -43,6 +44,8 @@ export class ProgressStore{
  checkpoint(snapshot:Resume){const v=validateResume(snapshot);if(!v||!isUnlocked(this.save,v.stage))throw Error('Invalid checkpoint');this.save.active=v;this.persist();}
  complete(id:StageId,optional:boolean,seconds:number){if(!isUnlocked(this.save,id)||!finite(seconds,0,7200))throw Error('Locked stage');const old=this.save.records[id];this.save.records[id]={clears:Math.min(999,(old?.clears||0)+1),optional:!!old?.optional||optional,bestSeconds:old?Math.min(old.bestSeconds||seconds,seconds):seconds};this.save.active=null;this.persist();return {first:!old,awardedSeeds:old?0:STAGES[id].reward,rewards:rewards(this.save)};}
  setWill(n:number){if(!finite(n,0,100)||!this.save.records['3-3'])return false;this.save.will=n;return this.persist();}
+ newGame(){const previous=this.save,next=fresh();next.options={...previous.options};try{if(!this.storage)throw Error('unavailable');this.storage.setItem(BACKUP_KEY,JSON.stringify(previous));this.storage.setItem(SAVE_KEY,JSON.stringify(next));this.save=next;this.status='새 원정 저장 · 직전 원정은 보관됨';return true;}catch{this.status='새 원정을 저장하지 못했어요 · 현재 기록 유지';return false;}}
+ backup(){try{const raw=this.storage?.getItem(BACKUP_KEY);return raw&&decode(raw).valid?raw:null;}catch{return null;}}
  options(muted:boolean,reduced:boolean){this.save.options={muted,reduced};this.persist();}
  importProgress(raw:string){if(!raw.trim()||raw.length>65536)return false;const r=decode(raw);if(!r.valid)return false;this.save=r.save;this.persist();return true;}
 }
