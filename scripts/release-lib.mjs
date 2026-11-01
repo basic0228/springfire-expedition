@@ -108,7 +108,7 @@ export function verifyManifest(root, manifest, {requireValidated=true}={}) {
   if (requireValidated&&(!complete||manifest.technicalValidation!=='PASS')) throw new Error('Build was not fully validated');
   return {artifactIntegrity:'PASS',technicalValidation:manifest.technicalValidation,fileCount:files.length,artifactSetSha256:manifest.artifactSetSha256};
 }
-const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.json':'application/json'};
+const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.json':'application/json'};
 export async function withServer(root, fn, expectedFiles=inventory(root),options={}) {
   const actual=inventory(root);
   if(JSON.stringify(actual)!==JSON.stringify(expectedFiles))throw new Error('HTTP snapshot does not match expected file set');

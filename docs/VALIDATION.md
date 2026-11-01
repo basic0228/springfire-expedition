@@ -1,3 +1,5 @@
+> 현재 두 번째 리뷰 후보의 결과는 [REVIEW2.md](REVIEW2.md) 및 .release/review2/handoff.json을 참고하세요. 아래는 이전 버전의 역사적 결과입니다.
+
 > 현재 타이틀/플레이어 UX 후보의 검증은 [PLAYER-UX.md](PLAYER-UX.md)와 .release/player-ux-handoff.json을 참고하세요. 아래는 이전 피드백/표시 버전의 역사적 결과이며 현재 후보의 검사로 대신하지 않습니다.
 
 > 아래 결과는 부모4429c4b 검증 기록입니다. 이번 두 표시 후보의 현재 검사와 제한은 [VISUAL-CUES.md](VISUAL-CUES.md) 및 .release/visual-handoff.json을 참고하세요. 기존 전체12단계 완주를 이 후보의 새 전체 완주로 표시하지 않습니다.

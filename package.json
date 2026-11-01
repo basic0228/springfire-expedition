@@ -11,11 +11,12 @@
     "build": "vue-tsc --noEmit && vite build",
     "preview": "vite preview --host 127.0.0.1",
     "test": "tsx --test tests/*.test.ts",
-    "test:browser": "tsx tests/player-campaign-browser.ts",
+    "test:browser": "tsx tests/review2-campaign-browser.ts",
     "test:browser:ch1": "tsx tests/campaign-browser.ts",
     "test:browser:ch2": "tsx tests/river-browser.ts",
     "test:browser:ch3": "tsx tests/royal-browser.ts",
-    "test:browser:ux": "tsx tests/player-ux-browser.ts"
+    "test:browser:ux": "tsx tests/player-ux-browser.ts",
+    "test:browser:review": "tsx tests/review2-browser.ts"
   },
   "dependencies": {
     "phaser": "3.90.0",

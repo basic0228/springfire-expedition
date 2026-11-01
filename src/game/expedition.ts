@@ -9,7 +9,7 @@ export const HEROES=[
 ] as const;
 export type Point={x:number,y:number};
 export type Warning={kind:'circle'|'line',x:number,y:number,tx:number,ty:number,r:number,time:number,total:number};
-export type Enemy={id:number,type:'soot'|'shield'|'boss'|'archer',x:number,y:number,hp:number,max:number,r:number,face:Point,wait:number,warning:Warning|null,open:number,stun:number,mark:number,mode:'walk'|'warning'|'active'|'open',timer:number,pattern:number,chain:number,hitDone:boolean,objective:boolean};
+export type Enemy={id:number,serial?:number,type:'soot'|'shield'|'boss'|'archer',x:number,y:number,hp:number,max:number,r:number,face:Point,wait:number,warning:Warning|null,open:number,stun:number,mark:number,mode:'walk'|'warning'|'active'|'open',timer:number,pattern:number,chain:number,hitDone:boolean,objective:boolean};
 export type Arrow={id:number,x:number,y:number,dx:number,dy:number,left:number,damage:number,skill:boolean,pierce:number,hit:number[],group?:string,groupHit?:number[],marks?:boolean};
 export type Effect={id:number,kind:'hit'|'slash'|'arrow'|'shield'|'switch'|'purify'|'hurt',x:number,y:number,time:number,angle:number,text?:string};
 export type Input={x:number,y:number,attack?:boolean,aim?:Point,interact?:boolean};
@@ -32,11 +32,11 @@ export class Expedition{
  get target():Point{return this.phase==='approach'?{x:790,y:245}:this.phase==='defense'?{x:480,y:355}:{x:710,y:270};}
  say(text:string){this.toast=text;this.toastTime=4;}
  effect(kind:Effect['kind'],x=this.x,y=this.y,text?:string,angle=Math.atan2(this.face.y,this.face.x)){this.effects.push({id:this.id++,kind,x,y,time:kind==='purify'?1.2:.45,angle,text});this.onSound(kind);}
- spawn(type:Enemy['type'],x:number,y:number){const serial=this.spawnCount++;const max=type==='boss'?500:type==='archer'?45:type==='shield'?75:35;this.enemies.push({id:this.id++,type,x,y,hp:max,max,r:type==='boss'?35:type==='shield'?21:17,face:{x:-1,y:0},wait:1,warning:null,open:0,stun:0,mark:0,mode:'walk',timer:1.4,pattern:0,chain:0,hitDone:false,objective:this.phase==='defense'&&serial%3===0});}
+ spawn(type:Enemy['type'],x:number,y:number){const serial=this.spawnCount++;const max=type==='boss'?500:type==='archer'?45:type==='shield'?75:35;this.enemies.push({serial,id:this.id++,type,x,y,hp:max,max,r:type==='boss'?35:type==='shield'?21:17,face:{x:-1,y:0},wait:1,warning:null,open:0,stun:0,mark:0,mode:'walk',timer:1.4,pattern:0,chain:0,hitDone:false,objective:this.phase==='defense'&&serial%3===0});}
  spawnApproach(){for(let i=0;i<4;i++)this.spawn(i%3===1?'shield':'soot',525+(i%2)*165,245+Math.floor(i/2)*175);}
  switchTo(hero:Hero){if(!this.playing||hero===this.hero||this.switchCd>0)return false;this.hero=hero;this.switchCd=3;this.switches++;this.pierceTime=hero===2?3:0;this.effect('switch');return true;}
  dodge(move:Point){if(!this.playing||this.dodgeCd>0||this.stun>0)return false;const l=Math.hypot(move.x,move.y);this.dodgeVector=l?{x:move.x/l,y:move.y/l}:{...this.face};this.dodgeCd=1.6;this.dodgeLeft=.24;this.dodges++;this.onSound('dodge');return true;}
- aim(point?:Point){if(!point&&this.hero===2)return;if(point){this.face=direction(this,point);return;}const nearest=this.enemies.slice().sort((a,b)=>dist(this,a)-dist(this,b))[0];if(nearest)this.face=direction(this,nearest);}
+ aim(point?:Point){if(point&&dist(this,point)>2)this.face=direction(this,point);}
  attack(point?:Point){if(!this.playing||this.attackCd>0||this.stun>0||this.dodgeLeft>0)return false;this.aim(point);const h=HEROES[this.hero];this.attackCd=h.attackCd;this.lastAttack=this.elapsed;this.effect(this.hero===2?'arrow':'slash');
  if(this.hero===2){this.fire(h.damage,h.range,false,this.pierceTime>0?2:1);this.pierceTime=0;}else this.melee(h.range*CELL,h.damage,false,RULES.aimCone);
  return true;}
@@ -115,7 +115,7 @@ export class Expedition{
  if(w.kind==='line'){e.x=clamp(e.x+e.face.x*(160/.35)*dt*this.enemyMoveRate(e),65,895);e.y=clamp(e.y+e.face.y*(160/.35)*dt*this.enemyMoveRate(e),175,545);if(!e.hitDone&&dist(e,this)<50){this.hurt(18);e.hitDone=true;}}
  else if(!e.hitDone){if(dist(this,{x:w.tx,y:w.ty})<=w.r+16)this.hurt(18);e.hitDone=true;}
  if(e.timer<=0){if(w.kind==='line'&&this.bossEnraged&&e.chain===0){e.chain=1;e.mode='walk';e.timer=.25;this.bossPatterns.push('second-charge-separate-warning');}
- else{e.chain=0;e.mode='open';e.timer=w.kind==='circle'||this.bossEnraged?3:2;e.warning=null;this.say('매듭이 열렸어요! 반격할 시간이에요.');}}}
+ else{e.chain=0;e.mode='open';e.timer=w.kind==='circle'||this.bossEnraged?3.5:2.5;e.warning=null;this.say('매듭이 열렸어요! 반격할 시간이에요.');}}}
  else if(e.mode==='open'&&e.timer<=0){e.mode='walk';e.timer=1.4;e.pattern++;}}
  snapshot(){return JSON.parse(JSON.stringify({phase:this.phase,hero:this.hero,x:this.x,y:this.y,face:this.face,hp:this.hp,shield:this.shield,shieldTime:this.shieldTime,stun:this.stun,hurtGrace:this.hurtGrace,attackCd:this.attackCd,skillCd:this.skillCd,switchCd:this.switchCd,dodgeCd:this.dodgeCd,dodgeLeft:this.dodgeLeft,invulnerable:this.invulnerable,pierceTime:this.pierceTime,elapsed:this.elapsed,sectionTime:this.sectionTime,round:this.round,checkpoint:this.checkpoint,snacks:this.snacks,defenseStarted:this.defenseStarted,defenseTime:this.defenseTime,lantern:this.lantern,enemies:this.enemies,arrows:this.arrows,kills:this.kills,dodges:this.dodges,switches:this.switches,skills:this.skills,retries:this.retries,bossEnraged:this.bossEnraged,bossPatterns:this.bossPatterns,toast:this.toastTime>0?this.toast:'',failedReason:this.failedReason,target:this.target,lastAttack:this.lastAttack,lastSkill:this.lastSkill}));}
 }

@@ -1,9 +1,10 @@
 import Phaser from 'phaser';import {packSprites} from './art';
 import {Expedition,type Point} from './expedition';
-export const BG=new URL('../assets/springfire/springfire-background.png',import.meta.url).href;
-export const ATLAS=new URL('../assets/springfire/springfire-atlas.png',import.meta.url).href;
+export const BG=new URL('../assets/springfire/optimized/springfire-background.webp',import.meta.url).href;
+export const ATLAS=new URL('../assets/springfire/optimized/springfire-atlas.webp',import.meta.url).href;
 export class Field extends Phaser.Scene{
  model=new Expedition();aimMode:'facing'|'pointer'='facing';focusSuspended=false;paused=true;muted=true;reduced=false;ready=false;started=false;
+ pendingAttack=0;pendingSkill=0;pendingSkillHero=0;releaseFace:Point|undefined;releaseAt=0;
  atlasUrl=ATLAS;onSnapshot:(s:any)=>void=()=>{};onReady:()=>void=()=>{};held=new Set<string>();blocked=new Set<string>();aimPoint:Point|undefined;
  art!:Phaser.GameObjects.Image;player!:Phaser.GameObjects.Sprite;lantern!:Phaser.GameObjects.Sprite;g!:Phaser.GameObjects.Graphics;
  actors=new Map<number,Phaser.GameObjects.Sprite>();labels=new Map<number,Phaser.GameObjects.Text>();seen=new Set<number>();lastUI=0;audio?:AudioContext;
@@ -15,28 +16,29 @@ export class Field extends Phaser.Scene{
  this.g=this.add.graphics().setDepth(4);this.lantern=this.add.sprite(480,355,'atlas',15).setDisplaySize(78,78).setDepth(3);
  this.player=this.add.sprite(155,425,'atlas',0).setDisplaySize(88,88).setDepth(10);
  this.input.keyboard?.on('keydown',this.down,this);this.input.keyboard?.on('keyup',this.up,this);
- this.input.on('pointermove',(p:Phaser.Input.Pointer)=>{if(!this.paused&&p.x>=0&&p.x<=960&&p.y>=0&&p.y<=600){this.aimPoint={x:p.x,y:p.y};this.aimMode='pointer';}});
- this.input.on('pointerdown',(p:Phaser.Input.Pointer)=>{if(!this.paused){this.aimPoint={x:p.x,y:p.y};this.aimMode='pointer';this.held.add('Mouse');}});
- this.input.on('pointerup',()=>this.held.delete('Mouse'));
+ this.input.on('pointermove',(p:Phaser.Input.Pointer)=>{if(!this.paused&&p.x>=0&&p.x<=960&&p.y>=0&&p.y<=600){this.aimPoint={x:p.x,y:p.y};if(this.held.has('Mouse'))this.aimMode='pointer';}});
+ this.input.on('pointerdown',(p:Phaser.Input.Pointer)=>{if(!this.paused){this.aimPoint={x:p.x,y:p.y};this.aimMode='pointer';this.held.add('Mouse');this.pendingAttack=.16;}});
+ const releasePointer=()=>{this.held.delete('Mouse');this.blocked.delete('Mouse');};this.input.on('pointerup',releasePointer);this.input.on('pointerupoutside',releasePointer);
  window.addEventListener('blur',this.suspend);document.addEventListener('visibilitychange',this.visibility);
  this.events.once('shutdown',()=>{window.removeEventListener('blur',this.suspend);document.removeEventListener('visibilitychange',this.visibility);this.audio?.close();});
  this.model.onSound=k=>this.soundNote(k);this.ready=true;this.onReady();this.emit();}
  get attackAim(){return this.aimMode==='pointer'?this.aimPoint:undefined;}
  suspend=()=>{this.focusSuspended=true;this.pause(true);};visibility=()=>{if(document.hidden)this.suspend();};
  move(){return {x:(this.held.has('KeyD')||this.held.has('ArrowRight')?1:0)-(this.held.has('KeyA')||this.held.has('ArrowLeft')?1:0),y:(this.held.has('KeyS')||this.held.has('ArrowDown')?1:0)-(this.held.has('KeyW')||this.held.has('ArrowUp')?1:0)};}
- clear(){for(const c of this.held)this.blocked.add(c);this.held.clear();}
+ clear(){this.releaseFace=undefined;this.pendingAttack=0;this.pendingSkill=0;for(const c of this.held)this.blocked.add(c);this.held.clear();}
  pause(value=!this.paused){this.paused=value;if(!value)this.focusSuspended=false;this.clear();this.emit();}
  start(){this.focusSuspended=false;this.started=true;this.paused=false;this.clear();this.emit();}
  restart(all=false){if(all)this.model=new Expedition();else this.model.retry();this.model.onSound=k=>this.soundNote(k);this.start();}
  down(e:KeyboardEvent){if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(e.repeat||this.blocked.has(e.code)||document.hidden)return;
  if(e.code==='Escape'){if(this.model.playing)this.pause();return;}if(this.paused)return;
- this.held.add(e.code);if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)){this.aimMode='facing';const v=this.move(),n=Math.hypot(v.x,v.y);if(n)this.model.face={x:v.x/n,y:v.y/n};}if(e.code==='Space')this.model.dodge(this.move());if(e.code==='KeyK')this.model.skill(this.attackAim);if(e.code==='KeyE')this.model.interact();if(e.code==='KeyL')(this.model as any).shout?.(this.attackAim);if(e.code==='KeyU')(this.model as any).ultimate?.(this.attackAim);
+ this.held.add(e.code);if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)){this.releaseFace=undefined;this.aimMode='facing';const v=this.move(),n=Math.hypot(v.x,v.y);if(n)this.model.face={x:v.x/n,y:v.y/n};}if(e.code==='Space')this.model.dodge(this.move());if(['KeyJ','KeyK','KeyL','KeyU'].includes(e.code)&&!this.held.has('Mouse'))this.aimMode='facing';if(e.code==='KeyJ')this.pendingAttack=.16;if(e.code==='KeyK'){this.pendingSkill=.16;this.pendingSkillHero=this.model.hero;}if(e.code==='KeyH')(this.model as any).consumeMushroom?.();if(e.code==='KeyE')this.model.interact();if(e.code==='KeyL')(this.model as any).shout?.(this.attackAim);if(e.code==='KeyU')(this.model as any).ultimate?.(this.attackAim);
  if(['Digit1','Digit2','Digit3'].includes(e.code))this.model.switchTo((Number(e.code.slice(-1))-1) as 0|1|2);
  if(e.code==='KeyQ')this.model.switchTo(((this.model.hero+1)%3) as 0|1|2);this.emit();}
- up(e:KeyboardEvent){this.held.delete(e.code);this.blocked.delete(e.code);}
+ // Preserve a released diagonal chord for90ms; holding the other axis still turns immediately.
+ up(e:KeyboardEvent){const moving=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code),before=this.move(),now=performance.now();if(moving&&!this.paused&&before.x&&before.y){const n=Math.hypot(before.x,before.y);this.releaseFace={x:before.x/n,y:before.y/n};this.releaseAt=now;}this.held.delete(e.code);this.blocked.delete(e.code);const after=this.move();if(moving&&!this.paused&&!after.x&&!after.y&&this.releaseFace&&now-this.releaseAt<90)this.model.face={...this.releaseFace};}
  soundNote(kind:string){if(this.muted)return;try{this.audio??=new AudioContext();if(this.audio.state==='suspended')void this.audio.resume();const o=this.audio.createOscillator(),v=this.audio.createGain();o.type=kind==='hurt'?'triangle':'sine';o.frequency.value=kind==='bell'?880:kind==='ending'?660:kind==='hit'?360:kind==='switch'?540:220;v.gain.setValueAtTime(.035,this.audio.currentTime);v.gain.exponentialRampToValueAtTime(.0001,this.audio.currentTime+.12);o.connect(v);v.connect(this.audio.destination);o.start();o.stop(this.audio.currentTime+.12);}catch{}}
  emit(){this.onSnapshot({...this.model.snapshot(),paused:this.paused,ready:this.ready,canvasCount:document.querySelectorAll('canvas').length});}
- update(_time:number,ms:number){if(!this.ready)return;const dt=Math.min(ms/1000,.05);const move=this.move();if(!this.paused)this.model.step(dt,{...move,attack:this.held.has('KeyJ')||this.held.has('Mouse'),aim:this.attackAim,interact:this.held.has('KeyE')});this.paint(move);
+ update(_time:number,ms:number){if(!this.ready)return;const dt=Math.min(ms/1000,.05);const move=this.move();if(!this.paused){const previousAttack=this.model.lastAttack;this.model.step(dt,{...move,attack:this.held.has('KeyJ')||this.held.has('Mouse')||this.pendingAttack>0,aim:this.attackAim,interact:this.held.has('KeyE')||this.held.has('TouchInteract')});this.pendingAttack=this.model.lastAttack!==previousAttack?0:Math.max(0,this.pendingAttack-dt);if(this.pendingSkill>0){if(this.model.hero!==this.pendingSkillHero||this.model.skill(this.attackAim))this.pendingSkill=0;else this.pendingSkill=Math.max(0,this.pendingSkill-dt);}}this.paint(move);
  if(this.model.elapsed-this.lastUI>.08||!this.model.playing){this.lastUI=this.model.elapsed;this.emit();}}
  paint(move:Point){const m=this.model,g=this.g;g.clear();const ending=m.phase==='ending';this.art.setTint(ending?0xffedc8:0xffffff);
  // All collision-safe ground is indicated by the pale courtyard, not decorative mountains.
@@ -44,7 +46,9 @@ export class Field extends Phaser.Scene{
  if(m.phase==='defense'){const at=m.defensePosition;this.lantern.setVisible(true).setPosition(at.x,at.y).setTint(m.lantern>0?0xffffff:0x605345);g.lineStyle(2,0x138575,.7).strokeCircle(at.x,at.y+15,45);}
  else this.lantern.setVisible(m.phase==='ending').setPosition(710,270);
  const t=m.target;if((m.phase==='approach'&&m.enemies.length===0)||(m.phase==='defense'&&!m.defenseStarted)||m.phase==='purify'){g.fillStyle(0xffcd55,.28+.1*Math.sin(m.elapsed*4)).fillCircle(t.x,t.y,38);g.lineStyle(3,0xffedb2).strokeCircle(t.x,t.y,40);}
- for(let i=0;i<2;i++)if(m.snacks[i]){const p=[{x:150,y:495},{x:810,y:490}][i];g.fillStyle(0x344c32).fillRoundedRect(p.x-14,p.y-8,28,16,5);g.fillStyle(0xfff5d3).fillTriangle(p.x-11,p.y+1,p.x+11,p.y+1,p.x,p.y-19);g.lineStyle(1,0x79573d).strokeTriangle(p.x-11,p.y+1,p.x+11,p.y+1,p.x,p.y-19);}
+ for(let i=0;i<2;i++)if(m.snacks[i]){const p=[{x:150,y:495},{x:810,y:490}][i];g.fillStyle(0x443c2c,.18).fillEllipse(p.x,p.y+9,35,12);for(const offset of [-9,10]){g.fillStyle(0xf5dca3).fillRoundedRect(p.x+offset-3,p.y-7,7,18,3);g.fillStyle(offset<0?0xac7049:0xd9a85a).fillEllipse(p.x+offset,p.y-8,24,17);g.fillStyle(0xf7e6bb,.9).fillCircle(p.x+offset-4,p.y-11,2).fillCircle(p.x+offset+5,p.y-8,2);}}
+ const drops=(m as any).leafDrops||[];for(const leaf of drops){g.fillStyle(0x4f4330,.15).fillEllipse(leaf.x,leaf.y+9,24,8);g.fillStyle(0xb98445).fillEllipse(leaf.x,leaf.y,22,12);g.lineStyle(2,0x795333).lineBetween(leaf.x-10,leaf.y+5,leaf.x+8,leaf.y-3);g.lineStyle(1,0xf2cd82).lineBetween(leaf.x-4,leaf.y+2,leaf.x-3,leaf.y-5);}
+
  const living=new Set(m.enemies.map(e=>e.id));
  for(const [id,s] of this.actors)if(!living.has(id)){s.destroy();this.actors.delete(id);this.labels.get(id)?.destroy();this.labels.delete(id);}
  for(const e of m.enemies){let s=this.actors.get(e.id);if(!s){s=this.add.sprite(e.x,e.y,'atlas',e.type==='boss'?14:e.type==='shield'?13:12);this.actors.set(e.id,s);const label=this.add.text(e.x,e.y,'',{fontFamily:'sans-serif',fontSize:'13px',color:'#fff5cf',stroke:'#473c2d',strokeThickness:4}).setOrigin(.5).setDepth(20);this.labels.set(e.id,label);}
