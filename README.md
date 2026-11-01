@@ -1,42 +1,51 @@
-> **미배포 표시 개선 사본**: C:\workspace\springfire-visual-cues / feature/springfire-visual-cues / http://127.0.0.1:63220. 실행 시 SPRINGFIRE_PORT=63220을 지정하세요. [이번 변경·검증·제한](docs/VISUAL-CUES.md). 아래는 부모4429c4b 피드백 버전의 안내입니다.
+# 작은 장수들: 봄불 원정대
 
-# 작은 장수들: 봄불 원정대 — 플레이 피드백 검토본
+타이틀 화면부터 시작하는 **플레이어 UX 버전**입니다. 원작 수채화 성문과 세 장수, 게임 시작/이어하기, 게임 방법, 환경설정을 제공합니다. 승인된 공개 반영은 기존 비공개 `deploy/springfire-expedition` 브랜치와 봄불 서비스만 사용합니다. main과 다른 서비스는 대상이 아닙니다.
 
-12단계 캠페인의 대화·길 안내·공격 방향·퍼즐 및 끝인사 개선본입니다. 작업 폴더는 `C:\workspace\springfire-feedback`, 브랜치는 `feature/springfire-feedback-ux`입니다. 기존 `springfire-finale`과 공개 배포 브랜치는 보존했습니다. 이 변경은 로컬 검토용이며 push/배포하지 않았습니다.
+작업 폴더: `C:\workspace\springfire-player-ux`
+브랜치: `feature/springfire-player-ux`
+기준: `c702b63a73084a77ea8eb2ae20744277506ef97c`
 
 ## 실행
 
-Node22 이상과 기존 설치를 사용합니다. 본인 미리보기63120이 실행 중이면 아래 주소만 여세요.
+현재 미리보기: **http://127.0.0.1:63320**
 
-    cd C:\workspace\springfire-feedback
-    node scripts/serve.mjs
+Node22와 복사해 둔 기존 의존성을 사용합니다. 미리보기가 종료된 경우:
 
-주소: http://127.0.0.1:63120. 포트가 사용 중이면 다른 프로세스를 종료하지 말고 기존 서버인지 확인하세요. 다른 포트는 해당 프로세스의 `SPRINGFIRE_PORT`로 지정합니다. 서버는 dist 허용 목록과 요청 바이트의 해시를 확인합니다. 소스 수정 뒤에는 `npm run build -- --configLoader runner` 후 본인이 실행한 서버만 재시작해야 합니다.
+```powershell
+cd C:\workspace\springfire-player-ux
+npm run build
+$env:SPRINGFIRE_PORT='63320'
+node scripts/serve.mjs
+```
 
-## 플레이
+서버는 시작 때 허용 파일 목록을 만들고 요청한 동일 바이트의 해시를 확인합니다. 빌드가 바뀌면 본인이 시작한 서버만 다시 시작하세요. 다른 프로세스가 포트를 쓰고 있으면 종료하지 말고 먼저 소유자를 확인하세요. 예전 63120/63220 서버와 게임 작업본은 보존했습니다.
 
-이동 WASD/방향키, 공격 J/클릭, 기술K, 회피Space, 교대1/2/3/Q, 상호작용E 길게, 일시정지Esc. L은 해금한 추가 기술, U는 의지100의 큰 합동기입니다. 솔깃은 마지막 방향 입력 또는 캔버스 안의 명시적인 마우스 조준을 따라 발사합니다.
+## 플레이와 저장
 
-단계에 들어가기 전 이름·그림·대사와 임무를 읽고 「원정 시작」을 누릅니다. Enter/Space/좌우키 및 버튼으로 넘길 수 있고, 닫기는 입장을 취소하며 「이야기 건너뛰고 시작」은 즉시 시작합니다. 대화 중에는 적과 시간이 멈춥니다. 상단과 완료된 단계 카드의 다시보기는 보상이나 전투를 초기화하지 않습니다.
+처음에는 `게임 시작` → 인물 대화와 목표 → 프롤로그로 들어갑니다. 유효한 기록이 있으면 `이어하기`로 마지막 쉼터 또는 다음 이야기부터 계속합니다. 완료한 길과 순차 해금은 `여정 지도`에서 볼 수 있습니다.
 
-「쉼터·회복 안내」에서 E 사용과 최초 쉼터 회복/주먹밥 조건을 볼 수 있습니다. 3-2 기록석의 무늬·소리를 읽고 약속문의 산→물→별 순서에 맞는 소리를 고릅니다. 3-3은 붉은 가지를 피한 뒤 금빛 고리가 있는 씨앗을 J/클릭으로 공격하고 열린 보스를 공격합니다.
+이동 WASD/방향키, 공격 J/전장 클릭, 기술 K, 회피 Space, 교대1/2/3/Q, 조사·등불 E 길게. L/U는 이야기 진행으로 해금됩니다. 게임 중 Esc/메뉴에서 방법·설정·회복 안내·지도·타이틀로 돌아갈 수 있습니다. 대화/메뉴/타이틀에서 시간과 피해는 진행되지 않습니다.
 
-마지막 전투 뒤 인물 표식에서 E를 길게 누르면 짧은 끝인사 장면이 이어집니다. 같은 인물에게 다시 말할 수 있고, 네 인사는 마지막 합동 장면으로 연결됩니다. 마을 등불 셋을 켠 뒤 깃발 아래 E로 엔딩을 마칩니다. 끝인사와 점등은 마을 체크포인트에 저장됩니다. 재콩은 기존 전용 얼굴 자산이 없어 기존 등불 표식으로 표현했습니다.
+음소거와 동작 줄이기는 즉시 적용하고 같은 주소의 브라우저에 저장합니다. 기록은 주소/포트별로 분리됩니다. **환경설정 → 진행 파일 저장/가져오기**에서 다른 주소의 기록을 직접 옮길 수 있으며, 미리보기와 교체 확인 전에는 적용하지 않습니다. 기존 v2/v3/v4 저장 이전도 유지합니다.
 
-## 저장과 검사
+`새 게임`은 별도 확인이 필요합니다. 취소하면 진행은 그대로입니다. 확인 시 환경설정을 유지하고 직전 원정 하나를 이 브라우저에 보관합니다. 환경설정의 `새 게임 전 기록 복구`에서 미리보기·확인 후 복구할 수 있습니다. 여러 원정을 영구 보관하려면 진행 파일을 따로 저장하세요.
 
-진행v5와 기존v2/v3/v4 이전 규칙을 유지합니다. 저장은 주소/포트별입니다. 기존 주소의 진행을 옮기려면 지도에서 내보낸 뒤 새 주소에서 가져오기 미리보기와 교체 확인을 사용하세요. 자동 덮어쓰기는 없습니다.
+전투 조작은 키보드/마우스가 필요합니다. 작은 화면의 메뉴·대화 터치는 지원하지만 전투용 화면 조이스틱은 없습니다.
 
-    npm run typecheck
-    npm test
-    npm run test:release
-    npm run build -- --configLoader runner
-    node node_modules/tsx/dist/cli.mjs tests/feedback-browser.ts
-    npm run test:browser
-    node node_modules/tsx/dist/cli.mjs tests/finale-contract.ts
-    node scripts/release.mjs validate --offline --config-loader-runner
-    node scripts/audit-resources.mjs dist
+## 검사
 
-브라우저 검사는 실행 중인63120과 일치하는 dist가 필요하며 서로 순서대로 실행합니다. finale-contract는 앞선 전체 완주가 만든 마을 저장 증거를 사용합니다. 기존 장별 구형 브라우저 스크립트는 이번 공통 대화 UI에 맞춰 갱신한 전체/피드백/실패 계약 하네스와 구분합니다.
+```powershell
+npm run typecheck
+npm test
+npm run test:release
+npm run build
+npm run test:browser:ux
+npm run test:browser
+node node_modules/tsx/dist/cli.mjs tests/player-contract.ts
+node scripts/audit-resources.mjs dist
+```
 
-최종 검사 결과와 실패 근거는 [docs/VALIDATION.md](docs/VALIDATION.md), 변경 범위는 [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md)를 참고하세요. 실제 사람의 재미·조작감·대사 읽기 시간·청취·iOS는 미검증입니다. 기술 검사와 해시는 공개 출시 승인이나 권리 승인·서명 인증을 대신하지 않습니다.
+브라우저 검사에는 위63320의 현재 dist가 필요합니다. 세 브라우저 명령은 **순서대로** 실행합니다. 계약 검사는 전체 캠페인이 만든 마을 체크포인트 증거를 사용합니다. 기존 장별/피드백 하네스는 당시 UI용 역사적 기록이며, 현재 기본 브라우저 명령은 타이틀 진입부터 진행합니다.
+
+변경 이유·최종 결과·화면 및 한계: [PLAYER-UX.md](docs/PLAYER-UX.md). `.release/player-ux-handoff.json`은 실제 소스/산출물 해시·로컬 검사·승인된 배포의 검증 근거를 담습니다. 공개 주소는 https://springfire-expedition-production.up.railway.app 이며 실제 최신 커밋과 배포 판정은 인계 기록을 기준으로 합니다. 이전 버전 검증은 새 후보의 통과로 취급하지 않습니다.
