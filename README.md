@@ -1,6 +1,6 @@
 # 작은 장수들: 봄불 원정대
 
-공개 eeb1574를 보존한 **두 번째 플레이 리뷰의 로컬 후보**입니다. 초기 그림 로딩, 보스 추적, 공격 방향/입력, 보스 목적 대화, 버섯 보관/섭취와 마른 잎/화로를 개선합니다. 이 후보는 push하거나 배포하지 않았습니다.
+**두 번째 플레이 리뷰의 배포 완료 버전**입니다. 초기 그림 로딩, 보스 추적, 공격 방향/입력, 보스 목적 대화, 버섯 보관/섭취와 마른 잎/화로를 개선합니다. 검증 커밋 a9718dbd7bf67072584a64cd35d18136d4fff497를 기존 Git 배포 브랜치에 fast-forward push했고 Railway SUCCESS와 공개 대상 검사를 확인했습니다. 공개 주소: https://springfire-expedition-production.up.railway.app
 
 - 작업 경로: `C:\workspace\springfire-review2`
 - 브랜치: `feature/springfire-gameplay-review`

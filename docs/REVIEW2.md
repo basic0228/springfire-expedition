@@ -1,3 +1,5 @@
+> 공개 배포 완료 (2026-11-01T17:12:21.607Z): 사용자 승인 후 기존 Git 배포 브랜치 a9718dbd7bf67072584a64cd35d18136d4fff497를 Railway 배포 f322a3a7-c05c-4288-9745-3686d9ceb66d SUCCESS로 확인했습니다. [공개 게임](https://springfire-expedition-production.up.railway.app). 아래 로컬 준비 당시의 보류 문구는 이 승인 이전 기록입니다. 공개 대상 검사/타이틀 UX PASS,23파일 검증(18 exact +5 CRLF/LF), 비공개·없는 경로14개404. 전체12단계 검사는 동일 게임 코드의 로컬 결과이며 공개 전체 완주로 대신 표시하지 않습니다. 실제 최신 인계는 SESSION_HANDOFF.md 및 .release/review2-deployment/handoff.json입니다.
+
 # 두 번째 플레이 리뷰 — 로컬 후보
 
 기준은 공개 eeb15742b5fa5c66250ff5641c4da5dfce0922e2입니다. 현재 위치는 C:\workspace\springfire-review2, 브랜치는 feature/springfire-gameplay-review입니다. 이번 리뷰의 새 코드는 원격 push/자동 배포하지 않습니다.
