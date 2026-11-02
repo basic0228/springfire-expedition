@@ -1,15 +1,22 @@
-# 봄불 게임 이어가기 — UI/UX 가이드 권고 로컬 반영
+# 봄불 게임 이어가기 — UI/UX 개선 공개 배포 완료
 
-- 현재 경로 C:\workspace\springfire-ui-ux, 브랜치 feature/springfire-ui-ux-guide, 기준0737fa1004c4fb047f5118b45d82df703916bd1f. 기존 C:\workspace\springfire-review2와63420은 보존했습니다. 코드 커밋 591a3d6cd69d135a2ca9878a3877c1152a039a51. 후속 문서 커밋의 최종 HEAD/clean과 릴리스 manifest는 .release/ui-ux-review-2026-11-02/handoff.json에서 확인합니다.
-- 공개/원격은 **a9718dbd7bf67072584a64cd35d18136d4fff497**, https://springfire-expedition-production.up.railway.app. 기존 배포 f322a3a7-c05c-4288-9745-3686d9ceb66d SUCCESS 기록은 이전 배포의 결과입니다. 이번에는 공개 HTTP200/제목과 ls-remote의 deploy SHA/main SHA만 읽어 재확인했고 새로운 배포를 만들지 않았습니다. main=a75d26c6cb4b8191b19b25992f99b172dfcd8a00. 다른 서비스/DB/권한을 변경하지 않았습니다.
-- UI_UX_COMMON_GUIDE v1.0 원문을 Library read로 확보했습니다. 발견4건P2(전장/조작 세로가림, Enter/Space 상호작용, 전장 위 알림, 토글 이름)와1건P3(역할 토큰)을 수정했습니다. 게임 규칙/난이도/보상량/서사/저장v6/아트·public/lockfile은 유지합니다. 전체 CSS/게임 재설계가 아닙니다.
-- 최종176모델/15도구/타입/production build, 대상 가이드·기존 리뷰·타이틀UX·자연패배/저장 계약 브라우저 PASS. 빌드 묶음 5a9651ee17054bb9e25e784cbbe6aa79cb29b207cd11130b946858cec1eb93d7. 격리QA 컨텍스트·테스트 저장만 사용하고 모두 종료했습니다. 상세 증거·전후 수치는 [UI_UX_REVIEW_2026-11-02.md](UI_UX_REVIEW_2026-11-02.md).
-- 이번 수정은 **로컬만**. push/자동배포 승인 없음. 원격은 바꾸지 않았습니다. 8의 경제/상점/강화는 여전히 후속 아이디어이며 구현하지 않습니다.
-- 제한: 이번 코드 전체12단계 신규 브라우저 완주 미실행, 사람 재미/조작감/청취/실제iOS·OS창전환·스크린리더·200%전체 흐름 미검증.375px는 PC 전투의 작은 창이며 완전한 터치 이동 지원 없음. JS 대형chunk 경고 유지.
+- 경로 C:\workspace\springfire-ui-ux, 브랜치 feature/springfire-ui-ux-guide. 기존 C:\workspace\springfire-review2 및 다른 서비스는 보존합니다.
+- **원격/공개 소스 e76404096601d2d5e3112865b20a2560a95e3ff7**, UI 코드 커밋591a3d6cd69d135a2ca9878a3877c1152a039a51. 배포 결과 문서는 후속 로컬 커밋만 남겨 불필요한 중복 자동배포를 만들지 않습니다. 최종 로컬 HEAD/clean은 .release/ui-ux-deployment-2026-11-02/handoff.json에 기록합니다.
+- 공개 https://springfire-expedition-production.up.railway.app, Railway 프로젝트761fd59d-9197-4cec-9216-205ed287c455 / production4c1830da-f39a-473e-a617-46a81c67294c / 서비스adc02387-6b13-44d8-aca4-1f92777fdddd / 배포 **d5b20997-7950-42d4-8823-b35e224840fa SUCCESS**. 기존 개인 비공개 repo의 deploy/springfire-expedition Git push로 배포했습니다. main=a75d26c6cb4b8191b19b25992f99b172dfcd8a00, 다른서비스/DB/권한/도메인/플랜은 변경하지 않았습니다.
 
-## 실행
+## 완료/검증
 
-현재 본인 미리보기 http://127.0.0.1:63430. 소유 프로세스는 .release/ui-ux-review-2026-11-02/preview-process.json. 새로 실행할 때:
+전장/핵심 조작의 데스크톱 배치, Enter·Space 상호작용과 전장 focus, 전장 밖 획득/인물 안내, 설정 접근성 이름/상태, 역할 토큰을 적용했습니다. 모델·단계·충돌·난이도·보상·서사·저장v6·아트는 유지합니다. 경제/상점/강화는 후속 아이디어이며 구현하지 않았습니다.
+
+고정 lockfile/타입/모델176/빌드/패키지/HTTP, 도구15, 최종코드 빈 저장12단계 브라우저 완주 PASS. 자동 활성 합계 1060.04초이며 사람 플레이 시간과 구분합니다. 자연 의지100 궁극기·전체 해금/저장/리로드·반복 엔딩 보상·내보내기/가져오기까지 확인했습니다. 공개 가이드 및 타이틀UX 회귀도 PASS. 정상 콘솔/HTTP 오류0,23파일200(18 exact/5 CRLF-only), 비공개/없는14경로404. 로컬 빌드 5a9651ee17054bb9e25e784cbbe6aa79cb29b207cd11130b946858cec1eb93d7, 공개 실제바이트 bdb58d657599ddd54cb81de414d3b5165e5633fe8b2c8aeb722b2acf3adc792b.
+
+전후 발견/권고/구현/공개검증은 [UI_UX_REVIEW_2026-11-02.md](UI_UX_REVIEW_2026-11-02.md). 상세 실제 증거는 .release/ui-ux-deployment-2026-11-02, 전체 완주는 .release/review2-campaign/result.json. 격리QA 저장만 사용했고 브라우저는 종료했습니다.
+
+실제iOS/청취/사람 재미·조작감/실제OS창전환/스크린리더/200%전체 흐름 미검증.375px는PC 전투의 작은 창이며 완전한 터치 이동 지원 없음. JS대형chunk 경고 유지. 기술 manifest의 publicLaunchReady=false는 권리/사람QA/최종운영 승인을 해시와 혼동하지 않기 위한 것입니다.
+
+## 실행/다음 작업
+
+본인 미리보기 http://127.0.0.1:63430, 소유 metadata .release/ui-ux-review-2026-11-02/preview-process.json. 새로 실행할 때:
 
 ```powershell
 cd C:\workspace\springfire-ui-ux
@@ -18,6 +25,6 @@ $env:SPRINGFIRE_PORT='63430'
 node scripts/serve.mjs
 ```
 
-서버가 이미 있으면 중복 시작하지 않습니다. dist가 바뀌면 본인의63430만 확인 후 재시작하며 다른 서버는 건드리지 않습니다. npm run test:browser:guide / test:browser:review / test:browser:ux는 이 주소를 기본으로 사용합니다. contract 하네스의 이전 실제 완주 마을 fixture 출처와 SHA는 .release/ui-ux-review-2026-11-02/fixture-provenance.json에 있습니다. release:verify는 고정 lockfile 설치→타입→모델→build→패키지/HTTP 순서입니다.
+이미 열려 있으면 중복 시작하지 않고, 재빌드 후 본인63430만 확인해 재시작합니다. npm run test:browser는12단계, test:browser:guide는대상UI, test:browser:ux는타이틀/저장회귀입니다. 다른포트 저장은 자동 덮어쓰지 않으며 설정의 명시적 내보내기/가져오기를 사용합니다. 다음 새 변경은 별도 요청 범위를 확인합니다. 승인된 이번 배포는 완료했습니다.
 
-공식 컨텍스트 압축 기능은 제공되지 않아 이 인계 요약만 갱신했습니다. 실제 세션 압축을 수행했다고 주장하지 않습니다. ORIPA는 별도 작업입니다.
+이전 Library 선택적 업로드는 helper의 prepare_uploads unavailable로 준비 단계 실패했고 새 ID가 없습니다. 재시도/우회하지 않았습니다. 공식 세션 압축 기능은 없으므로 이 인계 요약만 갱신합니다. ORIPA는 별도 작업입니다.

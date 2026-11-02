@@ -4,7 +4,7 @@
 
 UI_UX_COMMON_GUIDE.md v1.0(2026-11-02 KST, Library libfile_60ea00c319ec8191945b3a447993fa18) 원문224줄을 Library read로 읽었습니다. 텍스트 원문을 확보했으므로 알려진 Windows materialize 실패를 반복하지 않았습니다. 4/8px,16~24px,16px,44~48px은 가이드의 권장 시작값이며 절대 규격/인증 기준으로 취급하지 않습니다.
 
-공개 검토 대상은 a9718dbd7bf67072584a64cd35d18136d4fff497입니다. 기존 로컬 C:\workspace\springfire-review2의 HEAD0737fa1은 배포 결과 문서3개만 다른 clean 상태였습니다. 이를 보존한 독립 C:\workspace\springfire-ui-ux, feature/springfire-ui-ux-guide에서 추천안을 로컬 구현합니다. 사용자 승인 범위는 UI/UX 개선과 검증이며 push/운영 배포는 포함하지 않습니다. 아래 발견 사항은 코드 수정 전에 기록했고, 권고한 범위의 로컬 수정과 최종 검증 결과를 뒤에 구분했습니다.
+공개 검토 대상은 a9718dbd7bf67072584a64cd35d18136d4fff497입니다. 기존 로컬 C:\workspace\springfire-review2의 HEAD0737fa1은 배포 결과 문서3개만 다른 clean 상태였습니다. 이를 보존한 독립 C:\workspace\springfire-ui-ux, feature/springfire-ui-ux-guide에서 추천안을 로컬 구현합니다. 최초 승인 범위는 UI/UX 개선과 로컬 검증이었고 push/운영 배포는 포함하지 않았습니다. 이후 별도 배포 승인과 최종 결과는 본문 끝에 기록합니다. 아래 발견 사항은 코드 수정 전에 기록했고, 권고한 범위의 로컬 수정과 최종 검증 결과를 뒤에 구분했습니다.
 
 ## 상위5개 — 발견 문제와 추천안
 
@@ -67,7 +67,7 @@ UI_UX_COMMON_GUIDE.md v1.0(2026-11-02 KST, Library libfile_60ea00c319ec8191945b3
 
 ## 최종 로컬 적용 결과
 
-권고5건을 로컬에 반영했습니다. 코드 커밋 **591a3d6cd69d135a2ca9878a3877c1152a039a51**, 브랜치 feature/springfire-ui-ux-guide, 경로 C:\workspace\springfire-ui-ux입니다. UTC2026-11-01에 실행했으며 문서 날짜는 가이드와 같은 KST2026-11-02입니다. 운영 a9718db는 그대로이며 이번 UI 변경은 push/배포하지 않았습니다.
+권고5건을 로컬에 반영했습니다. 코드 커밋 **591a3d6cd69d135a2ca9878a3877c1152a039a51**, 브랜치 feature/springfire-ui-ux-guide, 경로 C:\workspace\springfire-ui-ux입니다. UTC2026-11-01에 실행했으며 문서 날짜는 가이드와 같은 KST2026-11-02입니다. 최초 로컬 인계 시점에는 운영 a9718db를 유지하고 push/배포하지 않았습니다. 이후 승인된 공개 반영 결과는 아래 별도 절에 있습니다.
 
 |항목|수정 전|수정 후 실측/동작|판정|
 |---|---|---|---|
@@ -92,14 +92,26 @@ UI_UX_COMMON_GUIDE.md v1.0(2026-11-02 KST, Library libfile_60ea00c319ec8191945b3
 ### 근거와 코드 위치
 
 - 전: C:\workspace\springfire-review2\.release\ui-ux-review-2026-11-02\before\game-1366x768.png, pickup-toast-375.png, settings-375.png 및 observations.json. 보충은 before-supplement입니다.
-- 후: .release/ui-ux-guide-browser/P-01-1366x768.png,4-2-1024x768.png,feedback-375.png 및 result.json. 타이틀/설정/대화 화면은 .release/player-ux-browser의1280/600/375 캡처입니다. fullPage 캡처의 전체 높이와 실제 viewport768을 혼동하지 않도록 위 표의DOM 좌표를 함께 봅니다.
+- 후: .release/ui-ux-guide-browser/P-01-1366x768.png,4-2-1024x768.png,feedback-375.png 및 result.json. 타이틀/도움말/대화 화면은 .release/player-ux-browser의1280/600/375 캡처입니다. 설정/오류 화면은 guide의 settings-error-375.png입니다. 최초 로컬 guide 캡처는 .release/ui-ux-deployment-2026-11-02/local-guide에 보존했고 현재 guide 경로는 공개 재검사 결과입니다. fullPage 캡처의 전체 높이와 실제 viewport768을 혼동하지 않도록 위 표의DOM 좌표를 함께 봅니다.
 - src/App.vue: focusBattlefield/beginInteract/endInteract, combat-grid/feedback/controls, 설정 버튼 이름·설명. src/game/field.ts: down의 focus된 button Space 경계. src/style.css: 역할 토큰. src/player-ux.css: 데스크톱 두 영역/피드백 흐름/좁은 창 안내/키보드 focus. tests/ui-ux-guide-browser.ts: 최종 대상 회귀.
 - 모델/단계/기하·충돌/보상/대사·서사/진행v6/저장변환과 모든 src/assets/public 및 package-lock.json은 baseline0737fa1과 내용이 동일합니다. game/field.ts의 입력 전달 가드만 전투 어댑터에서 바뀌었습니다. 보호 범위 비교는 .release/ui-ux-review-2026-11-02/state.json에 남깁니다.
 
-### 실패 이력 해석과 남은 한계
+### 최초 로컬 인계 시점의 실패 해석과 한계
 
 최초 로컬 대상 검사에서 전장을 focus할 수 없어 여전히 장수 버튼에 Space가 전달되는 문제를 확인했고 실제 focus 가능한 region과 복귀를 추가했습니다. 다른 중간 실패는 메뉴 ‘닫기’에 Space를 누르고도 계속 pause라고 기대한 하네스의 잘못된 기대였습니다. 닫기는 정상 키보드 동작이므로 ‘닫힌 뒤 회피가 발생하지 않음’과 열린 동안 H/E/W 억제로 수정했습니다. 최종 대상 검사는 PASS입니다.
 
-새 코드에서 모든12단계를 처음부터 끝까지 다시 브라우저 자동 완주하지는 않았습니다. 기존 공개 버전의12단계 기록과 이번176개 모델 검사·영향받는 브라우저 경로를 구분합니다. 모든 장면의 시각 자연스러움, 사람 재미/조작감/청취/실제 OS 창전환/실물 터치·iOS/실제 스크린리더/200% 전체 흐름은 미검증입니다.375px 전장 내부 글자는 여전히 축소되며 완전한 모바일 전투 지원을 주장하지 않습니다. 접근성 정식 인증도 아닙니다.
+최초 로컬 인계 때는 새 코드로12단계 브라우저 재완주를 실행하지 않았습니다. 이후 승인된 배포 준비에서 이를 완료했으며 아래 결과가 최신 상태입니다. 기존 공개 버전의12단계 기록과 이번176개 모델 검사·영향받는 브라우저 경로를 구분합니다. 모든 장면의 시각 자연스러움, 사람 재미/조작감/청취/실제 OS 창전환/실물 터치·iOS/실제 스크린리더/200% 전체 흐름은 미검증입니다.375px 전장 내부 글자는 여전히 축소되며 완전한 모바일 전투 지원을 주장하지 않습니다. 접근성 정식 인증도 아닙니다.
 
-기존 수채화 배경·초상·캐릭터 비율은 재제작하지 않았습니다. 차별적인 캐릭터 크기는 의도적 구도이며 같은 역할 간 불일치로 세지 않았습니다. 구현 차단은 없고, 이 로컬 개선의 온라인 반영에는 별도 승인이 필요합니다.
+기존 수채화 배경·초상·캐릭터 비율은 재제작하지 않았습니다. 차별적인 캐릭터 크기는 의도적 구도이며 같은 역할 간 불일치로 세지 않았습니다. 최초 로컬 인계 때 구현 차단은 없었고 온라인 반영에는 별도 승인이 필요했습니다. 이후 승인에 따른 배포 결과는 다음 절에 기록합니다.
+
+## 승인 후 Git 연동 공개 배포 — 2026-11-02
+
+사용자2026-11-01 23:50 UTC ‘배포’ 승인으로 위 로컬 개선을 기존 봄불 서비스에 반영했습니다. 원격 deploy/springfire-expedition의 실제 소스는 **e76404096601d2d5e3112865b20a2560a95e3ff7**, Railway 배포 **d5b20997-7950-42d4-8823-b35e224840fa SUCCESS**입니다. 공개 주소는 https://springfire-expedition-production.up.railway.app 입니다. 다른 서비스/main/사용자 저장은 바꾸지 않았습니다.
+
+- 배포 직전 고정 lockfile→타입→모델176→production build→패키지/HTTP 재검증 PASS, 도구15/15 PASS. clean 소스와23개 파일의 strict manifest는 .release/runs/2026-11-01T23-52-37.328Z-3560/manifest.json입니다. publicLaunchReady=false와 사람/권리 승인은 기술 통과와 분리합니다.
+- 이번 최종 UI 코드의 **로컬 빈 저장12단계 실제 브라우저 순차 완주 PASS**. 실제 키보드/포인터만 사용했고 상태 강제주입/진행 fixture는 없었습니다. 활성 구간 합계 **1060.04초**, 단계별 측정 wall 합계 1229.38초입니다. 이는 자동 입력의 측정이며 사람의 재미/목표시간 보장이 아닙니다. 자연 충전 의지100→실제 U버튼 궁극기, 단계별 새로고침/해금/보상, 반복 엔딩 추가보상0, 저장 내보내기·잘못된 파일 거부·취소·확인, 설정 지속/동작감소 인사 재생을 확인했습니다. 근거 .release/review2-campaign/result.json. 이전 ‘12단계 미실행’은 최초 로컬 인계 시점의 제한으로, 이 검사로 보완했습니다.
+- 공개 대상 가이드 회귀 PASS: 전장/조작부가 함께 보이는1366/1024/1000px,375/600/중간폭/분기점 전후, 실제 Enter/Space 채취/길게 조사·focus 복귀·Space 회피 분리·blur 취소, 전장 밖 획득 알림, 고유 설정 이름/pressed/지속, 모달 focus·Escape/입력 억제. 공개 타이틀 UX도 신규/이어하기/새 게임 취소·확인·백업/옛v2저장 이전/방법·설정·대화/375·600px PASS입니다. 격리 QA 컨텍스트만 사용하고 종료했습니다. 정상 콘솔/HTTP 오류0; 의도된 통신 지연·실패는 별도 mock입니다.
+- 공개 파일23개 모두200: byte exact 18개, CRLF/LF만 다른 텍스트 5개. private/없는 경로14개404. 공개 실제 바이트 묶음 **bdb58d657599ddd54cb81de414d3b5165e5633fe8b2c8aeb722b2acf3adc792b**, 로컬 **5a9651ee17054bb9e25e784cbbe6aa79cb29b207cd11130b946858cec1eb93d7**를 구분합니다. 라이선스/공지 보존, 옛 자산·내장 데이터 검사 PASS. 근거 .release/ui-ux-deployment-2026-11-02/public-files.json.
+- 실제 공개 화면 픽셀은 public-guide의 P-01-1366x768.png/4-2-1024x768.png/feedback-375.png와 public-guide의 settings-error-375.png 및 public-ux의 타이틀·도움말·대화 캡처를 확인했습니다. 자동 PASS만으로 시각 자연스러움을 판정하지 않았습니다.
+
+실제iOS/실물 터치 이동/청취/사람 조작감·재미/실제OS 창전환/스크린리더 인증/200% 전체 흐름은 여전히 미검증입니다.375px의 작은 전장 글자와PC 키보드·마우스 지원 범위, JS 대형chunk 경고는 남습니다. 이번 작업에 새 기능/난이도 조정은 없습니다.
