@@ -1,8 +1,19 @@
-# 현재 작업 위치 — 2026-11-02 폴더 및 저장소 정리
+# 현재 작업 — 2026-11-03 모바일 전투 적용
+
+- 단일 작업 폴더: C:\workspace\springfire-expedition. 현재 브랜치 feature/mobile-combat. origin은 https://github.com/basic0228/springfire-expedition.git.
+- 왼손 유동형/고정형 이동, 오른손 독립 공격·조준, 기술 끌기/놓기/취소, 회피·교대·버섯·길게 조사 적용. 가로 양옆·세로 아래 배치, 화면 회전/포커스 이탈 시 입력 해제 및 일시정지, 기기별 설정 포함.
+- 로컬 미리보기 http://127.0.0.1:63430. PC에서는 환경설정의 화면 조작 표시를 켜면 확인할 수 있습니다. 소유 프로세스 기록은 .release/workspace-cleanup-2026-11-02/preview-process.json.
+- 최종 빌드 SHA-256 9310b2d5920f237c09affb437f1563bf83240ee7e2de9e7a43f1874d92d6c5ff. 타입/빌드, 단위181, 도구15, 최종 터치13+기술3, PC회귀5, 자원23파일 통과. 상세 [MOBILE_COMBAT.md](MOBILE_COMBAT.md).
+- 전체 모바일 자동 플레이는 직전 빌드에서 P-01/1-1/1-2/1-3 클리어 후 2-1 물길에서 실패했습니다. 실제 획득 저장을 가져온 후에도 실패했습니다. 전12단계 완주로 보고하지 않습니다. 최종 입력·기술 검사는 격리된 유효 저장 fixture를 사용하며 사용자 저장을 사용하지 않았습니다.
+- 실제 iPhone/Android 조작감·노치·주소창·오디오 검수는 남아 있습니다. 이번 모바일 작업은 로컬 적용이며 push/운영 배포하지 않았습니다. 운영은 아래 e764040 배포본으로 유지됩니다.
+
+---
+
+# 이전 기록 — 2026-11-02 폴더 및 저장소 정리
 
 - 작업 폴더: C:\workspace\springfire-expedition
 - GitHub origin: https://github.com/basic0228/springfire-expedition.git
-- 현재 로컬/배포 브랜치: deploy/springfire-expedition (origin의 동일 브랜치 추적)
+- 당시 로컬/배포 브랜치: deploy/springfire-expedition (origin의 동일 브랜치 추적)
 - 이전 봄불 작업본 9개는 C:\workspace\_archive\springfire-2026-11-02로 이동했습니다. 이동 내역은 해당 폴더의 INDEX.json을 참고합니다.
 - Railway가 변경된 저장소 이름을 반영한 것을 확인했습니다. 운영 배포는 e76404096601d2d5e3112865b20a2560a95e3ff7입니다.
 - 아래는 기존 배포 검증 기록입니다. 이전 브랜치/커밋/프로세스 정보는 당시 기록이며, 현재 작업 경로와 Git 연결은 위 정보를 사용합니다.

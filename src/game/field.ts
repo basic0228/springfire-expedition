@@ -1,9 +1,11 @@
 import Phaser from 'phaser';import {packSprites} from './art';
 import {Expedition,type Point} from './expedition';
+import {unit,type TouchState,type AimPreview} from './touch-input';
 export const BG=new URL('../assets/springfire/optimized/springfire-background.webp',import.meta.url).href;
 export const ATLAS=new URL('../assets/springfire/optimized/springfire-atlas.webp',import.meta.url).href;
 export class Field extends Phaser.Scene{
- model=new Expedition();aimMode:'facing'|'pointer'='facing';focusSuspended=false;paused=true;muted=true;reduced=false;ready=false;started=false;
+ model=new Expedition();aimMode:'facing'|'pointer'|'touch'='facing';focusSuspended=false;paused=true;muted=true;reduced=false;ready=false;started=false;
+ touchEpoch=0;private touchInputData:TouchState={move:{x:0,y:0},attack:false};private touchAimPreview:AimPreview|undefined;
  pendingAttack=0;pendingSkill=0;pendingSkillHero=0;releaseFace:Point|undefined;releaseAt=0;
  atlasUrl=ATLAS;onSnapshot:(s:any)=>void=()=>{};onReady:()=>void=()=>{};held=new Set<string>();blocked=new Set<string>();aimPoint:Point|undefined;
  art!:Phaser.GameObjects.Image;player!:Phaser.GameObjects.Sprite;lantern!:Phaser.GameObjects.Sprite;g!:Phaser.GameObjects.Graphics;
@@ -16,16 +18,25 @@ export class Field extends Phaser.Scene{
  this.g=this.add.graphics().setDepth(4);this.lantern=this.add.sprite(480,355,'atlas',15).setDisplaySize(78,78).setDepth(3);
  this.player=this.add.sprite(155,425,'atlas',0).setDisplaySize(88,88).setDepth(10);
  this.input.keyboard?.on('keydown',this.down,this);this.input.keyboard?.on('keyup',this.up,this);
- this.input.on('pointermove',(p:Phaser.Input.Pointer)=>{if(!this.paused&&p.x>=0&&p.x<=960&&p.y>=0&&p.y<=600){this.aimPoint={x:p.x,y:p.y};if(this.held.has('Mouse'))this.aimMode='pointer';}});
- this.input.on('pointerdown',(p:Phaser.Input.Pointer)=>{if(!this.paused){this.aimPoint={x:p.x,y:p.y};this.aimMode='pointer';this.held.add('Mouse');this.pendingAttack=.16;}});
- const releasePointer=()=>{this.held.delete('Mouse');this.blocked.delete('Mouse');};this.input.on('pointerup',releasePointer);this.input.on('pointerupoutside',releasePointer);
+ this.input.on('pointermove',(p:Phaser.Input.Pointer)=>{if(this.isTouchPointer(p))return;if(!this.paused&&p.x>=0&&p.x<=960&&p.y>=0&&p.y<=600){this.aimPoint={x:p.x,y:p.y};if(this.held.has('Mouse'))this.aimMode='pointer';}});
+ this.input.on('pointerdown',(p:Phaser.Input.Pointer)=>{if(this.isTouchPointer(p))return;if(!this.paused){this.aimPoint={x:p.x,y:p.y};this.aimMode='pointer';this.held.add('Mouse');this.pendingAttack=.16;}});
+ const releasePointer=(p:Phaser.Input.Pointer)=>{if(this.isTouchPointer(p))return;this.held.delete('Mouse');this.blocked.delete('Mouse');};this.input.on('pointerup',releasePointer);this.input.on('pointerupoutside',releasePointer);
  window.addEventListener('blur',this.suspend);document.addEventListener('visibilitychange',this.visibility);
  this.events.once('shutdown',()=>{window.removeEventListener('blur',this.suspend);document.removeEventListener('visibilitychange',this.visibility);this.audio?.close();});
  this.model.onSound=k=>this.soundNote(k);this.ready=true;this.onReady();this.emit();}
- get attackAim(){return this.aimMode==='pointer'?this.aimPoint:undefined;}
+ isTouchPointer(p:Phaser.Input.Pointer){return p.wasTouch||!!(p.event as {sourceCapabilities?:{firesTouchEvents?:boolean}}|undefined)?.sourceCapabilities?.firesTouchEvents;}
+ get attackAim(){if(this.touchAimPreview)return this.touchPoint(this.touchAimPreview.direction,192);if(this.touchInputData.attack&&this.touchInputData.aim)return this.touchPoint(this.touchInputData.aim,300);return this.aimMode==='pointer'?this.aimPoint:undefined;}
+ touchPoint(direction:Point,range=192):Point{return {x:this.model.x+direction.x*range,y:this.model.y+direction.y*range};}
+ touchState():TouchState{return {move:{...this.touchInputData.move},attack:this.touchInputData.attack,aim:this.touchInputData.aim?{...this.touchInputData.aim}:undefined};}
+ setTouchInput(input:TouchState){if(this.paused||!this.ready||!this.model.playing){this.touchInputData={move:{x:0,y:0},attack:false};return;}
+   const wasAttacking=this.touchInputData.attack;this.touchInputData={move:unit(input.move),attack:!!input.attack,aim:input.aim?unit(input.aim):undefined};
+   if(input.attack&&!wasAttacking)this.pendingAttack=.16;
+   if(input.attack||Math.hypot(input.move.x,input.move.y)>0)this.aimMode='touch';}
+ previewTouchAim(preview:AimPreview|undefined){this.touchAimPreview=this.paused?undefined:preview;}
+
  suspend=()=>{this.focusSuspended=true;this.pause(true);};visibility=()=>{if(document.hidden)this.suspend();};
- move(){return {x:(this.held.has('KeyD')||this.held.has('ArrowRight')?1:0)-(this.held.has('KeyA')||this.held.has('ArrowLeft')?1:0),y:(this.held.has('KeyS')||this.held.has('ArrowDown')?1:0)-(this.held.has('KeyW')||this.held.has('ArrowUp')?1:0)};}
- clear(){this.releaseFace=undefined;this.pendingAttack=0;this.pendingSkill=0;for(const c of this.held)this.blocked.add(c);this.held.clear();}
+ move(){if(this.touchInputData.move.x||this.touchInputData.move.y)return {...this.touchInputData.move};return {x:(this.held.has('KeyD')||this.held.has('ArrowRight')?1:0)-(this.held.has('KeyA')||this.held.has('ArrowLeft')?1:0),y:(this.held.has('KeyS')||this.held.has('ArrowDown')?1:0)-(this.held.has('KeyW')||this.held.has('ArrowUp')?1:0)};}
+ clear(){this.touchEpoch++;this.touchInputData={move:{x:0,y:0},attack:false};this.touchAimPreview=undefined;if(this.aimMode==='touch')this.aimMode='facing';this.releaseFace=undefined;this.pendingAttack=0;this.pendingSkill=0;for(const c of this.held)this.blocked.add(c);this.held.clear();}
  pause(value=!this.paused){this.paused=value;if(!value)this.focusSuspended=false;this.clear();this.emit();}
  start(){this.focusSuspended=false;this.started=true;this.paused=false;this.clear();this.emit();}
  restart(all=false){if(all)this.model=new Expedition();else this.model.retry();this.model.onSound=k=>this.soundNote(k);this.start();}
@@ -37,8 +48,8 @@ export class Field extends Phaser.Scene{
  // Preserve a released diagonal chord for90ms; holding the other axis still turns immediately.
  up(e:KeyboardEvent){const moving=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code),before=this.move(),now=performance.now();if(moving&&!this.paused&&before.x&&before.y){const n=Math.hypot(before.x,before.y);this.releaseFace={x:before.x/n,y:before.y/n};this.releaseAt=now;}this.held.delete(e.code);this.blocked.delete(e.code);const after=this.move();if(moving&&!this.paused&&!after.x&&!after.y&&this.releaseFace&&now-this.releaseAt<90)this.model.face={...this.releaseFace};}
  soundNote(kind:string){if(this.muted)return;try{this.audio??=new AudioContext();if(this.audio.state==='suspended')void this.audio.resume();const o=this.audio.createOscillator(),v=this.audio.createGain();o.type=kind==='hurt'?'triangle':'sine';o.frequency.value=kind==='bell'?880:kind==='ending'?660:kind==='hit'?360:kind==='switch'?540:220;v.gain.setValueAtTime(.035,this.audio.currentTime);v.gain.exponentialRampToValueAtTime(.0001,this.audio.currentTime+.12);o.connect(v);v.connect(this.audio.destination);o.start();o.stop(this.audio.currentTime+.12);}catch{}}
- emit(){this.onSnapshot({...this.model.snapshot(),paused:this.paused,ready:this.ready,canvasCount:document.querySelectorAll('canvas').length});}
- update(_time:number,ms:number){if(!this.ready)return;const dt=Math.min(ms/1000,.05);const move=this.move();if(!this.paused){const previousAttack=this.model.lastAttack;this.model.step(dt,{...move,attack:this.held.has('KeyJ')||this.held.has('Mouse')||this.pendingAttack>0,aim:this.attackAim,interact:this.held.has('KeyE')||this.held.has('TouchInteract')});this.pendingAttack=this.model.lastAttack!==previousAttack?0:Math.max(0,this.pendingAttack-dt);if(this.pendingSkill>0){if(this.model.hero!==this.pendingSkillHero||this.model.skill(this.attackAim))this.pendingSkill=0;else this.pendingSkill=Math.max(0,this.pendingSkill-dt);}}this.paint(move);
+ emit(){this.onSnapshot({...this.model.snapshot(),paused:this.paused,ready:this.ready,touchEpoch:this.touchEpoch,canvasCount:document.querySelectorAll('canvas').length});}
+ update(_time:number,ms:number){if(!this.ready)return;const dt=Math.min(ms/1000,.05);const move=this.move();if(!this.paused){const previousAttack=this.model.lastAttack;this.model.step(dt,{...move,attack:this.touchInputData.attack||this.held.has('KeyJ')||this.held.has('Mouse')||this.pendingAttack>0,aim:this.attackAim,interact:this.held.has('KeyE')||this.held.has('TouchInteract')});this.pendingAttack=this.model.lastAttack!==previousAttack?0:Math.max(0,this.pendingAttack-dt);if(this.pendingSkill>0){if(this.model.hero!==this.pendingSkillHero||this.model.skill(this.attackAim))this.pendingSkill=0;else this.pendingSkill=Math.max(0,this.pendingSkill-dt);}}this.paint(move);
  if(this.model.elapsed-this.lastUI>.08||!this.model.playing){this.lastUI=this.model.elapsed;this.emit();}}
  paint(move:Point){const m=this.model,g=this.g;g.clear();const ending=m.phase==='ending';this.art.setTint(ending?0xffedc8:0xffffff);
  // All collision-safe ground is indicated by the pale courtyard, not decorative mountains.
@@ -61,6 +72,7 @@ export class Field extends Phaser.Scene{
  }}
  for(const a of m.arrows){g.lineStyle(a.skill?4:2,a.skill?0xffc84c:0xfff3c2);g.lineBetween(a.x-a.dx*18,a.y-a.dy*18,a.x,a.y);g.fillStyle(0x9c5f32).fillCircle(a.x,a.y,3);}
  if(this.started&&!this.paused){const p=this.attackAim,v=p?{x:p.x-m.x,y:p.y-m.y}:m.face,n=Math.hypot(v.x,v.y)||1,dx=v.x/n,dy=v.y/n;g.lineStyle(2,0xffe0a0,.95).lineBetween(m.x+dx*22,m.y+dy*22,m.x+dx*42,m.y+dy*42);g.fillStyle(0x946735).fillTriangle(m.x+dx*47,m.y+dy*47,m.x+dx*35-dy*5,m.y+dy*35+dx*5,m.x+dx*35+dy*5,m.y+dy*35-dx*5);}
+ if(this.touchAimPreview?.kind==='ultimate'&&m.hero===2&&!this.paused){const p=this.touchPoint(this.touchAimPreview.direction,192);g.lineStyle(3,0xffe0a0,.9).strokeCircle(p.x,p.y,82);}
  const attack=m.elapsed-m.lastAttack<.23||m.elapsed-m.lastSkill<.3;
  let frame=m.hero*4+(m.stun>0?3:attack?2:move.x||move.y?1:0);
  this.player.setVisible(this.started).setFrame(frame).setPosition(m.x+(attack&&!this.reduced?m.face.x*6:0),m.y-15+(!this.reduced&&(move.x||move.y)?Math.sin(m.elapsed*13)*2:0)).setFlipX(m.face.x<0).setAlpha(m.invulnerable?.68:1).setTint(m.hurtGrace>.4?0xffd0ad:0xffffff);

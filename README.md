@@ -4,11 +4,15 @@
 
 - 프로젝트 폴더: C:\workspace\springfire-expedition 하나를 사용합니다.
 - GitHub: https://github.com/basic0228/springfire-expedition (비공개)
-- 로컬 및 운영 배포 브랜치: deploy/springfire-expedition
+- 운영 배포 브랜치: deploy/springfire-expedition. 기능 작업은 같은 폴더의 Git 브랜치에서 이어갑니다.
 - origin은 위 GitHub 저장소에 직접 연결됩니다.
 - 같은 프로젝트의 새 작업은 이 폴더에서 수정하고 Git 커밋과 브랜치로 관리합니다. 단계별 프로젝트 복사본을 만들지 않습니다.
 - 이전 작업본 9개: C:\workspace\_archive\springfire-2026-11-02. 원래 경로, 브랜치, 커밋은 보관 폴더의 INDEX.json에 기록했습니다.
 - 현재 운영 소스: e76404096601d2d5e3112865b20a2560a95e3ff7. 로컬의 후속 문서 정리 커밋은 별도이며, 저장소 이름 변경으로 게임 소스가 배포되지는 않았습니다.
+
+## 모바일 전투 개발본
+
+현재 로컬의 feature/mobile-combat에 이동 스틱, 공격·조준, 회피, 기술 조준·취소, 장수 교대와 조사·회복을 적용했습니다. 가로·세로 화면과 터치 조작 자동/켜기/끄기, 고정형 스틱 설정을 제공합니다. [조작과 검사 방법](docs/MOBILE_COMBAT.md)을 참고하세요. PC 미리보기에서는 환경설정 → 화면 조작 표시 → 켜기로 확인할 수 있습니다.
 
 ## 운영 버전 및 실행
 
