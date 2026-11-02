@@ -1,6 +1,16 @@
+# 현재 작업 위치 — 2026-11-02 폴더 및 저장소 정리
+
+- 작업 폴더: C:\workspace\springfire-expedition
+- GitHub origin: https://github.com/basic0228/springfire-expedition.git
+- 현재 로컬/배포 브랜치: deploy/springfire-expedition (origin의 동일 브랜치 추적)
+- 이전 봄불 작업본 9개는 C:\workspace\_archive\springfire-2026-11-02로 이동했습니다. 이동 내역은 해당 폴더의 INDEX.json을 참고합니다.
+- Railway가 변경된 저장소 이름을 반영한 것을 확인했습니다. 운영 배포는 e76404096601d2d5e3112865b20a2560a95e3ff7입니다.
+- 아래는 기존 배포 검증 기록입니다. 이전 브랜치/커밋/프로세스 정보는 당시 기록이며, 현재 작업 경로와 Git 연결은 위 정보를 사용합니다.
+
+---
 # 봄불 게임 이어가기 — UI/UX 개선 공개 배포 완료
 
-- 경로 C:\workspace\springfire-ui-ux, 브랜치 feature/springfire-ui-ux-guide. 기존 C:\workspace\springfire-review2 및 다른 서비스는 보존합니다.
+- 경로 C:\workspace\springfire-expedition, 브랜치 feature/springfire-ui-ux-guide. 기존 C:\workspace\springfire-review2 및 다른 서비스는 보존합니다.
 - **원격/공개 소스 e76404096601d2d5e3112865b20a2560a95e3ff7**, UI 코드 커밋591a3d6cd69d135a2ca9878a3877c1152a039a51. 배포 결과 문서는 후속 로컬 커밋만 남겨 불필요한 중복 자동배포를 만들지 않습니다. 최종 로컬 HEAD/clean은 .release/ui-ux-deployment-2026-11-02/handoff.json에 기록합니다.
 - 공개 https://springfire-expedition-production.up.railway.app, Railway 프로젝트761fd59d-9197-4cec-9216-205ed287c455 / production4c1830da-f39a-473e-a617-46a81c67294c / 서비스adc02387-6b13-44d8-aca4-1f92777fdddd / 배포 **d5b20997-7950-42d4-8823-b35e224840fa SUCCESS**. 기존 개인 비공개 repo의 deploy/springfire-expedition Git push로 배포했습니다. main=a75d26c6cb4b8191b19b25992f99b172dfcd8a00, 다른서비스/DB/권한/도메인/플랜은 변경하지 않았습니다.
 
@@ -19,7 +29,7 @@
 본인 미리보기 http://127.0.0.1:63430, 소유 metadata .release/ui-ux-review-2026-11-02/preview-process.json. 새로 실행할 때:
 
 ```powershell
-cd C:\workspace\springfire-ui-ux
+cd C:\workspace\springfire-expedition
 npm run build
 $env:SPRINGFIRE_PORT='63430'
 node scripts/serve.mjs

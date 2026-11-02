@@ -1,14 +1,26 @@
 # 작은 장수들: 봄불 원정대
 
+## 현재 작업 기준 — 2026-11-02
+
+- 프로젝트 폴더: C:\workspace\springfire-expedition 하나를 사용합니다.
+- GitHub: https://github.com/basic0228/springfire-expedition (비공개)
+- 로컬 및 운영 배포 브랜치: deploy/springfire-expedition
+- origin은 위 GitHub 저장소에 직접 연결됩니다.
+- 같은 프로젝트의 새 작업은 이 폴더에서 수정하고 Git 커밋과 브랜치로 관리합니다. 단계별 프로젝트 복사본을 만들지 않습니다.
+- 이전 작업본 9개: C:\workspace\_archive\springfire-2026-11-02. 원래 경로, 브랜치, 커밋은 보관 폴더의 INDEX.json에 기록했습니다.
+- 현재 운영 소스: e76404096601d2d5e3112865b20a2560a95e3ff7. 로컬의 후속 문서 정리 커밋은 별도이며, 저장소 이름 변경으로 게임 소스가 배포되지는 않았습니다.
+
+## 운영 버전 및 실행
+
 **UI/UX 가이드 권고를 반영하고 공개 배포한 버전**입니다. 데스크톱 전장/조작 배치, 키보드 상호작용과 focus, 전장 밖 획득 안내, 설정 이름과 역할 토큰을 개선했습니다. 규칙·저장·서사·아트는 유지합니다. 승인 후 기존 Git 연동으로 배포했고 공개 소스는 e76404096601d2d5e3112865b20a2560a95e3ff7입니다. 공개 주소: https://springfire-expedition-production.up.railway.app
 
-- 경로: C:\workspace\springfire-ui-ux
-- 브랜치: feature/springfire-ui-ux-guide
+- 경로: C:\workspace\springfire-expedition
+- 브랜치: deploy/springfire-expedition
 - 코드: 591a3d6cd69d135a2ca9878a3877c1152a039a51
 - 미리보기: http://127.0.0.1:63430
 
 ```powershell
-cd C:\workspace\springfire-ui-ux
+cd C:\workspace\springfire-expedition
 npm run build
 $env:SPRINGFIRE_PORT='63430'
 node scripts/serve.mjs
