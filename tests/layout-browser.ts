@@ -29,7 +29,16 @@ async function aligned(name:string,group:string){
  const row=await shot(name,group);
  const groups=await p.evaluate(()=>[...document.querySelectorAll<HTMLElement>('.menu-secondary,.settings-transfer,.newgame-actions,.import-actions,.stage-actions,.screen-actions,.answer-buttons,.clue-cards,.story-actions,.howto-grid,.touch-heroes,.touch-actions')].filter(el=>el.offsetWidth&&!el.closest('[inert],.map-hidden')).map(el=>({kind:el.className,children:[...el.children].filter(c=>(c as HTMLElement).offsetWidth).map(c=>{const r=c.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,text:(c as HTMLElement).innerText};})})));
  row.actionGroups=groups;
- for(const grid of groups)for(const a of grid.children)for(const b of grid.children)if(a!==b&&Math.abs(a.y-b.y)<1&&(Math.abs(a.w-b.w)>1||Math.abs(a.h-b.h)>1))row.findings.push('unequal-cells:'+grid.kind);
+ for(const grid of groups){
+  // Combat actions have role-sized targets (attack 80px, dodge 56px, skill 64px).
+  // Check reachability and separation rather than imposing equal menu cells.
+  if(grid.kind.split(' ').includes('touch-actions')){
+   for(const a of grid.children){
+    if(a.w<44||a.h<44||a.x<0||a.y<0||a.x+a.w>row.viewport.w+1||a.y+a.h>row.viewport.h+1)row.findings.push('unreachable-combat-action');
+    for(const b of grid.children)if(a!==b&&Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x)>1&&Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y)>1)row.findings.push('overlapping-combat-actions');
+   }
+  }else for(const a of grid.children)for(const b of grid.children)if(a!==b&&Math.abs(a.y-b.y)<1&&(Math.abs(a.w-b.w)>1||Math.abs(a.h-b.h)>1))row.findings.push('unequal-cells:'+grid.kind);
+ }
  if(group==='settings'){const toggles=await p.locator('.setting-row button').evaluateAll(els=>els.map(el=>{const r=el.getBoundingClientRect();return {x:r.x,w:r.width,h:r.height};}));row.settingControls=toggles;const selects=await p.locator('.touch-settings select').evaluateAll(els=>els.map(el=>el.getBoundingClientRect().height));row.selectHeights=selects;if(selects.some(h=>h<48))row.findings.push('setting-select-below-control-height');if(toggles.some(t=>Math.abs(t.x-toggles[0].x)>1||Math.abs(t.w-toggles[0].w)>1||Math.abs(t.h-toggles[0].h)>1))row.findings.push('setting-controls-misaligned');}
  if(group==='puzzle'){const lines=await p.locator('.answer-buttons button').evaluateAll(els=>els.map(el=>{const range=document.createRange();range.selectNodeContents(el);return range.getClientRects().length;}));row.answerLines=lines;if(lines.some(n=>n>2))row.findings.push('puzzle-answer-overwrapped');}
  const panel=await p.locator('.player-panel').count();if(panel){const bounds=await p.locator('.player-panel>header').boundingBox();if(!bounds||bounds.y<0||bounds.y+bounds.height>row.viewport.h+1)row.findings.push('panel-header-outside-viewport');}
