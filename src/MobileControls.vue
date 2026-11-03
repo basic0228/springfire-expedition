@@ -9,21 +9,23 @@ const captured=new Map<number,HTMLElement>();let interactOwner:number|null=null;
 const interactionLabel=computed(()=>props.state.channel?'조사 중':props.interaction.includes('줍기')?'줍기':props.interaction.includes('채집')?'채집':'조사');
 const target=ref<{id:number;kind:AimPreview['kind'];origin:Point;direction:Point;canceled:boolean}|null>(null);
 const touch=computed(()=>{revision.value;return input.snapshot();});
-const stickStyle=computed(()=>{revision.value;const element=root.value?.querySelector('.touch-stick')?.getBoundingClientRect();const left=element?.left||0,top=element?.top||0;
-  const down=input.moveOwner!==null,origin=down?input.origin:{x:left+(element?.width||136)/2,y:top+(element?.height||136)/2};
-  const delta=down?{x:input.position.x-origin.x,y:input.position.y-origin.y}:{x:0,y:0},length=Math.hypot(delta.x,delta.y),scale=length>40?40/length:1;
-  return {'--stick-x':(origin.x-left)+'px','--stick-y':(origin.y-top)+'px','--knob-x':delta.x*scale+'px','--knob-y':delta.y*scale+'px'};});
-const point=(e:PointerEvent):Point=>({x:e.clientX,y:e.clientY});
+function localPoint(x:number,y:number):Point{const el=root.value,r=el?.getBoundingClientRect();return r&&r.width&&r.height?{x:(x-r.left)*el!.clientWidth/r.width,y:(y-r.top)*el!.clientHeight/r.height}:{x,y};}
+function localRect(el:HTMLElement|undefined|null){if(!el)return undefined;const r=el.getBoundingClientRect(),a=localPoint(r.left,r.top),b=localPoint(r.right,r.bottom);return {left:a.x,top:a.y,right:b.x,bottom:b.y,width:b.x-a.x,height:b.y-a.y};}
+const stickStyle=computed(()=>{revision.value;const element=localRect(root.value?.querySelector<HTMLElement>('.touch-stick')),left=element?.left||0,top=element?.top||0;
+ const down=input.moveOwner!==null,origin=down?input.origin:{x:left+(element?.width||112)/2,y:top+(element?.height||112)/2};
+ const delta=down?{x:input.position.x-origin.x,y:input.position.y-origin.y}:{x:0,y:0},length=Math.hypot(delta.x,delta.y),scale=length>40?40/length:1;
+ return {'--stick-x':(origin.x-left)+'px','--stick-y':(origin.y-top)+'px','--knob-x':delta.x*scale+'px','--knob-y':delta.y*scale+'px'};});
+const point=(e:PointerEvent):Point=>localPoint(e.clientX,e.clientY);
 function publish(){revision.value++;emit('input',input.snapshot());}
 function capture(e:PointerEvent){const el=e.currentTarget as HTMLElement;captured.set(e.pointerId,el);el.setPointerCapture(e.pointerId);}
 function releaseCapture(id:number){const el=captured.get(id);captured.delete(id);if(el?.hasPointerCapture(id))el.releasePointerCapture(id);}
 function reset(){input.reset();interactOwner=null;target.value=null;emit('preview',undefined);emit('action',{kind:'interact-end'});const ids=[...captured.keys()];publish();ids.forEach(releaseCapture);}
 watch(()=>[props.active,props.resetVersion,props.stick],reset,{flush:'sync'});
 watch(()=>props.compact,()=>void nextTick(reset),{flush:'post'});
-function startMove(e:PointerEvent){if(!props.active||e.button!==0)return;const r=(e.currentTarget as HTMLElement).getBoundingClientRect();if(input.startMove(e.pointerId,point(e),{x:r.left+r.width/2,y:r.top+r.height/2},props.stick)){capture(e);publish();}}
+function startMove(e:PointerEvent){if(!props.active||e.button!==0)return;const r=localRect(e.currentTarget as HTMLElement)!;if(input.startMove(e.pointerId,point(e),{x:r.left+r.width/2,y:r.top+r.height/2},props.stick)){capture(e);publish();}}
 function startAttack(e:PointerEvent){if(props.active&&e.button===0&&input.startAttack(e.pointerId,point(e),props.state.face)){capture(e);publish();}}
 function move(e:PointerEvent){if(!props.active)return;if(target.value?.id===e.pointerId){const t=target.value,p=point(e),v={x:p.x-t.origin.x,y:p.y-t.origin.y},n=Math.hypot(v.x,v.y);if(n>=12){const d=unit(v),strength=Math.min(1,n/48);t.direction={x:d.x*strength,y:d.y*strength};}
-  const r=cancelZone.value?.getBoundingClientRect();t.canceled=!!r&&p.x>=r.left&&p.x<=r.right&&p.y>=r.top&&p.y<=r.bottom;emit('preview',t.canceled?undefined:{kind:t.kind,direction:t.direction});return;}
+  const r=localRect(cancelZone.value);t.canceled=!!r&&p.x>=r.left&&p.x<=r.right&&p.y>=r.top&&p.y<=r.bottom;emit('preview',t.canceled?undefined:{kind:t.kind,direction:t.direction});return;}
   if(input.update(e.pointerId,point(e)))publish();}
 function finish(e:PointerEvent,canceled=false){const id=e.pointerId;if(target.value?.id===id){const t=target.value;target.value=null;emit('preview',undefined);if(!canceled&&!t.canceled&&props.active)emit('action',{kind:t.kind,direction:t.direction});}
   if(interactOwner===id){interactOwner=null;emit('action',{kind:'interact-end'});}if(input.release(id))publish();releaseCapture(id);}

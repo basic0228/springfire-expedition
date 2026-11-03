@@ -1,10 +1,14 @@
 /* A mobile game viewport, sized to the visible browser area rather than a document. */
-.touch-game.touch-playing{touch-action:none;overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.touch-game{touch-action:none;overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transform:scale(var(--game-render-scale,1));transform-origin:0 0;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.touch-game:has(.overlay){touch-action:pan-y}
+.game-viewport{transform:scale(var(--game-render-scale,1));transform-origin:0 0;touch-action:pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .touch-game{position:fixed;left:var(--game-left,0px);top:var(--game-top,0px);width:var(--game-width,100vw);height:var(--game-height,100dvh);max-width:none;margin:0;padding:0;overflow:hidden;isolation:isolate;background:#243e30}
 .touch-game>main{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;margin:0}
 .touch-game .playbook,.touch-game .combat-grid,.touch-game .battle-column{position:absolute;inset:0;display:block;width:100%;height:100%;padding:0;border:0;border-radius:0;overflow:visible;box-shadow:none;background:transparent}
 .touch-game .arena{position:absolute;inset:0;width:100%;height:100%;margin:0;aspect-ratio:auto}
 .touch-game .canvas-host{width:100%;height:100%;touch-action:none}
+/* Phaser FIT measures transformed bounds; keep its CSS canvas in logical host units. */
+.touch-game .canvas-host canvas{width:100%!important;height:100%!important;margin:0!important}
 .touch-game .battle-column:after{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(#10271fd9,transparent 185px),linear-gradient(to top,#10271fc9,transparent 240px)}
 .touch-game .combat-controls,.touch-game .touch-orientation-note,.touch-game .terrain-guides,.touch-game .boss-instructions,.touch-game .clue-notebook,.touch-game .journey-notes,.touch-game>footer{display:none}
 .touch-game>header{position:absolute;inset:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) auto auto;z-index:12;padding:0;border:0;min-height:44px}
@@ -48,6 +52,6 @@
 /* Panels use the same visible-area measurements as the game underneath. */
 .player-backdrop{inset:auto;left:var(--game-left,0px);top:var(--game-top,0px);width:var(--game-width,100vw);height:var(--game-height,100dvh)}
 .player-backdrop .player-panel{max-height:calc(var(--game-height,100svh) - 44px)}
-.touch-game .overlay{inset:auto;left:var(--game-left,0px);top:var(--game-top,0px);width:var(--game-width,100vw);height:var(--game-height,100dvh)}
+.touch-game .overlay{position:absolute;inset:0;width:100%;height:100%}
 .touch-game .overlay .story{max-height:calc(var(--game-height,100dvh) - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
 @media(max-width:700px){.player-backdrop .player-panel{max-height:calc(var(--game-height,100svh) - 24px)}}
