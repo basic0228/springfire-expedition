@@ -32,7 +32,7 @@ export class ChapterField extends Field{
  paintDynamicObstacles(){const m=this.model,active=new Set<string>();
   for(const r of (['3-1','4-1'].includes(m.stageId)?m.collisionSolids.slice(m.config.solids.length):[])){const key=[r.kind,r.x,r.y,r.w,r.h].join('/');active.add(key);let sprites=this.dynamicObstacles.get(key);
    if(!sprites){sprites=[];if(r.kind==='tree'){sprites.push(this.add.sprite(r.x+r.w/2,r.y+r.h,'props',0).setOrigin(.5,1).setDisplaySize(r.w+28,r.h+28).setDepth(3));}
-    else{const count=Math.ceil(r.h/54),step=r.h/count;for(let i=0;i<count;i++)sprites.push(this.add.sprite(r.x+r.w/2+Math.sin(i*1.7)*4,r.y+(i+1)*step,'props',1).setOrigin(.5,1).setDisplaySize(r.w+38,step+22).setDepth(3));}
+    else{const count=Math.ceil(r.h/54),step=r.h/count;for(let i=0;i<count;i++)sprites.push(this.add.sprite(r.x+r.w/2+Math.sin(i*1.7)*4,r.y+(i+1)*step,'props',1).setOrigin(.5,1).setDisplaySize(r.w+38,step+42).setDepth(3));}
     this.dynamicObstacles.set(key,sprites);}
    sprites.forEach(s=>s.setVisible(!m.epilogue));
   }
