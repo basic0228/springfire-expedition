@@ -9,11 +9,11 @@
 .touch-settings select{min-height:44px;max-width:100%;padding:8px;font:inherit;color:var(--ui-ink);background:var(--ui-paper);border:1px solid var(--ui-border);border-radius:6px}
 @media(orientation:landscape){
 .touch-game{max-width:none;padding:max(4px,env(safe-area-inset-top)) max(4px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left))}
-.touch-game>header{min-height:36px;padding:0;gap:8px}
+.touch-game>header{min-height:44px;padding:0;gap:8px}
 .touch-game>header h1{font-size:14px;margin:0;white-space:nowrap}
 .touch-game>header h1 span{font-size:14px;margin-left:4px;display:inline}
 .touch-game .options{max-width:none;flex-wrap:nowrap}
-.touch-game .options button{min-height:32px;padding:4px 8px;font-size:11px}
+.touch-game .options button{min-width:44px;min-height:var(--ui-control-min);padding:4px 8px;font-size:12px;word-break:keep-all}
 .touch-game>main{max-width:none;margin:4px 0;gap:0}
 .touch-game .playbook{border-radius:8px;overflow:visible;box-shadow:none}
 .touch-game .combat-grid{display:grid;grid-template-columns:120px minmax(0,1fr) 172px;align-items:center;gap:4px}
@@ -24,7 +24,7 @@
 .touch-game .team b{font-size:10px;gap:4px;white-space:nowrap}
 .touch-game .team .meter{flex:1;min-width:24px;margin:0}
 .touch-game .team small,.touch-game .touch-orientation-note{display:none}
-.touch-game .arena{width:min(100%,calc((100dvh - 130px - env(safe-area-inset-top) - env(safe-area-inset-bottom))*1.6));margin:0 auto;aspect-ratio:8/5}
+.touch-game .arena{width:min(100%,calc((100dvh - 142px - env(safe-area-inset-top) - env(safe-area-inset-bottom))*1.6));margin:0 auto;aspect-ratio:8/5}
 .touch-game .mission{font-size:11px;top:3px;left:3px;right:3px;padding:4px}
 .touch-game .mission small{font-size:10px}
 .touch-game .combat-feedback{min-height:32px;font-size:11px;padding:4px 6px;line-height:1.45}
@@ -44,11 +44,11 @@
 /* Compact portrait HUD keeps the field and both thumbs visible on short phones. */
 @media(orientation:portrait){
 .touch-game{padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))}
-.touch-game>header{min-height:36px;padding:0;gap:6px;align-items:center}
+.touch-game>header{min-height:44px;padding:0;gap:6px;align-items:center}
 .touch-game>header h1{font-size:0;margin:0}
 .touch-game>header h1 span{display:inline;font-size:14px;margin:0}
 .touch-game .options{max-width:none;flex-wrap:nowrap}
-.touch-game .options button{min-height:32px;padding:4px 6px;font-size:11px}
+.touch-game .options button{min-width:44px;min-height:var(--ui-control-min);padding:4px 6px;font-size:12px;word-break:keep-all}
 .touch-game>main{margin:4px auto;gap:0}
 .touch-game .topline{font-size:11px;padding:4px;gap:4px}
 .touch-game .topline>span:last-child{font-size:10px}
@@ -57,6 +57,6 @@
 .touch-game .team .meter{flex:1;min-width:24px;margin:0}
 .touch-game .team small{display:none}
 .touch-game .touch-orientation-note{font-size:11px;padding:4px}
-.touch-game .arena{width:min(100%,max(160px,calc((100dvh - 410px - env(safe-area-inset-top) - env(safe-area-inset-bottom))*1.6)));margin:auto}
+.touch-game .arena{width:min(100%,max(144px,calc((100dvh - 438px - env(safe-area-inset-top) - env(safe-area-inset-bottom))*1.6)));margin:auto}
 .touch-game .combat-feedback{min-height:32px;padding:4px 6px;font-size:11px;line-height:1.45}
 }

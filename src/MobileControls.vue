@@ -56,8 +56,8 @@ onBeforeUnmount(reset);
 </template>
 <style scoped>
 .mobile-controls{display:grid;grid-template-columns:minmax(120px,1fr) minmax(164px,1fr);gap:12px;padding:8px;user-select:none;-webkit-user-select:none;color:var(--ui-ink)}
-.mobile-controls button{touch-action:none;min-height:48px;font-size:13px;padding:6px 4px;line-height:1.3}
-.mobile-controls button small{display:block;font-size:10px;margin-top:3px;font-weight:400}
+.mobile-controls button{touch-action:none;min-height:var(--ui-control-primary);font-size:14px;padding:6px 4px;line-height:1.4;word-break:keep-all;overflow-wrap:normal}
+.mobile-controls button small{display:block;font-size:var(--ui-caption-size);margin-top:3px;font-weight:400;word-break:keep-all}
 .touch-left,.touch-right{min-width:0;display:flex;flex-direction:column;gap:6px}
 .touch-caption,.touch-target-note{font-size:11px;line-height:1.5;margin:0;min-height:18px}
 .mobile-controls .touch-stick{position:relative;width:136px;height:136px;align-self:center;overflow:hidden;border:0;background:transparent;padding:0;flex-shrink:0}
@@ -81,8 +81,8 @@ onBeforeUnmount(reset);
 .touch-right{grid-column:3;grid-row:1;align-self:center;padding:4px}
 .mobile-controls .touch-stick{width:112px;height:112px}
 .mobile-controls .touch-attack{min-height:64px}
-.mobile-controls button{min-height:44px;font-size:12px}
-.mobile-controls button small{font-size:10px}
+.mobile-controls button{min-height:var(--ui-control-min);font-size:13px}
+.mobile-controls button small{font-size:var(--ui-caption-size)}
 .touch-caption{font-size:10px}
 .touch-target-note{font-size:10px}
 }
@@ -92,7 +92,7 @@ onBeforeUnmount(reset);
 .touch-left,.touch-right{gap:4px}
 .touch-left .touch-caption{display:none}
 .mobile-controls .touch-stick{width:96px;height:96px}
-.mobile-controls button{min-height:44px;font-size:12px;padding:4px}
+.mobile-controls button{min-height:var(--ui-control-min);font-size:13px;padding:4px}
 .mobile-controls .touch-attack{min-height:64px}
 .touch-aim-status{min-height:24px;font-size:10px;padding:2px}
 .touch-actions{gap:4px}

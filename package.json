@@ -20,7 +20,8 @@
     "test:browser:guide": "tsx tests/ui-ux-guide-browser.ts",
     "test:browser:mobile": "tsx tests/mobile-browser.ts && tsx tests/mobile-skills-browser.ts",
     "test:browser:mobile-campaign": "tsx tests/mobile-campaign-browser.ts",
-    "test:browser:story": "tsx tests/story-dialog-browser.ts"
+    "test:browser:story": "tsx tests/story-dialog-browser.ts",
+    "test:browser:design": "tsx tests/design-guide-browser.ts"
   },
   "dependencies": {
     "phaser": "3.90.0",
