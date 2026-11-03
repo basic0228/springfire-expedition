@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {ref,computed,watch,onBeforeUnmount} from 'vue';
+import {ref,computed,watch,onMounted,onBeforeUnmount} from 'vue';
 import {HEROES,type Point} from './game/expedition';
 import {TouchInput,unit,type TouchState,type TouchAction,type AimPreview,type TouchPreferences} from './game/touch-input';
 const props=defineProps<{active:boolean;resetVersion:number;state:any;stick:TouchPreferences['stick'];extraUnlocked:boolean;extraCd:number;extraName:string;ultimates:boolean;mushrooms:number;leaves:number;interaction:string}>();
@@ -29,7 +29,8 @@ function startAim(e:PointerEvent,kind:AimPreview['kind']){if(!props.active||e.bu
 function startInteract(e:PointerEvent){if(!props.active||e.button!==0||interactOwner!==null)return;interactOwner=e.pointerId;capture(e);emit('action',{kind:'interact-start'});}
 function action(kind:TouchAction['kind'],hero?:0|1|2){if(props.active)emit('action',{kind,hero});}
 function keyboard(e:MouseEvent,kind:TouchAction['kind'],hero?:0|1|2){if(e.detail===0)action(kind,hero);}
-onBeforeUnmount(reset);
+onMounted(()=>{window.addEventListener('resize',reset);revision.value++;});
+onBeforeUnmount(()=>{window.removeEventListener('resize',reset);reset();});
 </script>
 <template>
 <div ref="root" class="mobile-controls" data-result="mobile-controls" aria-label="터치 전투 조작" @pointermove="move" @pointerup="finish($event)" @pointercancel="finish($event,true)" @lostpointercapture="finish($event,true)">
@@ -96,5 +97,12 @@ onBeforeUnmount(reset);
 .mobile-controls .touch-attack{min-height:64px}
 .touch-aim-status{min-height:24px;font-size:10px;padding:2px}
 .touch-actions{gap:4px}
+}
+@media(orientation:landscape) and (max-height:350px){
+.touch-left .touch-caption,.touch-target-note{display:none}
+.mobile-controls .touch-stick{width:96px;height:96px}
+.touch-right{position:relative}
+.touch-aim-status{position:absolute;inset:4px 4px auto;min-height:44px;display:grid;place-items:center;z-index:5;visibility:hidden}
+.touch-aim-status.cancel-visible{visibility:visible}
 }
 </style>

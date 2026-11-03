@@ -7,7 +7,7 @@
 - 운영 브랜치: deploy/springfire-expedition. 이 브랜치의 push로 기존 Railway 서비스가 배포됩니다.
 - 운영 주소: https://springfire-expedition-production.up.railway.app
 - 로컬 미리보기: http://127.0.0.1:63430
-- 이번 게임 코드 기준: 0468fb6. 이전 e764040 배포 뒤 모바일 전투·하단 캐릭터 대화창·공통 디자인 개선을 반영했습니다. 정확한 운영 소스 SHA·배포 ID와 공개 검증은 .release/design-guide/deployment.json에 기록합니다.
+- 모바일 전투·하단 캐릭터 대화창·공통 디자인을 적용했습니다. 이번 정렬 보완의 운영 소스 SHA·배포 ID와 공개 검증은 .release/layout-fix/deployment.json, 이전 디자인 배포는 .release/design-guide/deployment.json에 기록합니다.
 - 이전 작업본 9개는 C:\workspace\_archive\springfire-2026-11-02에 보관되어 있습니다. 현재 작업은 이 폴더와 Git 브랜치/커밋으로 관리합니다.
 
 ## 조작과 화면
@@ -34,6 +34,7 @@ node scripts/serve.mjs
 ```powershell
 npm run release:verify
 npm run test:release
+npm run test:browser:layout
 npm run test:browser:design
 npm run test:browser:mobile
 npm run test:browser:story
@@ -46,7 +47,9 @@ node scripts/audit-resources.mjs dist
 
 ## 문서
 
-- [공통 디자인 적용 기준](docs/DESIGN_SYSTEM.md)
+- [재사용할 공통 UI 정렬·정돈 기준](docs/UI_UX_COMMON_GUIDE.md)
+- [버튼 정렬과 레이아웃 보완 기록](docs/UI_ALIGNMENT_REVIEW_2026-11-03.md)
+- [봄불 프로젝트 디자인 적용 기준](docs/DESIGN_SYSTEM.md)
 - [이번 디자인 검토·수정·검증 기록](docs/DESIGN_REVIEW_2026-11-03.md)
 - [모바일 조작](docs/MOBILE_COMBAT.md)
 - [캐릭터 대화창](docs/DIALOGUE_UI.md)

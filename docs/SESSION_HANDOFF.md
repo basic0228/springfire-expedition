@@ -1,4 +1,14 @@
-# 현재 작업 — 2026-11-03 공통 디자인 검토·개선 및 운영 반영
+# 현재 작업 — 2026-11-03 버튼 정렬 기준과 레이아웃 보완
+
+- 사용자 사진의 핵심은 버튼 폭·높이·기준선·간격의 정돈입니다. 가림 위주로 검토했던 범위를 보완해 [UI_UX_COMMON_GUIDE.md](UI_UX_COMMON_GUIDE.md)를 재작성했습니다. 루트 AGENTS.md가 UI 작업 시 이 기준을 먼저 참고하도록 연결합니다.
+- 타이틀을 주요 행동 전체 폭 + 보조2×2로 정렬했습니다. 사진의 서로 다른 내용 너비와 링크가 같은 줄에 섞이던 구조를 바꿨습니다. 기존 시작/설정/지도/새 게임 확인·백업 동작은 유지합니다.
+- 추가 발견4건도 보완: 진입 스크롤 초기화, 낮은 PC 창·900px 분기점 대응, 짧은 모바일 가로 조작부, resize 후 스틱 중심. 상세 [UI_ALIGNMENT_REVIEW_2026-11-03.md](UI_ALIGNMENT_REVIEW_2026-11-03.md).
+- 후보53개 실제 화면 PASS, 정렬·잘림 이상0, 콘솔·HTTP 오류0. 최초 후보의 마지막 타이틀 resize 하네스 오류는 표시 여부/게임 화면 조건을 확인하도록 고쳐 재검사했습니다. 원본 관찰은 .release/layout-audit, 보완 후는 .release/layout-fix/local/public에 기록합니다.
+- 현재 작업 폴더는 동일한 C:\workspace\springfire-expedition, 운영 브랜치는 deploy/springfire-expedition. 최종 릴리스·입력 회귀와 운영 소스/배포 ID·공개 검증은 .release/layout-fix/deployment.json을 확인합니다. 이전 운영 기록은 아래 날짜별 이력입니다.
+
+---
+
+# 이전 작업 — 2026-11-03 공통 디자인 검토·개선 및 운영 반영
 
 - 단일 경로 C:\workspace\springfire-expedition. 게임 코드 기준 0468fb6. 기존 모바일·RPG 대화창을 포함해 공통 토큰, 모바일 도움말 우선순위, 한글 버튼 줄바꿈, 상단44px 조작, 퍼즐 초점·스크롤을 개선했습니다.
 - 기준/검토: [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md), [DESIGN_REVIEW_2026-11-03.md](DESIGN_REVIEW_2026-11-03.md). 외부 공통 가이드 원문은 이번 환경에서 재확보하지 못했고, 이전 검토서와 v1.1을 읽은 관련 대화의 원칙 요약을 대조했다는 한계를 명시했습니다.
