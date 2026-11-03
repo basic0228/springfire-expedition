@@ -75,11 +75,11 @@
 .setting-row+ p{margin-top:var(--ui-space-4)}
 .setting-row span{min-width:0;gap:var(--ui-space-1)}
 .setting-row button{width:100%}
-.touch-settings{gap:var(--ui-space-3);margin-bottom:0;grid-template-columns:repeat(2,minmax(0,1fr))}
+.player-panel .touch-settings{gap:var(--ui-space-3);margin-bottom:0;grid-template-columns:repeat(2,minmax(0,1fr))}
 .touch-settings>h3,.touch-settings>small{grid-column:1/-1}
 .touch-settings h3{margin:0}
-.touch-settings label{min-width:0;gap:var(--ui-space-2);align-content:start}
-.touch-settings select{width:100%;min-width:0;min-height:var(--ui-control-primary);border-radius:var(--ui-radius-control)}
+.player-panel .touch-settings label{min-width:0;gap:var(--ui-space-2);align-content:start}
+.player-panel .touch-settings select{width:100%;min-width:0;min-height:var(--ui-control-primary);border-radius:var(--ui-radius-control)}
 .touch-settings>small{font-size:12px;line-height:1.7;color:var(--ui-muted)}
 .settings-transfer,.import-actions,.newgame-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--ui-space-2)}
 .settings-transfer>button:last-of-type:nth-of-type(odd),.newgame-actions>.primary{grid-column:1/-1}
@@ -122,7 +122,7 @@
  .player-page .worldmap{padding:var(--ui-space-4)}
 }
 @media(max-width:480px){
- .touch-settings,.menu-secondary,.import-actions{grid-template-columns:minmax(0,1fr)}
+ .player-panel .touch-settings,.menu-secondary,.import-actions{grid-template-columns:minmax(0,1fr)}
  .setting-row{grid-template-columns:minmax(0,1fr) 80px;gap:var(--ui-space-3)}
  .player-panel-body button{font-size:14px}
  .player-page .stage-actions{grid-template-columns:minmax(0,1fr)}
