@@ -46,7 +46,11 @@ export class ChapterWorld extends Expedition{
  resolvePlayerMovement(before:Point){const next={x:this.x,y:this.y};if(crosses(before,next,this.config.hazards,8)){if(this.pitGrace<=0){this.hp=Math.max(0,this.hp-8);this.pitGrace=1;}this.x=this.safe.x;this.y=this.safe.y;this.dodgeLeft=0;this.channel=null;this.say('길이 끊겼어요 · 안전한 자리로 / 체력 −8');if(this.hp===0)this.fail('원정대가 지쳤어요');return;}const p=slide(before,next,this.config.solids,16);this.x=p.x;this.y=p.y;if(!this.config.hazards.some(r=>inside(p,r,30)))this.safe=p;}
  resolveEnemyMovement(e:Enemy,before:Point){const p=slide(before,e,this.navSolids,e.type==='boss'?28:16);e.x=p.x;e.y=p.y;}
 
- walkBoss(e:Enemy,dt:number){if(e.mode!=='walk'||e.warning||this.phase!=='boss'||(this as any).knotWindow>0||(this as any).seeds?.length)return;const obstacles=[...((this as any).collisionSolids||this.config.solids),...this.config.hazards],d=dist(e,this);if(d<160)return;const points=route(e,this,obstacles),target=points[0]||this,v=direction(e,target);e.face=direction(e,this);e.x+=v.x*32*dt*this.enemyMoveRate(e);e.y+=v.y*32*dt*this.enemyMoveRate(e);}
+ walkBoss(e:Enemy,dt:number){if(e.mode!=='walk'||e.warning||this.phase!=='boss'||(this as any).knotWindow>0||(this as any).seeds?.length)return;const obstacles=this.navSolids,clear=!crosses(e,this,obstacles,28);if(dist(e,this)<160&&clear)return;let target:Point|undefined=clear?this:undefined;
+  // Match the boss's collision clearance and skip visible grid corners. Replanning
+  // toward the first cell every frame can oscillate at corners or stop at a gate.
+  if(!target){const points=route(e,this,obstacles,28);for(let i=points.length-1;i>=0;i--)if(!crosses(e,points[i],obstacles,28)){target=points[i];break;}}
+  if(!target)return;const v=direction(e,target);e.face=direction(e,this);const step=Math.min(dist(e,target),32*dt*this.enemyMoveRate(e));e.x+=v.x*step;e.y+=v.y*step;}
  bossStep(e:Enemy,dt:number){this.walkBoss(e,dt);super.bossStep(e,dt);}
 
  enemyStep(e:Enemy,dt:number){if(e.stun>0)return;const target=this.stageId==='1-2'&&e.objective?{x:480,y:355}:this;const d=dist(e,target);
