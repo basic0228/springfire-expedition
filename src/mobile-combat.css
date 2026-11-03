@@ -39,3 +39,10 @@
  .touch-game .mission{top:calc(56px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);max-width:calc(100% - 288px);font-size:11px;padding:4px 8px}
  .touch-game .combat-feedback{top:calc(94px + env(safe-area-inset-top));left:156px;right:176px;padding:6px 8px;font-size:11px}
 }
+
+/* Panels use the same visible-area measurements as the game underneath. */
+.player-backdrop{inset:auto;left:var(--game-left,0px);top:var(--game-top,0px);width:var(--game-width,100vw);height:var(--game-height,100dvh)}
+.player-backdrop .player-panel{max-height:calc(var(--game-height,100svh) - 44px)}
+.touch-game .overlay{inset:auto;left:var(--game-left,0px);top:var(--game-top,0px);width:var(--game-width,100vw);height:var(--game-height,100dvh)}
+.touch-game .overlay .story{max-height:calc(var(--game-height,100dvh) - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+@media(max-width:700px){.player-backdrop .player-panel{max-height:calc(var(--game-height,100svh) - 24px)}}

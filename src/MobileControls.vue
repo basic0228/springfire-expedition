@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {ref,computed,watch,onMounted,onBeforeUnmount} from 'vue';
+import {ref,computed,watch,nextTick,onMounted,onBeforeUnmount} from 'vue';
 import {HEROES,type Point} from './game/expedition';
 import {TouchInput,unit,type TouchState,type TouchAction,type AimPreview,type TouchPreferences} from './game/touch-input';
 const props=defineProps<{compact:boolean;portraits:string;active:boolean;resetVersion:number;state:any;stick:TouchPreferences['stick'];extraUnlocked:boolean;extraCd:number;extraName:string;ultimates:boolean;mushrooms:number;leaves:number;interaction:string}>();
@@ -19,6 +19,7 @@ function capture(e:PointerEvent){const el=e.currentTarget as HTMLElement;capture
 function releaseCapture(id:number){const el=captured.get(id);captured.delete(id);if(el?.hasPointerCapture(id))el.releasePointerCapture(id);}
 function reset(){input.reset();interactOwner=null;target.value=null;emit('preview',undefined);emit('action',{kind:'interact-end'});const ids=[...captured.keys()];publish();ids.forEach(releaseCapture);}
 watch(()=>[props.active,props.resetVersion,props.stick],reset,{flush:'sync'});
+watch(()=>props.compact,()=>void nextTick(reset),{flush:'post'});
 function startMove(e:PointerEvent){if(!props.active||e.button!==0)return;const r=(e.currentTarget as HTMLElement).getBoundingClientRect();if(input.startMove(e.pointerId,point(e),{x:r.left+r.width/2,y:r.top+r.height/2},props.stick)){capture(e);publish();}}
 function startAttack(e:PointerEvent){if(props.active&&e.button===0&&input.startAttack(e.pointerId,point(e),props.state.face)){capture(e);publish();}}
 function move(e:PointerEvent){if(!props.active)return;if(target.value?.id===e.pointerId){const t=target.value,p=point(e),v={x:p.x-t.origin.x,y:p.y-t.origin.y},n=Math.hypot(v.x,v.y);if(n>=12){const d=unit(v),strength=Math.min(1,n/48);t.direction={x:d.x*strength,y:d.y*strength};}
@@ -121,4 +122,5 @@ onBeforeUnmount(()=>{window.removeEventListener('resize',reset);reset();});
 .mobile-controls.compact [data-touch=skill]:not(.cooling) small,.mobile-controls.compact [data-touch=extra]:not(.cooling) small{display:none}
 .mobile-controls.compact .touch-aim-status{min-height:44px}
 .mobile-controls.compact .touch-dodge:not(.cooling) small,.mobile-controls.compact .touch-attack small{display:none}
+.mobile-controls.compact .touch-context{max-width:124px;font-size:11px;padding:4px 6px}
 </style>
