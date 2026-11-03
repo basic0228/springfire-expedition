@@ -50,3 +50,7 @@
  .story-actions{padding:2px 0 6px}.story-actions button{font-size:12px;padding:6px 10px}.story-actions small span{display:none}.story-utility small{font-size:10px}.story-utility button{min-height:44px;font-size:11px}
  .story-vignette{top:4%;width:350px}.story-vignette .farewell-scene{height:128px;padding-bottom:10px}.story-vignette .scene-friend{width:86px;height:90px}.story-vignette .scene-guide{width:68px;height:80px}
 }
+@media(max-width:359px){
+ .story-window .clue-cards,.story-window .answer-buttons{grid-template-columns:minmax(0,1fr)}
+ .story-window .puzzle-order>span{padding:8px 4px}
+}
