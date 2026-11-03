@@ -1,7 +1,7 @@
 import Phaser from 'phaser';import {packSprites} from './art';
 import {Expedition,type Point} from './expedition';
 import {unit,type TouchState,type AimPreview} from './touch-input';
-import {mobileCameraFrame} from './mobile-camera';
+import {mobileCameraFrame} from './mobile-camera';import {desktopCameraFrame} from './desktop-camera';
 export const BG=new URL('../assets/springfire/optimized/springfire-background.webp',import.meta.url).href;
 export const ATLAS=new URL('../assets/springfire/optimized/springfire-atlas.webp',import.meta.url).href;
 export class Field extends Phaser.Scene{
@@ -10,7 +10,7 @@ export class Field extends Phaser.Scene{
  pendingAttack=0;pendingSkill=0;pendingSkillHero=0;releaseFace:Point|undefined;releaseAt=0;
  atlasUrl=ATLAS;onSnapshot:(s:any)=>void=()=>{};onReady:()=>void=()=>{};held=new Set<string>();blocked=new Set<string>();aimPoint:Point|undefined;
  art!:Phaser.GameObjects.Image;backdrop:{image:Phaser.GameObjects.Image,dx:number,dy:number}[]=[];private backdropKey='';player!:Phaser.GameObjects.Sprite;lantern!:Phaser.GameObjects.Sprite;g!:Phaser.GameObjects.Graphics;
- mobileView=false;private viewWidth=960;private viewHeight=600;
+ mobileView=false;followView=false;private viewWidth=960;private viewHeight=600;
  actors=new Map<number,Phaser.GameObjects.Sprite>();labels=new Map<number,Phaser.GameObjects.Text>();seen=new Set<number>();lastUI=0;audio?:AudioContext;
  constructor(){super('springfire');}
  preload(){this.load.image('field',BG);this.load.image('atlas-raw',ATLAS);}
@@ -29,9 +29,9 @@ export class Field extends Phaser.Scene{
  this.model.onSound=k=>this.soundNote(k);this.ready=true;this.onReady();this.emit();}
  isTouchPointer(p:Phaser.Input.Pointer){return p.wasTouch||!!(p.event as {sourceCapabilities?:{firesTouchEvents?:boolean}}|undefined)?.sourceCapabilities?.firesTouchEvents;}
  get attackAim(){if(this.touchAimPreview)return this.touchPoint(this.touchAimPreview.direction,192);if(this.touchInputData.attack&&this.touchInputData.aim)return this.touchPoint(this.touchInputData.aim,300);return this.aimMode==='pointer'?this.aimPoint:undefined;}
- setView(mobile:boolean,width=960,height=600){this.mobileView=mobile;this.viewWidth=mobile?width:960;this.viewHeight=mobile?height:600;this.frameView();}
- frameView(){const camera=this.cameras?.main;if(!camera)return;camera.setViewport(0,0,this.viewWidth,this.viewHeight);if(this.mobileView){const frame=mobileCameraFrame(this.viewWidth,this.viewHeight,this.model);camera.setZoom(frame.zoom).centerOn(frame.centerX,frame.centerY);const key=[this.art.texture.key,this.art.displayWidth,this.art.displayHeight,this.art.x,this.art.y].join('/');if(key!==this.backdropKey||!this.backdrop[0]?.image.visible){for(const tile of this.backdrop)tile.image.setTexture(this.art.texture.key).setDisplaySize(this.art.displayWidth,this.art.displayHeight).setPosition(this.art.x+tile.dx*this.art.displayWidth,this.art.y+tile.dy*this.art.displayHeight).setVisible(true);this.backdropKey=key;}}else{camera.setZoom(1).setScroll(0,0);if(this.backdrop[0]?.image.visible)for(const tile of this.backdrop)tile.image.setVisible(false);}}
- cameraSnapshot(){const c=this.cameras?.main;return {mobile:this.mobileView,width:this.viewWidth,height:this.viewHeight,zoom:c?.zoom||1,world:c?{x:c.worldView.x,y:c.worldView.y,w:c.worldView.width,h:c.worldView.height}:null,playerScreen:c?{x:(this.model.x-c.worldView.x)*c.zoom,y:(this.model.y-c.worldView.y)*c.zoom}:null};}
+ setView(mobile:boolean,width=960,height=600,follow=mobile){this.mobileView=mobile;this.followView=follow;this.viewWidth=follow?width:960;this.viewHeight=follow?height:600;this.frameView();}
+ frameView(){const camera=this.cameras?.main;if(!camera)return;camera.setViewport(0,0,this.viewWidth,this.viewHeight);if(this.followView){const frame=(this.mobileView?mobileCameraFrame:desktopCameraFrame)(this.viewWidth,this.viewHeight,this.model);camera.setZoom(frame.zoom).centerOn(frame.centerX,frame.centerY);const key=[this.art.texture.key,this.art.displayWidth,this.art.displayHeight,this.art.x,this.art.y].join('/');if(key!==this.backdropKey||!this.backdrop[0]?.image.visible){for(const tile of this.backdrop)tile.image.setTexture(this.art.texture.key).setDisplaySize(this.art.displayWidth,this.art.displayHeight).setPosition(this.art.x+tile.dx*this.art.displayWidth,this.art.y+tile.dy*this.art.displayHeight).setVisible(true);this.backdropKey=key;}}else{camera.setZoom(1).setScroll(0,0);if(this.backdrop[0]?.image.visible)for(const tile of this.backdrop)tile.image.setVisible(false);}}
+ cameraSnapshot(){const c=this.cameras?.main;return {mobile:this.mobileView,follow:this.followView,mode:this.followView?(this.mobileView?'touch':'keyboard'):'map',width:this.viewWidth,height:this.viewHeight,zoom:c?.zoom||1,world:c?{x:c.worldView.x,y:c.worldView.y,w:c.worldView.width,h:c.worldView.height}:null,playerScreen:c?{x:(this.model.x-c.worldView.x)*c.zoom,y:(this.model.y-c.worldView.y)*c.zoom}:null};}
  screenPoint(point:Point){const camera=this.cameras?.main;if(!camera)return {...point};return camera.getWorldPoint(point.x,point.y);}
  touchPoint(direction:Point,range=192):Point{return {x:this.model.x+direction.x*range,y:this.model.y+direction.y*range};}
  touchState():TouchState{return {move:{...this.touchInputData.move},attack:this.touchInputData.attack,aim:this.touchInputData.aim?{...this.touchInputData.aim}:undefined};}

@@ -26,7 +26,8 @@
     "test:browser:presentation": "tsx tests/mobile-presentation-browser.ts",
     "test:browser:gestures": "tsx tests/mobile-gestures-browser.ts",
     "test:browser:portraits": "tsx tests/story-portraits-browser.ts",
-    "test:browser:zoom": "tsx tests/mobile-zoom-browser.ts"
+    "test:browser:zoom": "tsx tests/mobile-zoom-browser.ts",
+    "test:browser:desktop": "tsx tests/desktop-presentation-browser.ts"
   },
   "dependencies": {
     "phaser": "3.90.0",
