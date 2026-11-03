@@ -83,7 +83,7 @@
 .scene-game.keyboard-game .keyboard-hints b{max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:400;color:#edd49b}
 @media(max-width:1150px){.scene-game.keyboard-game .combat-controls{grid-template-columns:180px minmax(210px,1fr) 220px}}
 @media(max-width:800px),(max-height:500px){
- .scene-game.keyboard-game .combat-controls{inset:auto 12px 32px;grid-template-columns:minmax(150px,1fr) minmax(0,1fr);grid-template-areas:'heroes supplies' 'skills will';gap:6px;max-width:760px}
+ .scene-game.keyboard-game .combat-controls{inset:auto 12px 32px;grid-template-columns:minmax(152px,1fr) minmax(0,1fr);grid-template-areas:'heroes supplies' 'skills will';gap:6px;max-width:760px}
  .scene-game.keyboard-game .combat-controls:not(:has(.will-strip)){grid-template-areas:'heroes supplies' 'skills skills'}
  .scene-game.keyboard-game .combat-controls>:is(.supply-hud,.hero-row,.skill-strip,.will-strip){padding:5px;gap:4px}
  .scene-game.keyboard-game .supply-hud{grid-template-columns:repeat(2,minmax(0,1fr))}.scene-game.keyboard-game .supply-hud>div{display:none}
