@@ -1,4 +1,5 @@
 /* A mobile game viewport, sized to the visible browser area rather than a document. */
+.touch-game.touch-playing{touch-action:none;overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .touch-game{position:fixed;left:var(--game-left,0px);top:var(--game-top,0px);width:var(--game-width,100vw);height:var(--game-height,100dvh);max-width:none;margin:0;padding:0;overflow:hidden;isolation:isolate;background:#243e30}
 .touch-game>main{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;margin:0}
 .touch-game .playbook,.touch-game .combat-grid,.touch-game .battle-column{position:absolute;inset:0;display:block;width:100%;height:100%;padding:0;border:0;border-radius:0;overflow:visible;box-shadow:none;background:transparent}
