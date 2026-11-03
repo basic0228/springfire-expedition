@@ -8,9 +8,9 @@
 .story-window button{min-height:44px;border-radius:var(--ui-dialogue-radius);border-color:#b89f6566;color:#f9edce;background:#2b473c;padding:8px 13px;touch-action:manipulation}
 .story-window button:hover:not(:disabled){background:#3b5949;border-color:var(--story-gold)}.story-window button:disabled{opacity:.35}.story-window :focus-visible{outline:3px solid var(--ui-dialogue-focus);outline-offset:3px}
 .story-speaker{grid-area:speaker;position:relative;align-self:end;min-width:0;isolation:isolate}
-.story-portrait-frame{position:relative;width:100%;height:238px;margin-top:-80px;overflow:hidden;filter:drop-shadow(0 5px 6px #091b1390)}
-.story-speaker-image{display:block;position:absolute;width:310px;height:310px;bottom:-75px;left:calc(50% - 155px);background-size:400% 400%;background-repeat:no-repeat}
-.story-guide-image{width:220px;height:220px;bottom:0;left:calc(50% - 110px)}
+.story-portrait-frame{position:relative;width:100%;aspect-ratio:1;height:auto;margin-top:-40px;overflow:hidden;filter:drop-shadow(0 5px 6px #091b1390)}
+/* One complete square atlas cell, contained at every speaker-column width. */
+.story-speaker-image{display:block;position:absolute;width:100%;height:100%;bottom:0;left:0;background-size:400% 400%;background-repeat:no-repeat}
 .story-nameplate{position:relative;z-index:1;margin:0 -4px 4px;padding:8px 12px;text-align:center;font-size:19px;font-weight:600;line-height:1.3;color:#fff1cc;background:linear-gradient(#354c3c,#20392f);border:1px solid var(--story-gold);box-shadow:inset 0 0 0 3px #172b23,0 3px 0 #0e211b;letter-spacing:.12em;overflow-wrap:anywhere}
 .story-meta{grid-area:meta;display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;color:#ddc794;font-size:12px}.story-meta>span{min-width:0;line-height:1.5}.story-meta small{font-size:12px;color:var(--story-muted)}.story-meta button{flex-shrink:0;width:44px;min-height:44px;padding:0;border:0;background:transparent;font-size:24px;color:#cfbd92}
 .story-scroll{grid-area:copy;max-height:min(calc(var(--game-height,100dvh)*.38),330px);min-width:0;overflow:auto;overscroll-behavior:contain;scrollbar-color:#a48d5c #1e372e;padding:0 5px 3px 0}
@@ -33,7 +33,7 @@
  .story-overlay{padding:12px max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
  .story-location{left:20px;top:max(24px,env(safe-area-inset-top))}.story-location span{font-size:20px}
  .story-window{grid-template-columns:92px minmax(0,1fr);grid-template-areas:'speaker meta' 'speaker copy' 'actions actions' 'utility utility';column-gap:12px;row-gap:6px;padding:8px 12px 0}
- .story-speaker{align-self:start;margin-top:14px}.story-portrait-frame{height:160px;margin-top:-40px}.story-speaker-image{width:200px;height:200px;left:calc(50% - 100px);bottom:-38px}.story-guide-image{width:150px;height:150px;left:calc(50% - 75px);bottom:0}
+ .story-speaker{align-self:start;margin-top:14px}.story-portrait-frame{margin-top:-8px}
  .story-nameplate{font-size:15px;letter-spacing:.04em;padding:8px 4px;margin:0 -6px 0}
  .story-meta{font-size:11px;gap:2px}.story-meta small,.story-meta i{display:none}.story-meta button{width:44px;min-height:44px}
  .story-scroll{max-height:calc(var(--game-height,100dvh)*.38)}.story-line{font-size:15px;line-height:1.9;min-height:112px}
@@ -45,7 +45,7 @@
  .story-overlay{padding:8px max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
  .story-location{top:max(16px,env(safe-area-inset-top));left:max(20px,env(safe-area-inset-left));gap:4px}.story-location span{font-size:18px}.story-location small{font-size:10px}
  .story-window{grid-template-columns:156px minmax(0,1fr);column-gap:18px;row-gap:2px;padding:4px 14px 0}
- .story-portrait-frame{height:170px;margin-top:-48px}.story-speaker-image{width:244px;height:244px;left:calc(50% - 122px);bottom:-64px}.story-guide-image{width:164px;height:164px;left:calc(50% - 82px);bottom:0}.story-nameplate{font-size:16px;padding:7px}
+ .story-portrait-frame{margin-top:-24px}.story-nameplate{font-size:16px;padding:7px}
  .story-meta,.story-meta small{font-size:10px}.story-meta button{min-height:44px;width:44px}.story-scroll{max-height:calc(var(--game-height,100dvh) - 158px)}.story-line{font-size:15px;line-height:1.7;min-height:54px}
  .story-actions{padding:2px 0 6px}.story-actions button{font-size:12px;padding:6px 10px}.story-actions small span{display:none}.story-utility small{font-size:10px}.story-utility button{min-height:44px;font-size:11px}
  .story-vignette{top:4%;width:350px}.story-vignette .farewell-scene{height:128px;padding-bottom:10px}.story-vignette .scene-friend{width:86px;height:90px}.story-vignette .scene-guide{width:68px;height:80px}

@@ -1,0 +1,19 @@
+import fs from 'node:fs';import assert from 'node:assert/strict';import {chromium} from 'playwright';import {fresh,SAVE_KEY} from '../src/campaign/progress';
+const url=process.env.QA_URL||'http://127.0.0.1:63430',out=process.env.QA_OUT||'.release/portraits/local',review=process.env.QA_REVIEW==='1';fs.mkdirSync(out,{recursive:true});
+const report:any={status:'RUNNING',url,source:process.env.QA_SOURCE,screens:[],errors:[],fixture:'Isolated earned-record fixtures; actual journey story replay and speaker navigation, no runtime setters.'};
+const browser=await chromium.launch({channel:'chrome',headless:true});const context=await browser.newContext({viewport:{width:393,height:706},hasTouch:true,isMobile:true});await context.addInitScript('window.__name=function(v){return v;};');const save=fresh();for(const id of ['P-01','1-1'])save.records[id]={clears:1,optional:false,bestSeconds:90};await context.addInitScript(({save,key})=>localStorage.setItem(key,JSON.stringify(save)),{save,key:SAVE_KEY});const p=await context.newPage(),cdp=await context.newCDPSession(p);p.on('pageerror',e=>report.errors.push(String(e)));
+async function capture(name:string,speaker:string){
+ const g=await p.evaluate(()=>{const box=(s:string)=>{const r=document.querySelector(s)!.getBoundingClientRect();return {x:r.x,y:r.y,right:r.right,bottom:r.bottom,w:r.width,h:r.height};};return {frame:box('.story-portrait-frame'),image:box('.story-speaker-image'),nameplate:box('.story-nameplate'),window:box('.story-window'),speaker:document.querySelector('.story-nameplate')!.textContent,backgroundSize:getComputedStyle(document.querySelector('.story-speaker-image')!).backgroundSize,viewport:{x:visualViewport!.offsetLeft,y:visualViewport!.offsetTop,w:visualViewport!.width,h:visualViewport!.height,scale:visualViewport!.scale}};});
+ const findings=[];if(g.image.x<g.frame.x-1||g.image.right>g.frame.right+1||g.image.y<g.frame.y-1||g.image.bottom>g.frame.bottom+1)findings.push('atlas-cell-clipped');if(Math.abs(g.image.w-g.image.h)>1||g.backgroundSize!=='400% 400%')findings.push('atlas-cell-distorted');if(g.frame.y<g.viewport.y-1||g.frame.bottom>g.viewport.y+g.viewport.h+1)findings.push('portrait-outside-visible-area');if(g.image.bottom>g.nameplate.y+1)findings.push('nameplate-covers-portrait');assert.equal(g.speaker,speaker);report.screens.push({name,...g,findings});await p.screenshot({path:out+'/'+name+'.png'});console.log(name,findings);
+}
+try{
+ await p.goto(url);await p.waitForFunction(()=>(window as any).__SPRINGFIRE_CAMPAIGN__?.ready);await p.locator('[data-action=journey]').tap();
+ for(const [stage,index,speaker] of [['P-01',0,'재콩'],['P-01',1,'호담'],['1-1',0,'솔깃'],['1-1',1,'여울']] as const){
+  await p.locator('[data-story-stage="'+stage+'"]').tap();for(let i=0;i<index;i++)await p.locator('[data-story-next]').tap();
+  for(const [width,height] of [[1366,768],[393,706],[320,568],[393,500],[844,390],[667,375],[568,320]]){await p.setViewportSize({width,height});await p.waitForTimeout(120);await capture(speaker+'-'+width+'x'+height,speaker);}
+  if(speaker==='솔깃'){await p.setViewportSize({width:393,height:706});await cdp.send('Emulation.setPageScaleFactor',{pageScaleFactor:1.65});await p.waitForTimeout(180);await capture('솔깃-browser-zoom-1.65',speaker);await cdp.send('Emulation.setPageScaleFactor',{pageScaleFactor:1});}
+  await p.locator('[data-story-close]').tap();
+ }
+ assert.deepEqual(report.errors,[]);if(!review)assert.deepEqual(report.screens.filter(s=>s.findings.length).map(s=>({name:s.name,findings:s.findings})),[]);report.status=review?'REVIEWED':'PASS';
+}catch(e){report.status='FAIL';report.error=String((e as Error).stack||e);await p.screenshot({path:out+'/failure.png'}).catch(()=>{});process.exitCode=1;}
+finally{await browser.close();fs.writeFileSync(out+'/result.json',JSON.stringify(report,null,2));console.log(JSON.stringify({status:report.status,screens:report.screens.length,error:report.error,errors:report.errors},null,2));}
