@@ -29,4 +29,11 @@ DG-01의 작은 크기만으로 진행 불가나 접근성 인증 실패라고 �
 
 ## 검증·배포
 
-수정 후 브라우저 검사와 릴리스 검증 결과, 운영 커밋·배포 ID는 완료 시 이 절에 기록합니다. 이전 모바일 전체 자동 플레이의 2-1 실패 기록을 디자인 검사 통과로 대신하지 않습니다.
+- 구현 기준 커밋: 0468fb6. lockfile 설치·타입·단위·production build·패키지·로컬 HTTP의 릴리스 검증 전체 PASS. manifest: .release/runs/2026-11-03T00-05-12.731Z-22572/manifest.json. 도구 검사15 PASS, 최종 자원23파일 감사 PASS.
+- 빌드 파일 집합 SHA-256: c66ffefe706bbdbbd6cbd6093432fa8e30df58ce57c29e94201f2488d0e139cf. 별도 후보 빌드와 릴리스 검증으로 다시 만든 dist가 같은 바이트 집합임을 확인했습니다.
+- 브라우저40항목 PASS: 디자인5, 모바일 입력13, 세 장수 기술3, 이야기·퍼즐·엔딩5, PC 가이드5, 타이틀·설정·저장·복구 흐름9. 콘솔·HTTP 오류0. 각 결과는 .release/design-guide/qa-local와 after에 있습니다. 퍼즐 첫 초점과 Space 스크롤도 실제 키보드로 확인했습니다.
+- 저장 흐름 검사의 첫 실행은 과거 '조이스틱은 지원하지' 문구를 기대해 실패했습니다. 현재 지원하는 펼치기 도움말을 실제로 열어 이동 스틱 설명을 확인하도록 갱신했고 같은 제품 빌드에서9항목 통과했습니다. 실패 결과는 .release/design-guide/first-ux-failure.json, 재실행 로그는 local-flows-retry.log에 보존합니다.
+- e764040과 비교해 전투 모델·단계·진행·저장·보상·기존 이미지·public 파일·package-lock.json의 차이가 없음을 확인했습니다. 이후 변경은 검증 문서와 구형 검사 기대값이며 제품 코드·빌드 바이트는 같습니다.
+- 배포 경로: 기존 비공개 basic0228/springfire-expedition의 deploy/springfire-expedition → 기존 Railway springfire-expedition 서비스. 서비스·환경·도메인·DB·권한·플랜을 바꾸지 않습니다. 운영 소스 SHA·배포 ID·성공 상태·공개 검증 결과는 .release/design-guide/deployment.json 및 public-files.json, qa-public에 기록합니다.
+
+이전 모바일 전체 자동 플레이의 2-1 실패 기록을 디자인 검사 통과로 대신하지 않습니다. 이번 브라우저 검사는 격리 fixture와 실제 UI 입력을 사용한 대상 기능 검사입니다. 실제 휴대폰 조작감·청취와 모바일 전 캠페인 완주는 별도 검수로 남깁니다.

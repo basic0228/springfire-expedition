@@ -1,5 +1,7 @@
 # 모바일 전투 조작
 
+현재 공통 디자인 개선과 운영 반영 추적은 [DESIGN_REVIEW_2026-11-03.md](DESIGN_REVIEW_2026-11-03.md)를 참고하세요. 아래 검증 기록은 모바일 조작 구현 당시의 결과입니다.
+
 작업 폴더는 C:\workspace\springfire-expedition 하나를 사용합니다. 개발 브랜치는 feature/mobile-combat이며 운영 배포 브랜치는 deploy/springfire-expedition입니다.
 
 ## 플레이

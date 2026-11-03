@@ -1,4 +1,16 @@
-# 현재 작업 — 2026-11-03 하단 캐릭터 대화창
+# 현재 작업 — 2026-11-03 공통 디자인 검토·개선 및 운영 반영
+
+- 단일 경로 C:\workspace\springfire-expedition. 게임 코드 기준 0468fb6. 기존 모바일·RPG 대화창을 포함해 공통 토큰, 모바일 도움말 우선순위, 한글 버튼 줄바꿈, 상단44px 조작, 퍼즐 초점·스크롤을 개선했습니다.
+- 기준/검토: [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md), [DESIGN_REVIEW_2026-11-03.md](DESIGN_REVIEW_2026-11-03.md). 외부 공통 가이드 원문은 이번 환경에서 재확보하지 못했고, 이전 검토서와 v1.1을 읽은 관련 대화의 원칙 요약을 대조했다는 한계를 명시했습니다.
+- 릴리스 lockfile/타입/단위/build/패키지/HTTP PASS, 도구15 PASS, 브라우저40항목(디자인5/터치13/기술3/대화5/PC5/흐름9) PASS. 구형 조이스틱 미지원 문구의 검사 기대값을 갱신한 뒤 저장 흐름도 통과했습니다.
+- 최종 파일 집합 SHA-256 c66ffefe706bbdbbd6cbd6093432fa8e30df58ce57c29e94201f2488d0e139cf. src의 전투·저장·단계·보상 모델과 기존 자산/lockfile은 운영 e764040과 같습니다. 배포 문서·검사 기대값의 후속 변경은 제품 빌드에 영향을 주지 않습니다.
+- 사용자가 검토·적용·검증 후 운영 배포를 명시적으로 요청했습니다. 기존 deploy/springfire-expedition 브랜치와 Railway 서비스 adc02387-6b13-44d8-aca4-1f92777fdddd를 사용합니다. 최신 성공 소스·배포 ID와 공개 검증은 .release/design-guide/deployment.json, public-files.json, qa-public를 확인합니다. 이전 운영 버전 정보는 아래 날짜별 기록입니다.
+- 로컬 http://127.0.0.1:63430, 운영 https://springfire-expedition-production.up.railway.app. 로컬 미리보기 소유 기록은 .release/workspace-cleanup-2026-11-02/preview-process.json.
+- 실제 기기·청취·모바일 전체 완주 미검증. 이전 2-1 자동 플레이 실패는 원정 기록으로 남기고 대상 UI 검사 통과와 구분합니다.
+
+---
+
+# 이전 작업 — 2026-11-03 하단 캐릭터 대화창
 
 - 같은 C:\workspace\springfire-expedition / feature/mobile-combat에서 모바일 작업에 이어 대화창 배치를 수정했습니다. 운영 배포는 하지 않았습니다.
 - 큰 캐릭터 초상 왼쪽, 이름표 아래, 대사 오른쪽의 짙은 녹색 하단 창입니다. 시작·미션·쉼터·재시도·인물·클리어·퍼즐·엔딩에 공통 적용했습니다.
