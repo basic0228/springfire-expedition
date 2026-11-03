@@ -47,9 +47,9 @@ node scripts/audit-resources.mjs dist
 
 ## 문서
 
-- [재사용할 공통 UI 정렬·정돈 기준](docs/UI_UX_COMMON_GUIDE.md)
+- [재사용할 공통 UI 정렬·정돈 기준 v2.1](docs/UI_UX_COMMON_GUIDE.md)
 - [버튼 정렬과 레이아웃 보완 기록](docs/UI_ALIGNMENT_REVIEW_2026-11-03.md)
-- [봄불 프로젝트 디자인 적용 기준](docs/DESIGN_SYSTEM.md)
+- [봄불 프로젝트 디자인 적용 기준 v1.1](docs/DESIGN_SYSTEM.md)
 - [이번 디자인 검토·수정·검증 기록](docs/DESIGN_REVIEW_2026-11-03.md)
 - [모바일 조작](docs/MOBILE_COMBAT.md)
 - [캐릭터 대화창](docs/DIALOGUE_UI.md)
