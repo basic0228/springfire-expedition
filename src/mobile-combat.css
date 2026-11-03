@@ -25,6 +25,8 @@
 .touch-game:has(.mobile-controls.compact) .combat-feedback{padding:6px 8px;font-size:11px;line-height:1.5}
 .touch-game .combat-feedback :is(.item-toast,.dialogue,.interaction-hint){color:inherit;font-size:inherit}
 .touch-game .combat-feedback .interaction-hint{display:none}
+/* A normal aiming stroke must not enter cancellation; keep it above the control group. */
+.touch-game .mobile-controls .touch-aim-status{inset:auto 0 calc(100% + 12px) auto;width:112px}
 .touch-settings{display:grid;gap:10px;margin:18px 0}
 .touch-settings label{display:grid;gap:6px;font-size:14px}
 .touch-settings select{min-height:44px;max-width:100%;padding:8px;font:inherit;color:var(--ui-ink);background:var(--ui-paper);border:1px solid var(--ui-border);border-radius:6px}
