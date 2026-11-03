@@ -94,3 +94,13 @@
  .scene-game.keyboard-game .keyboard-hints{inset:auto 12px 8px;font-size:10px;line-height:18px;gap:8px}.scene-game.keyboard-game .keyboard-hints b{display:none}
  .scene-game.keyboard-game .keyboard-hints-full{display:none}.scene-game.keyboard-game .keyboard-hints-compact{display:inline}
 }
+
+/* Short keyboard windows keep goals/notices in the top row, clear of the character. */
+@media(max-height:430px) and (min-width:500px){
+ .scene-game.keyboard-game .topline{display:none}
+ .scene-game.keyboard-game .mission,.scene-game.keyboard-game .combat-feedback{top:12px;left:200px;right:176px;max-width:none;min-height:44px;max-height:44px;transform:none;padding:6px 8px;font-size:11px;line-height:1.5;overflow:hidden}
+ .scene-game.keyboard-game .mission{display:flex;align-items:center}
+ .scene-game.keyboard-game .mission>b,.scene-game.keyboard-game .combat-feedback .item-toast,.scene-game.keyboard-game .combat-feedback .dialogue{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .scene-game.keyboard-game .mission>small{display:none}
+}
+@media(max-height:430px) and (max-width:499px){.scene-game.keyboard-game :is(.topline,.mission,.combat-feedback){display:none}}
