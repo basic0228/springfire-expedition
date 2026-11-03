@@ -7,14 +7,14 @@
 - 운영 브랜치: deploy/springfire-expedition. 이 브랜치의 push로 기존 Railway 서비스가 배포됩니다.
 - 운영 주소: https://springfire-expedition-production.up.railway.app
 - 로컬 미리보기: http://127.0.0.1:63430
-- 모바일 전투·하단 캐릭터 대화창·공통 디자인을 적용했습니다. 화면 전반 정렬의 운영 소스 SHA·배포 ID와 공개 검증은 .release/sitewide/deployment.json, 앞선 타이틀 보완은 .release/layout-fix/deployment.json, 이전 디자인 배포는 .release/design-guide/deployment.json에 기록합니다.
+- 모바일 전투·하단 캐릭터 대화창·공통 디자인을 적용했습니다. 도입부 이후 모바일 화면 보완의 운영 소스·배포 ID·공개 검증은 .release/immersive/deployment.json, 앞선 전체 정렬은 .release/sitewide/deployment.json, 타이틀 보완은 .release/layout-fix/deployment.json에 기록합니다.
 - 이전 작업본 9개는 C:\workspace\_archive\springfire-2026-11-02에 보관되어 있습니다. 현재 작업은 이 폴더와 Git 브랜치/커밋으로 관리합니다.
 
 ## 조작과 화면
 
 PC는 WASD/방향키 이동, J/마우스 공격, K 기술, Space 회피, 1·2·3/Q 교대, E 조사·채집, H 버섯 회복, 해금 후 L/U 기술을 사용합니다.
 
-터치 기기는 왼쪽 스틱으로 이동하고 오른쪽 공격 패드를 끌어 별도로 조준합니다. 기술은 끌어 조준하고 놓아 사용하며 취소 영역에 놓으면 취소합니다. 회피·교대·조사·회복도 화면 버튼으로 사용할 수 있습니다. 가로는 양옆, 세로는 전장 아래에 배치합니다. 환경설정에서 자동/켜기/끄기와 고정형/터치 지점 기준 스틱을 선택할 수 있습니다.
+터치 기기는 전체 화면 추적 시야에서 왼쪽 스틱으로 이동하고 오른쪽 공격 패드를 끌어 별도로 조준합니다. 기술은 끌어 조준하고 놓아 사용하며 교대 영역의 취소 표시로 끌어 놓으면 취소합니다. 회피·교대·조사·회복은 좌우 하단 버튼으로 사용하고 미해금 기술은 숨깁니다. 상단 지도는 전투를 멈추고 전체 지역을 보여 줍니다. 환경설정에서 자동/켜기/끄기와 고정형/터치 지점 기준 스틱을 선택할 수 있습니다.
 
 시작 이야기·미션·인물·클리어·엔딩은 왼쪽 큰 캐릭터 초상과 아래 이름표, 오른쪽 대사를 붙인 하단 창을 사용합니다. 대화·메뉴·포커스 이탈 중 전투와 입력은 멈춥니다.
 
@@ -35,6 +35,7 @@ node scripts/serve.mjs
 npm run release:verify
 npm run test:release
 npm run test:browser:layout
+npm run test:browser:presentation
 npm run test:browser:design
 npm run test:browser:mobile
 npm run test:browser:story
@@ -47,9 +48,10 @@ node scripts/audit-resources.mjs dist
 
 ## 문서
 
-- [재사용할 공통 UI 정렬·정돈 기준 v2.1](docs/UI_UX_COMMON_GUIDE.md)
+- [재사용할 공통 UI 정렬·정돈 기준 v2.2](docs/UI_UX_COMMON_GUIDE.md)
 - [버튼 정렬과 레이아웃 보완 기록](docs/UI_ALIGNMENT_REVIEW_2026-11-03.md)
-- [봄불 프로젝트 디자인 적용 기준 v1.2](docs/DESIGN_SYSTEM.md)
+- [봄불 프로젝트 디자인 적용 기준 v1.3](docs/DESIGN_SYSTEM.md)
+- [도입부→모바일 플레이 화면 보완](docs/MOBILE_PRESENTATION_REVIEW_2026-11-03.md)
 - [전체 화면 공통 정렬 적용](docs/SCREEN_ALIGNMENT_REVIEW_2026-11-03.md)
 - [이번 디자인 검토·수정·검증 기록](docs/DESIGN_REVIEW_2026-11-03.md)
 - [모바일 조작](docs/MOBILE_COMBAT.md)

@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';import type {Page} from 'playwright';
+
+/** Check the actual camera projection and interactive surfaces, not just page overflow. */
+export async function assertTouchViewport(page:Page){
+ const geometry=await page.evaluate(()=>{const s=(window as any).__SPRINGFIRE_CAMPAIGN__,v=window.visualViewport;const box=(selector:string)=>{const r=document.querySelector(selector)!.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,right:r.right,bottom:r.bottom};};return {viewport:{x:v?.offsetLeft||0,y:v?.offsetTop||0,w:v?.width||innerWidth,h:v?.height||innerHeight},canvas:box('canvas'),camera:s.cameraView,controls:[...document.querySelectorAll<HTMLElement>('.mobile-controls button,.touch-game>header button')].filter(el=>el.offsetWidth&&getComputedStyle(el).visibility!=='hidden').map(el=>{const r=el.getBoundingClientRect();return {name:el.dataset.touch||el.dataset.action,x:r.x,y:r.y,w:r.width,h:r.height,right:r.right,bottom:r.bottom};})};});
+ const {viewport:v,canvas:c,camera}=geometry;
+ assert.ok(camera?.mobile,'Touch play must use the follow camera');
+ assert.ok(Math.abs(c.x-v.x)<=1&&Math.abs(c.y-v.y)<=1&&Math.abs(c.w-v.w)<=1&&Math.abs(c.h-v.h)<=1,'Canvas must fill the visible browser viewport');
+ for(const control of geometry.controls){assert.ok(control.w>=44&&control.h>=44,'Touch size: '+control.name);assert.ok(control.x>=v.x-1&&control.y>=v.y-1&&control.right<=v.x+v.w+1&&control.bottom<=v.y+v.h+1,'Unreachable touch control: '+control.name);}
+ const at=camera.playerScreen;assert.ok(at&&at.x>0&&at.y>0&&at.x<c.w&&at.y<c.h,'Player must stay visible');
+ assert.ok(!geometry.controls.some(b=>at.x+c.x>b.x-8&&at.x+c.x<b.right+8&&at.y+c.y>b.y-8&&at.y+c.y<b.bottom+8),'Controls must leave the player projection clear');
+ return geometry;
+}

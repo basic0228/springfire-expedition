@@ -1,3 +1,4 @@
+import {assertTouchViewport} from './touch-viewport';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
@@ -24,12 +25,12 @@ try{
    await shot('combat');report.screens.push({width,height,...g});
    if(phase!=='before'){
     assert.ok(g.overflow<=1);assert.ok(g.canvas&&g.canvas.y>=0&&g.canvas.bottom<=height);
-    if(touch){assert.ok(g.left&&g.right);assert.ok(g.left.bottom<=height+1&&g.right.bottom<=height+1);for(const b of g.header)assert.ok(b.w>=44&&b.h>=44,'Mobile header touch target '+b.text);assert.ok(g.buttonCopy.every(b=>b.wrap==='keep-all'));if(width>height){assert.ok(g.left.right<=g.canvas.x+1);assert.ok(g.right.x>=g.canvas.right-1);}else assert.ok(g.left.y>=g.canvas.bottom);}
+    if(touch){assert.ok(g.left&&g.right);assert.ok(g.left.bottom<=height+1&&g.right.bottom<=height+1);for(const b of g.header)assert.ok(b.w>=44&&b.h>=44,'Mobile header touch target '+b.text);assert.ok(g.buttonCopy.every(b=>b.wrap==='keep-all'));await assertTouchViewport(p);}
    }
    await click('[data-action=menu]');await shot('menu');
    const buttons=p.locator('.player-panel button:not(:disabled)');await buttons.last().focus();await p.keyboard.press('Tab');assert.equal(await buttons.first().evaluate(e=>e===document.activeElement),true);
   }finally{await ctx.close();}
  }
- assert.deepEqual(report.errors,[]);assert.deepEqual(report.httpErrors,[]);report.checks=['Title/help/settings/story/combat/menu visually captured at desktop, phone portrait, short landscape and tablet','Mobile help uses touch controls first; keyboard help remains available','Mobile menu/story targets at least 44px; control words stay together','Full battlefield and both control pads fit without overlap/overflow','Menu keyboard focus remains contained'];report.status=phase==='before'?'OBSERVED':'PASS';
+ assert.deepEqual(report.errors,[]);assert.deepEqual(report.httpErrors,[]);report.checks=['Title/help/settings/story/combat/menu visually captured at desktop, phone portrait, short landscape and tablet','Mobile help uses touch controls first; keyboard help remains available','Mobile menu/story targets at least 44px; control words stay together','Touch camera fills the viewport and both control pads leave the player clear','Menu keyboard focus remains contained'];report.status=phase==='before'?'OBSERVED':'PASS';
 }catch(e){report.status='FAIL';report.error=String((e as Error).stack||e);process.exitCode=1;}
 finally{await browser.close();fs.writeFileSync(out+'/result.json',JSON.stringify(report,null,2));console.log(JSON.stringify({status:report.status,checks:report.checks,error:report.error,output:out},null,2));}

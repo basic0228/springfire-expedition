@@ -22,7 +22,8 @@
     "test:browser:mobile-campaign": "tsx tests/mobile-campaign-browser.ts",
     "test:browser:story": "tsx tests/story-dialog-browser.ts",
     "test:browser:design": "tsx tests/design-guide-browser.ts",
-    "test:browser:layout": "tsx tests/layout-browser.ts"
+    "test:browser:layout": "tsx tests/layout-browser.ts",
+    "test:browser:presentation": "tsx tests/mobile-presentation-browser.ts"
   },
   "dependencies": {
     "phaser": "3.90.0",

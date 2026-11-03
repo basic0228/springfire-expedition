@@ -1,6 +1,7 @@
 import Phaser from 'phaser';import {packSprites} from './art';
 import {Expedition,type Point} from './expedition';
 import {unit,type TouchState,type AimPreview} from './touch-input';
+import {mobileCameraFrame} from './mobile-camera';
 export const BG=new URL('../assets/springfire/optimized/springfire-background.webp',import.meta.url).href;
 export const ATLAS=new URL('../assets/springfire/optimized/springfire-atlas.webp',import.meta.url).href;
 export class Field extends Phaser.Scene{
@@ -8,24 +9,30 @@ export class Field extends Phaser.Scene{
  touchEpoch=0;private touchInputData:TouchState={move:{x:0,y:0},attack:false};private touchAimPreview:AimPreview|undefined;
  pendingAttack=0;pendingSkill=0;pendingSkillHero=0;releaseFace:Point|undefined;releaseAt=0;
  atlasUrl=ATLAS;onSnapshot:(s:any)=>void=()=>{};onReady:()=>void=()=>{};held=new Set<string>();blocked=new Set<string>();aimPoint:Point|undefined;
- art!:Phaser.GameObjects.Image;player!:Phaser.GameObjects.Sprite;lantern!:Phaser.GameObjects.Sprite;g!:Phaser.GameObjects.Graphics;
+ art!:Phaser.GameObjects.Image;backdrop:{image:Phaser.GameObjects.Image,dx:number,dy:number}[]=[];private backdropKey='';player!:Phaser.GameObjects.Sprite;lantern!:Phaser.GameObjects.Sprite;g!:Phaser.GameObjects.Graphics;
+ mobileView=false;private viewWidth=960;private viewHeight=600;
  actors=new Map<number,Phaser.GameObjects.Sprite>();labels=new Map<number,Phaser.GameObjects.Text>();seen=new Set<number>();lastUI=0;audio?:AudioContext;
  constructor(){super('springfire');}
  preload(){this.load.image('field',BG);this.load.image('atlas-raw',ATLAS);}
  create(){const raw=this.textures.get('atlas-raw').getSourceImage() as HTMLImageElement;
  const packed=packSprites(raw);this.atlasUrl=packed.toDataURL();const packedTexture=this.textures.addCanvas('atlas',packed)!;for(let i=0;i<16;i++)packedTexture.add(String(i),0,(i%4)*256,Math.floor(i/4)*256,256,256);
+ for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)if(dx||dy)this.backdrop.push({dx,dy,image:this.add.image(480+dx*960,300+dy*600,'field').setDisplaySize(960,600).setFlipX(Math.abs(dx)%2===1).setFlipY(Math.abs(dy)%2===1).setDepth(-10).setVisible(false)});
  this.art=this.add.image(480,300,'field').setDisplaySize(960,600);
  this.g=this.add.graphics().setDepth(4);this.lantern=this.add.sprite(480,355,'atlas',15).setDisplaySize(78,78).setDepth(3);
  this.player=this.add.sprite(155,425,'atlas',0).setDisplaySize(88,88).setDepth(10);
  this.input.keyboard?.on('keydown',this.down,this);this.input.keyboard?.on('keyup',this.up,this);
- this.input.on('pointermove',(p:Phaser.Input.Pointer)=>{if(this.isTouchPointer(p))return;if(!this.paused&&p.x>=0&&p.x<=960&&p.y>=0&&p.y<=600){this.aimPoint={x:p.x,y:p.y};if(this.held.has('Mouse'))this.aimMode='pointer';}});
- this.input.on('pointerdown',(p:Phaser.Input.Pointer)=>{if(this.isTouchPointer(p))return;if(!this.paused){this.aimPoint={x:p.x,y:p.y};this.aimMode='pointer';this.held.add('Mouse');this.pendingAttack=.16;}});
+ this.input.on('pointermove',(p:Phaser.Input.Pointer)=>{if(this.isTouchPointer(p))return;if(!this.paused&&p.x>=0&&p.x<=this.viewWidth&&p.y>=0&&p.y<=this.viewHeight){this.aimPoint=this.screenPoint(p);if(this.held.has('Mouse'))this.aimMode='pointer';}});
+ this.input.on('pointerdown',(p:Phaser.Input.Pointer)=>{if(this.isTouchPointer(p))return;if(!this.paused){this.aimPoint=this.screenPoint(p);this.aimMode='pointer';this.held.add('Mouse');this.pendingAttack=.16;}});
  const releasePointer=(p:Phaser.Input.Pointer)=>{if(this.isTouchPointer(p))return;this.held.delete('Mouse');this.blocked.delete('Mouse');};this.input.on('pointerup',releasePointer);this.input.on('pointerupoutside',releasePointer);
  window.addEventListener('blur',this.suspend);document.addEventListener('visibilitychange',this.visibility);
  this.events.once('shutdown',()=>{window.removeEventListener('blur',this.suspend);document.removeEventListener('visibilitychange',this.visibility);this.audio?.close();});
  this.model.onSound=k=>this.soundNote(k);this.ready=true;this.onReady();this.emit();}
  isTouchPointer(p:Phaser.Input.Pointer){return p.wasTouch||!!(p.event as {sourceCapabilities?:{firesTouchEvents?:boolean}}|undefined)?.sourceCapabilities?.firesTouchEvents;}
  get attackAim(){if(this.touchAimPreview)return this.touchPoint(this.touchAimPreview.direction,192);if(this.touchInputData.attack&&this.touchInputData.aim)return this.touchPoint(this.touchInputData.aim,300);return this.aimMode==='pointer'?this.aimPoint:undefined;}
+ setView(mobile:boolean,width=960,height=600){this.mobileView=mobile;this.viewWidth=mobile?width:960;this.viewHeight=mobile?height:600;this.frameView();}
+ frameView(){const camera=this.cameras?.main;if(!camera)return;camera.setViewport(0,0,this.viewWidth,this.viewHeight);if(this.mobileView){const frame=mobileCameraFrame(this.viewWidth,this.viewHeight,this.model);camera.setZoom(frame.zoom).centerOn(frame.centerX,frame.centerY);const key=[this.art.texture.key,this.art.displayWidth,this.art.displayHeight,this.art.x,this.art.y].join('/');if(key!==this.backdropKey||!this.backdrop[0]?.image.visible){for(const tile of this.backdrop)tile.image.setTexture(this.art.texture.key).setDisplaySize(this.art.displayWidth,this.art.displayHeight).setPosition(this.art.x+tile.dx*this.art.displayWidth,this.art.y+tile.dy*this.art.displayHeight).setVisible(true);this.backdropKey=key;}}else{camera.setZoom(1).setScroll(0,0);if(this.backdrop[0]?.image.visible)for(const tile of this.backdrop)tile.image.setVisible(false);}}
+ cameraSnapshot(){const c=this.cameras?.main;return {mobile:this.mobileView,width:this.viewWidth,height:this.viewHeight,zoom:c?.zoom||1,world:c?{x:c.worldView.x,y:c.worldView.y,w:c.worldView.width,h:c.worldView.height}:null,playerScreen:c?{x:(this.model.x-c.worldView.x)*c.zoom,y:(this.model.y-c.worldView.y)*c.zoom}:null};}
+ screenPoint(point:Point){const camera=this.cameras?.main;if(!camera)return {...point};return camera.getWorldPoint(point.x,point.y);}
  touchPoint(direction:Point,range=192):Point{return {x:this.model.x+direction.x*range,y:this.model.y+direction.y*range};}
  touchState():TouchState{return {move:{...this.touchInputData.move},attack:this.touchInputData.attack,aim:this.touchInputData.aim?{...this.touchInputData.aim}:undefined};}
  setTouchInput(input:TouchState){if(this.paused||!this.ready||!this.model.playing){this.touchInputData={move:{x:0,y:0},attack:false};return;}
@@ -48,8 +55,8 @@ export class Field extends Phaser.Scene{
  // Preserve a released diagonal chord for90ms; holding the other axis still turns immediately.
  up(e:KeyboardEvent){const moving=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code),before=this.move(),now=performance.now();if(moving&&!this.paused&&before.x&&before.y){const n=Math.hypot(before.x,before.y);this.releaseFace={x:before.x/n,y:before.y/n};this.releaseAt=now;}this.held.delete(e.code);this.blocked.delete(e.code);const after=this.move();if(moving&&!this.paused&&!after.x&&!after.y&&this.releaseFace&&now-this.releaseAt<90)this.model.face={...this.releaseFace};}
  soundNote(kind:string){if(this.muted)return;try{this.audio??=new AudioContext();if(this.audio.state==='suspended')void this.audio.resume();const o=this.audio.createOscillator(),v=this.audio.createGain();o.type=kind==='hurt'?'triangle':'sine';o.frequency.value=kind==='bell'?880:kind==='ending'?660:kind==='hit'?360:kind==='switch'?540:220;v.gain.setValueAtTime(.035,this.audio.currentTime);v.gain.exponentialRampToValueAtTime(.0001,this.audio.currentTime+.12);o.connect(v);v.connect(this.audio.destination);o.start();o.stop(this.audio.currentTime+.12);}catch{}}
- emit(){this.onSnapshot({...this.model.snapshot(),paused:this.paused,ready:this.ready,touchEpoch:this.touchEpoch,canvasCount:document.querySelectorAll('canvas').length});}
- update(_time:number,ms:number){if(!this.ready)return;const dt=Math.min(ms/1000,.05);const move=this.move();if(!this.paused){const previousAttack=this.model.lastAttack;this.model.step(dt,{...move,attack:this.touchInputData.attack||this.held.has('KeyJ')||this.held.has('Mouse')||this.pendingAttack>0,aim:this.attackAim,interact:this.held.has('KeyE')||this.held.has('TouchInteract')});this.pendingAttack=this.model.lastAttack!==previousAttack?0:Math.max(0,this.pendingAttack-dt);if(this.pendingSkill>0){if(this.model.hero!==this.pendingSkillHero||this.model.skill(this.attackAim))this.pendingSkill=0;else this.pendingSkill=Math.max(0,this.pendingSkill-dt);}}this.paint(move);
+ emit(){this.onSnapshot({...this.model.snapshot(),paused:this.paused,ready:this.ready,touchEpoch:this.touchEpoch,cameraView:this.cameraSnapshot(),canvasCount:document.querySelectorAll('canvas').length});}
+ update(_time:number,ms:number){if(!this.ready)return;const dt=Math.min(ms/1000,.05);const move=this.move();if(!this.paused){const previousAttack=this.model.lastAttack;this.model.step(dt,{...move,attack:this.touchInputData.attack||this.held.has('KeyJ')||this.held.has('Mouse')||this.pendingAttack>0,aim:this.attackAim,interact:this.held.has('KeyE')||this.held.has('TouchInteract')});this.pendingAttack=this.model.lastAttack!==previousAttack?0:Math.max(0,this.pendingAttack-dt);if(this.pendingSkill>0){if(this.model.hero!==this.pendingSkillHero||this.model.skill(this.attackAim))this.pendingSkill=0;else this.pendingSkill=Math.max(0,this.pendingSkill-dt);}}this.paint(move);this.frameView();
  if(this.model.elapsed-this.lastUI>.08||!this.model.playing){this.lastUI=this.model.elapsed;this.emit();}}
  paint(move:Point){const m=this.model,g=this.g;g.clear();const ending=m.phase==='ending';this.art.setTint(ending?0xffedc8:0xffffff);
  // All collision-safe ground is indicated by the pale courtyard, not decorative mountains.
