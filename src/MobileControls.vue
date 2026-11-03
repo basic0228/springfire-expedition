@@ -6,7 +6,8 @@ const props=defineProps<{compact:boolean;portraits:string;active:boolean;resetVe
 const emit=defineEmits<{input:[TouchState];action:[TouchAction];preview:[AimPreview|undefined]}>();
 const input=new TouchInput(),revision=ref(0),root=ref<HTMLElement>(),cancelZone=ref<HTMLElement>();
 const captured=new Map<number,HTMLElement>();let interactOwner:number|null=null;
-const interactionLabel=computed(()=>props.state.channel?'조사 중':props.interaction.includes('줍기')?'줍기':props.interaction.includes('채집')?'채집':'조사');
+const interactionLabel=computed(()=>props.state.channel?'조사 중':props.interaction.includes('가까이')?'접근':props.interaction.includes('기록 완료')?'완료':props.interaction.includes('단서 필요')?'단서 필요':props.interaction.includes('다시 읽기')?'다시 읽기':props.interaction.includes('이야기')?'이야기':props.interaction.includes('줍기')?'줍기':props.interaction.includes('채집')?'채집':'조사');
+const interactionHelp=computed(()=>props.state.channel?Math.max(0,props.state.channel.total-props.state.channel.time).toFixed(1)+'초':interactionLabel.value==='접근'?'더 가까이':interactionLabel.value==='완료'?'이미 기록':interactionLabel.value==='단서 필요'?'산 · 물 · 별':['줍기','채집'].includes(interactionLabel.value)?'한 번 누르기':props.compact?'길게':'길게 누르기');
 const target=ref<{id:number;kind:AimPreview['kind'];origin:Point;direction:Point;canceled:boolean}|null>(null);
 const touch=computed(()=>{revision.value;return input.snapshot();});
 function localPoint(x:number,y:number):Point{const el=root.value,r=el?.getBoundingClientRect();return r&&r.width&&r.height?{x:(x-r.left)*el!.clientWidth/r.width,y:(y-r.top)*el!.clientHeight/r.height}:{x,y};}
@@ -41,7 +42,7 @@ onBeforeUnmount(()=>{window.removeEventListener('resize',reset);reset();});
   <section class="touch-left" aria-label="이동과 소지품"><p v-if="interaction!=='줍기 / 조사'" class="touch-context">{{interaction}}</p>
     <p class="touch-caption">{{stick==='floating'?'왼쪽을 누르고 끌어 이동':'이동 스틱'}} · 손을 떼면 멈춤</p>
     <button class="touch-stick" data-touch="move" aria-label="이동 조이스틱" :disabled="!active" :style="stickStyle" @pointerdown.prevent="startMove"><span class="stick-base"><span class="stick-knob"></span></span><span class="stick-label" aria-hidden="true">이동</span></button>
-    <button :aria-label="interaction+' · 길게 눌러 조사'" class="touch-interact" data-touch="interact" :disabled="!active" @pointerdown.prevent="startInteract" @keydown.enter.stop.prevent="action('interact-start')" @keyup.enter.stop.prevent="action('interact-end')" @keydown.space.stop.prevent="action('interact-start')" @keyup.space.stop.prevent="action('interact-end')" @blur="action('interact-end')">{{interactionLabel}}<small>{{state.channel?Math.max(0,state.channel.total-state.channel.time).toFixed(1)+'초':interactionLabel==='조사'?(compact?'길게':'길게 누르기'):'줍기'}}</small></button>
+    <button :aria-label="interaction+' · '+interactionHelp" class="touch-interact" data-touch="interact" :disabled="!active" @pointerdown.prevent="startInteract" @keydown.enter.stop.prevent="action('interact-start')" @keyup.enter.stop.prevent="action('interact-end')" @keydown.space.stop.prevent="action('interact-start')" @keyup.space.stop.prevent="action('interact-end')" @blur="action('interact-end')">{{interactionLabel}}<small>{{interactionHelp}}</small></button>
     <button data-touch="mushroom" :disabled="!active||mushrooms===0||state.hp>=120||state.itemCd>0" @pointerdown.prevent="action('mushroom')" @click="keyboard($event,'mushroom')">버섯 {{mushrooms}}<small>회복</small></button>
     <span class="touch-inventory">마른 잎 {{leaves}}</span>
   </section>

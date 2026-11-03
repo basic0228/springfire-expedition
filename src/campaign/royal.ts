@@ -1,11 +1,14 @@
+import {INTERACTION_RADIUS,landmarkCaption,missingClues} from './landmark-info';
 import {RiverWorld} from './river';
+import {PROMISES,promiseClueStory,promiseFeedback} from './promise';
+export {PROMISES} from './promise';
 import {type StageId,type Landmark,type Rect,slide,crosses} from './stages';
 import {type Resume,validateResume} from './progress';
 import {type Enemy,type Hero,type Point,type Input,type Arrow,dist,direction,segmentDistance} from '../game/expedition';
 // Source values and deliberately adjustable geometry/timing drafts are kept together.
 export const ROYAL_RULES={guardianHp:750,bigDamage:22,fanWarning:1,fanLength:300,fanWidth:24,fanAngle:.55,seedWindow:7,opening:3,shufflePause:.8,fanDamage:24,fanRange:192,fanCd:8,fanSpread:.18,dashDamage:80,dashRange:160,dashTime:.4,rainDamage:[24,23,23],rainRadius:82,rainRange:192,rainInterval:.3,willPerDamage:.1,willPerAttack:4} as const;
 export const ROOTS:Record<string,Rect>={'star-a':{x:370,y:200,w:32,h:110,kind:'tree'},'star-b':{x:570,y:395,w:32,h:120,kind:'tree'}};
-export const PROMISES=[{motif:'산',sound:'북 둥'},{motif:'물',sound:'물방울 또록'},{motif:'별',sound:'종 딩'}] as const;
+
 export type Seed=Point&{id:number,real:boolean,used:boolean};
 type Dash={face:Point,left:number,group:string,hit:number[]};type Rain={at:Point,clock:number,index:number,group:string};
 export class RoyalWorld extends RiverWorld{
@@ -36,23 +39,24 @@ export class RoyalWorld extends RiverWorld{
  pickSeed(seed:Seed,group:string){if(!this.playing||this.phase!=='boss'||this.shuffleTime>0||seed.used||this.picked.has(group))return false;this.picked.add(group);if(this.picked.size>256)this.picked.delete(this.picked.values().next().value!);seed.used=true;const b=this.enemies.find(e=>e.type==='boss');if(!b)return false;if(seed.real){this.seeds=[];this.fanLines=[];b.mode='open';b.timer=3.5;b.warning=null;this.bossPatterns.push('true-seed-open');this.effect('purify',seed.x,seed.y);this.say('진짜 매듭!3.5초 동안 금빛 가지가 열려요.');}else{if(!this.enemies.some(e=>e.type!=='boss'&&e.hp>0)){this.spawn('soot',seed.x,seed.y);this.bossPatterns.push('false-seed-soot');}this.say('가짜 매듭 · 작은 그을음이 나왔어요. 일정한 빛 고리와 딩-딩을 찾아요.');}return true;}
  bossStep(e:Enemy,dt:number){if(this.stageId!=='3-3'){super.bossStep(e,dt);return;}this.walkBoss(e,dt);e.timer-=dt;
   if(e.mode==='open'){if(e.timer<=0){e.mode='walk';e.timer=1.1;}return;}
+  if(e.mode==='walk'&&e.timer<=0&&this.seeds.length){this.seeds=[];e.timer=1.1;return;}
   if(e.mode==='walk'&&e.timer<=0){this.seeds=[];const v=direction(e,this),angle=Math.atan2(v.y,v.x);this.fanLines=[-.55,0,.55].map(d=>({a:{x:e.x,y:e.y},b:{x:e.x+Math.cos(angle+d)*300,y:e.y+Math.sin(angle+d)*300}}));e.mode='warning';e.timer=1;this.bossPatterns.push('branch-fan-warning');return;}
   if(e.mode==='warning'&&e.timer<=0){if(this.fanLines.some(l=>segmentDistance(this,l.a,l.b)<=24+16))this.hurt(22);e.mode='active';e.timer=.2;this.bossPatterns.push('branch-fan-active');return;}
   if(e.mode==='active'&&e.timer<=0){this.fanLines=[];this.spawnSeeds();e.mode='walk';e.timer=7;}
  }
  available(l:Landmark){if(!this.isRoyal)return super.available(l);if(l.kind==='home')return true;if(this.flags.has(l.id)||l.kind==='exit')return false;if(l.id==='guardian-entry')return this.phase==='approach';if(l.id==='guardian-purify')return this.phase==='purify';if(l.kind==='royalrecord'||l.kind==='flame')return this.phase==='purify'&&this.flags.has('guardian-purify');if(l.kind==='puzzle')return !this.puzzleOpen&&this.landmarks.filter(l=>l.kind==='stone').every(l=>this.flags.has(l.id));return true;}
- interact(){if(this.pickupNearby())return true;if(this.isRoyal){const l=this.landmarks.filter(l=>this.available(l)&&dist(this,l)<65).sort((a,b)=>dist(this,a)-dist(this,b))[0];if(l&&['star','stone'].includes(l.kind)&&this.enemies.some(e=>e.hp>0&&dist(e,l)<110)){this.say('기록 곁의 그을음을 먼저 정화하거나 멀리 유인해요.');return false;}if(this.puzzleOpen)return false;}return super.interact();}
+ interact(){if(this.pickupNearby())return true;if(this.isRoyal){const l=this.primaryInvestigation()||this.landmarks.filter(l=>this.available(l)&&dist(this,l)<INTERACTION_RADIUS).sort((a,b)=>dist(this,a)-dist(this,b))[0];if(!l&&this.stageId==='3-2'){const gate=this.landmarks.find(l=>l.kind==='puzzle')!,done=this.landmarks.find(l=>l.kind==='stone'&&this.flags.has(l.id)&&dist(this,l)<INTERACTION_RADIUS),missing=missingClues(this.flags);if(dist(this,gate)<INTERACTION_RADIUS){this.say(this.flags.has('promise-gate')?'약속문은 이미 열렸어요 · 오른쪽 출구로 걸어가요.':missing.length?'아직 '+missing.join('·')+' 단서가 없어요 · 단서 비석을 먼저 읽어요.':'약속문에서 산 → 물 → 별의 소리를 골라요.');return false;}if(done){this.say(landmarkCaption(done)+'는 이미 기록했어요.'+(missing.length?' 남은 단서: '+missing.join('·'):' 약속문에서 산 → 물 → 별 소리를 골라요.'));return false;}}if(l&&['star','stone'].includes(l.kind)&&this.enemies.some(e=>e.hp>0&&dist(e,l)<110)){this.say('기록 곁의 그을음을 먼저 정화하거나 멀리 유인해요.');return false;}if(this.puzzleOpen)return false;}return super.interact();}
  perform(l:Landmark){if(!this.isRoyal){super.perform(l);return;}this.channel=null;if(l.kind==='puzzle'){this.puzzleOpen=true;this.say('문 왼쪽의 산부터, 기록석에서 들은 소리를 골라요.');this.onConversation({kind:'puzzle',speaker:'솔깃',text:this.toast});return;}this.flags.add(l.id);this.effect('purify',l.x,l.y);const cp=this.config.checkpointFlags.indexOf(l.id);if(cp>=0)this.saveCheckpoint(cp+1);
   if(l.kind==='star')this.talk('솔깃','서로 다른 기억이 별길로 이어졌어. 지름길도 이제 보여!');
   if(l.kind==='travel')this.talk('여행자 기록',l.id==='traveler-a'?'막힌 샛길은 돌아오는 작은 고리다. 길을 틀려도 잃어버리지 않는다.':'지도 하나에 없는 길은 다른 친구의 기억에 있다.');
-  if(l.kind==='stone'){this.talk('정원의 기록',l.label.replace(' · E1.5초','')+' — 이 무늬와 소리를 수첩에 적었어요. 약속문에서는 산, 물, 별 순서로 소리를 고르면 돼요.');this.onConversation({kind:'clue',speaker:'솔깃',text:this.dialogue.text});}
+  if(l.kind==='stone'){const memory=promiseClueStory(l.id,missingClues(this.flags).length===0)[0];this.talk(memory.speaker,memory.text);this.onConversation({kind:'clue',speaker:memory.speaker,text:memory.text,hero:memory.hero,landmark:l.id});}
   if(l.kind==='home'){const lines:Record<string,[string,string]>={'home-hodam':['호담','내 산성의 북소리는 돌아올 친구에게 길을 알려 줬어.'],'home-yeoul':['여울','물여울의 물방울은 하나씩 모여 모두의 나루가 되었지.'],'home-solgit':['솔깃','별솔의 종은 모르는 길에서 서로를 부르는 소리야.']};this.talk(...lines[l.id]);this.onConversation({kind:'home',speaker:this.dialogue.speaker,text:this.dialogue.text,hero:['home-hodam','home-yeoul','home-solgit'].indexOf(l.id)});}
   if(l.id==='guardian-entry'){this.phase='boss';this.enemies=[];this.spawnGuardian();this.talk('솔깃','붉은 가지를 피하면 씨앗 매듭 세 개가 나타나. 금빛 고리로 반짝이는 매듭을 공격해! 그다음 3.5초 동안 열린 파수꾼에게 반격하자.');this.onConversation({kind:'phase',speaker:'솔깃',text:this.dialogue.text});}
   if(l.id==='guardian-purify')this.talk('파수꾼','지킨 것은 금빛 가지가 아니라, 불이 갈 곳의 기억이었다.');
   if(l.kind==='royalrecord')this.talk('묵운의 첫 기록','첫 등불은 내 손에 머물지 않았다. 나누어 간 자리마다 봄이 되었다.');
   if(l.kind==='flame')this.complete();
  }
- answerPromise(choice:number){if(!this.playing||!this.puzzleOpen||!Number.isInteger(choice)||choice<0||choice>2)return false;if(choice!==this.puzzleIndex){this.puzzleMistakes++;this.say('해를 입지 않아요. 기록석의 무늬·소리를 다시 보고 같은 자리에서 골라요.');return false;}this.puzzleIndex++;this.onSound('bell');if(this.puzzleIndex===3){this.puzzleOpen=false;this.flags.add('promise-gate');this.saveCheckpoint(4);this.talk('묵운의 기록','불을 가지는 자가 아니라, 불이 갈 곳을 지킨다.');}return true;}
+ answerPromise(choice:number){if(!this.playing||!this.puzzleOpen||!Number.isInteger(choice)||choice<0||choice>2)return false;if(choice!==this.puzzleIndex){this.puzzleMistakes++;this.say(promiseFeedback(this.puzzleIndex,false));return false;}this.puzzleIndex++;this.onSound('bell');if(this.puzzleIndex===3){this.puzzleOpen=false;this.flags.add('promise-gate');this.saveCheckpoint(4);this.talk('묵운의 기록','불을 가지는 자가 아니라, 불이 갈 곳을 지킨다.');}return true;}
  missionCompletion(){if(!this.isRoyal){super.missionCompletion();return;}if(!this.playing)return;if(this.stageId==='3-1'||this.stageId==='3-2'){const ready=this.landmarks.filter(l=>this.stageId==='3-1'?l.kind==='star':l.kind==='stone'||l.kind==='puzzle').every(l=>this.flags.has(l.id)),cleared=this.config.spawns.filter(s=>s.mandatory).every(s=>this.cleared.has(s.id));if(ready&&cleared&&dist(this,this.landmarks.find(l=>l.kind==='exit')!)<32)this.complete();}}
  optionalComplete(){if(this.stageId==='3-1')return ['traveler-a','traveler-b'].every(id=>this.flags.has(id));if(this.stageId==='3-2')return ['home-hodam','home-yeoul','home-solgit'].every(id=>this.flags.has(id));if(this.stageId==='3-3')return this.flags.has('first-lantern');return super.optionalComplete();}
  complete(){if(this.stageId==='3-3'&&!this.flags.has('royal-fire'))return;super.complete();}

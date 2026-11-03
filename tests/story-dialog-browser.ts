@@ -1,3 +1,4 @@
+import {enterPromiseChoices} from './promise-ui-driver';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import {chromium,type Page,type BrowserContext} from 'playwright';
@@ -5,7 +6,7 @@ import {fresh,decode,SAVE_KEY,type Save} from '../src/campaign/progress';
 import {STAGES,IMPLEMENTED,route,crosses,type StageId} from '../src/campaign/stages';
 import {inventory,sha256} from '../scripts/release-lib.mjs';
 
-const url=process.env.QA_URL||'http://127.0.0.1:63430',out='.release/story-dialog';fs.mkdirSync(out,{recursive:true});
+const url=process.env.QA_URL||'http://127.0.0.1:63430',out=process.env.QA_OUT||'.release/story-dialog';fs.mkdirSync(out,{recursive:true});
 const result:any={status:'RUNNING',checks:[],screens:[],errors:[],httpErrors:[],artifactSetSha256:sha256(JSON.stringify(inventory(process.env.QA_BUILD||'dist'))),fixture:'Isolated empty storage or validated checkpoint saves. Real visible UI, movement and interaction; no runtime setters.'};
 const browser=await chromium.launch({channel:'chrome',headless:true,args:['--mute-audio']});let ctx:BrowserContext|undefined,p:Page;
 const read=()=>p.evaluate(()=>(window as any).__SPRINGFIRE_CAMPAIGN__);
@@ -46,7 +47,7 @@ try{
  result.checks.push('In-play dialogue shows the paused battlefield and resumes; real exit completion opens clear dialogue, changes speaker and preserves earned rewards on finish');
  await open(checkpoint('3-2',['stone-mountain','stone-water','stone-star'],3),390,844,true);await start();await walk({x:835,y:340});
  // Use keyboard hold to trigger the same mission interaction, then operate the actual answer buttons.
- await p.keyboard.down('e');await p.waitForFunction(()=>(window as any).__SPRINGFIRE_CAMPAIGN__.conversation?.mode==='puzzle');await p.keyboard.up('e');assert.equal(await p.locator('.story-scroll').evaluate(e=>e===document.activeElement),true);await p.keyboard.press('Space');await p.waitForTimeout(200);assert.equal((await read()).conversation.mode,'puzzle');assert.equal((await read()).royal.puzzleIndex,0);assert.ok(await p.locator('.story-scroll').evaluate(e=>e.scrollTop>0));await p.locator('.story-scroll').evaluate(e=>e.scrollTop=0);await capture('puzzle-portrait');for(const i of [0,1,2])await p.locator('[data-answer="'+i+'"]').tap();assert.ok((await read()).flags.includes('promise-gate'));await p.locator('[data-story-finish]').tap();assert.equal((await read()).conversation,null);
+ await p.keyboard.down('e');await p.waitForFunction(()=>(window as any).__SPRINGFIRE_CAMPAIGN__.conversation?.mode==='puzzle');await p.keyboard.up('e');await enterPromiseChoices(p);assert.equal(await p.locator('[data-puzzle-content]').evaluate(e=>e===document.activeElement),true);await p.keyboard.press('Space');await p.waitForTimeout(200);assert.equal((await read()).conversation.mode,'puzzle');assert.equal((await read()).royal.puzzleIndex,0);await p.locator('.promise-notebook summary').tap();await p.locator('[data-puzzle-content]').evaluate(e=>e.scrollTop=0);await capture('puzzle-portrait');for(const i of [0,1,2])await p.locator('[data-answer="'+i+'"]').tap();assert.ok((await read()).flags.includes('promise-gate'));await p.locator('[data-story-finish]').tap();assert.equal((await read()).conversation,null);
  result.checks.push('Mission puzzle retains ordered clues, reachable touch answers, gate completion and explicit continue');
  const ending=checkpoint('4-2',['final-entry','release-fire'],2);ending.records['4-2']={clears:1,optional:true,bestSeconds:120};ending.options.reduced=true;
  await open(ending);await p.locator('[data-action=journey]').click();await p.locator('[data-story-stage="4-2"]').click();for(let i=0;i<20&&!(await p.locator('[data-result=farewell-scene]').count());i++)await p.locator('[data-story-next]').click();assert.equal(await p.locator('[data-result=farewell-scene]').count(),1);assert.equal(await p.locator('.story-nameplate').innerText(),'호담');assert.equal(await p.locator('.farewell-scene').evaluate(e=>getComputedStyle(e,'::before').animationName),'none');await capture('ending-farewell');const before=(await read()).progress;await skip();assert.deepEqual((await read()).progress,before);
