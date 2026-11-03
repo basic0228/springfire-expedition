@@ -31,6 +31,7 @@ async function aligned(name:string,group:string){
  for(const grid of groups)for(const a of grid.children)for(const b of grid.children)if(a!==b&&Math.abs(a.y-b.y)<1&&(Math.abs(a.w-b.w)>1||Math.abs(a.h-b.h)>1))row.findings.push('unequal-cells:'+grid.kind);
  if(group==='settings'){const toggles=await p.locator('.setting-row button').evaluateAll(els=>els.map(el=>{const r=el.getBoundingClientRect();return {x:r.x,w:r.width,h:r.height};}));row.settingControls=toggles;const selects=await p.locator('.touch-settings select').evaluateAll(els=>els.map(el=>el.getBoundingClientRect().height));row.selectHeights=selects;if(selects.some(h=>h<48))row.findings.push('setting-select-below-control-height');if(toggles.some(t=>Math.abs(t.x-toggles[0].x)>1||Math.abs(t.w-toggles[0].w)>1||Math.abs(t.h-toggles[0].h)>1))row.findings.push('setting-controls-misaligned');}
  const panel=await p.locator('.player-panel').count();if(panel){const bounds=await p.locator('.player-panel>header').boundingBox();if(!bounds||bounds.y<0||bounds.y+bounds.height>row.viewport.h+1)row.findings.push('panel-header-outside-viewport');}
+ if(['pause','result','failure'].includes(group)){const clipped=await p.locator('.arena>.overlay').evaluate(el=>{const frame=el.querySelector('.story')!.getBoundingClientRect();return [...el.querySelectorAll('button')].some(b=>{const r=b.getBoundingClientRect();return r.y<Math.max(frame.y,0)-1||r.bottom>Math.min(frame.bottom,innerHeight)+1;});});if(clipped)row.findings.push('overlay-actions-clipped');}
 }
 try{
  if(process.env.QA_GROUPS_ONLY!=='1'){

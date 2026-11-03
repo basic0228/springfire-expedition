@@ -102,8 +102,14 @@
 .player-page .stage-actions button{width:100%;min-width:0;min-height:var(--ui-control-primary);margin:0;padding:12px;line-height:1.5}
 .stage-actions button:only-child{grid-column:1/-1}
 .stage-unlock-note{margin-top:auto}
-.player-page .overlay .story{width:min(540px,100%);padding:var(--ui-space-6);word-break:keep-all;overflow-wrap:anywhere}
-.screen-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--ui-space-2);margin-top:var(--ui-space-4)}
+.player-page .overlay{position:fixed;z-index:30;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:#25302699}
+.player-page .overlay .story{display:flex;flex-direction:column;width:min(540px,100%);max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:hidden;padding:var(--ui-space-6);word-break:keep-all;overflow-wrap:anywhere}
+.screen-copy{min-height:0;overflow:auto;overscroll-behavior:contain;padding:4px}
+.screen-copy>:first-child{margin-top:0}
+.screen-copy>:last-child{margin-bottom:0}
+.player-page .overlay .story p{font-size:14px;line-height:1.7}
+.player-page .overlay .story .award{font-size:13px;line-height:1.7}
+.screen-actions{display:grid;flex-shrink:0;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--ui-space-2);margin-top:var(--ui-space-4)}
 .player-page .screen-actions button{width:100%;min-width:0;min-height:var(--ui-control-primary);margin:0;padding:12px;font-size:14px;line-height:1.5}
 .screen-actions>.primary{grid-column:1/-1;grid-row:1}
 .screen-actions:has(>.primary)>button:last-child:nth-child(even){grid-column:1/-1}
