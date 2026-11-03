@@ -9,6 +9,8 @@ export async function assertTouchViewport(page:Page){
  for(const control of geometry.controls){assert.ok(control.w>=44&&control.h>=44,'Touch size: '+control.name);assert.ok(control.x>=v.x-1&&control.y>=v.y-1&&control.right<=v.x+v.w+1&&control.bottom<=v.y+v.h+1,'Unreachable touch control: '+control.name);}
  if(!geometry.moving)assert.ok(Math.abs(geometry.stick.x)<=1&&Math.abs(geometry.stick.y)<=1,'Idle stick must stay centered after responsive changes');
  const at=camera.playerScreen;assert.ok(at&&at.x>0&&at.y>0&&at.x<c.w&&at.y<c.h,'Player must stay visible');
+ const hud=await page.locator('.team,.topline,.mission,.combat-feedback').evaluateAll(els=>els.filter(el=>(el as HTMLElement).offsetHeight&&getComputedStyle(el).visibility!=='hidden').map(el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,right:r.right,bottom:r.bottom};}));
+ assert.ok(!hud.some(b=>at.x+c.x>b.x&&at.x+c.x<b.right&&at.y+c.y>b.y&&at.y+c.y<b.bottom),'HUD notices must leave the player projection clear');
  assert.ok(!geometry.controls.some(b=>at.x+c.x>b.x-8&&at.x+c.x<b.right+8&&at.y+c.y>b.y-8&&at.y+c.y<b.bottom+8),'Controls must leave the player projection clear');
  return geometry;
 }
