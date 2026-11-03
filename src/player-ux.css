@@ -48,3 +48,83 @@
 @media(max-width:899px){.keyboard-game .combat-controls{max-height:none;overflow:visible}}
 
 .combat-controls{word-break:keep-all;overflow-wrap:anywhere}.combat-controls button{word-break:keep-all;overflow-wrap:normal}
+
+/* Shared alignment across navigation, settings, cards and battle result screens. */
+.player-page button,.player-panel button{word-break:keep-all;overflow-wrap:anywhere}
+.player-page .options{gap:var(--ui-space-2)}
+.player-panel{display:flex;flex-direction:column;overflow:hidden}
+.player-panel>header{flex-shrink:0;padding:var(--ui-space-4) var(--ui-space-6);gap:var(--ui-space-4)}
+.player-panel h2{flex:1;min-width:0;word-break:keep-all;overflow-wrap:anywhere;line-height:1.4}
+.player-panel>header button{flex:0 0 auto;min-width:80px;min-height:var(--ui-control-min);padding:8px 12px;font-size:14px}
+.player-panel-body{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:var(--ui-space-6);scroll-padding:8px}
+.player-panel-body p{margin:0 0 var(--ui-space-4)}
+.player-panel-body>:last-child{margin-bottom:0}
+.player-panel-body h3{margin:var(--ui-space-6) 0 var(--ui-space-3)}
+.player-panel-body button{min-width:0;min-height:var(--ui-control-primary);padding:12px;font-size:15px;line-height:1.5}
+.menu-buttons{gap:var(--ui-space-3)}
+.menu-buttons>p{margin:0 0 var(--ui-space-1)}
+.menu-buttons button{text-align:center}
+.menu-secondary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--ui-space-2)}
+.menu-exit{margin-top:var(--ui-space-1)}
+.menu-exit small{display:block;margin-top:4px;color:var(--ui-muted);font-size:12px}
+.settings-section+.settings-section{margin-top:var(--ui-space-6);padding-top:var(--ui-space-6);border-top:1px solid var(--ui-border)}
+.settings-section h3{margin:0 0 var(--ui-space-3)}
+.settings-section>p:last-child{margin-bottom:0}
+.setting-row{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:var(--ui-space-4);padding:var(--ui-space-4) 0}
+.setting-row:first-child{padding-top:0}
+.setting-row+ p{margin-top:var(--ui-space-4)}
+.setting-row span{min-width:0;gap:var(--ui-space-1)}
+.setting-row button{width:100%}
+.touch-settings{gap:var(--ui-space-3);margin-bottom:0;grid-template-columns:repeat(2,minmax(0,1fr))}
+.touch-settings>h3,.touch-settings>small{grid-column:1/-1}
+.touch-settings h3{margin:0}
+.touch-settings label{min-width:0;gap:var(--ui-space-2);align-content:start}
+.touch-settings select{width:100%;min-width:0;min-height:var(--ui-control-primary);border-radius:var(--ui-radius-control)}
+.touch-settings>small{font-size:12px;line-height:1.7;color:var(--ui-muted)}
+.settings-transfer,.import-actions,.newgame-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--ui-space-2)}
+.settings-transfer>button:last-of-type:nth-of-type(odd),.newgame-actions>.primary{grid-column:1/-1}
+.player-panel .import-preview{margin-top:var(--ui-space-4);padding:var(--ui-space-4)}
+.import-preview>b{display:block;margin-bottom:var(--ui-space-3);line-height:1.7}
+.newgame-warning{margin-top:0}
+.newgame-actions+p{margin-top:var(--ui-space-4);font-size:12px}
+.howto-grid{gap:var(--ui-space-3)}
+.howto-grid>div{padding:var(--ui-space-4);gap:var(--ui-space-2);align-content:start}
+.player-panel [data-action=help-done]{display:block;width:100%;margin-top:var(--ui-space-4)}
+.player-page .worldmap{padding:var(--ui-space-6)}
+.journey-heading{padding:0 0 var(--ui-space-6);border-bottom:1px solid var(--ui-border)}
+.journey-heading p{margin:var(--ui-space-3) 0 var(--ui-space-4);word-break:keep-all;overflow-wrap:anywhere}
+.journey-heading .primary{width:100%;min-width:0;min-height:var(--ui-control-primary)}
+.stage-grid{gap:var(--ui-space-4);margin-top:var(--ui-space-6)}
+.player-page .stage-grid article{padding:var(--ui-space-4);gap:var(--ui-space-3);border-width:1px;border-top-width:4px;word-break:keep-all;overflow-wrap:anywhere}
+.stage-grid article:not(.cleared){border-top-color:transparent}
+.stage-grid .eyebrow{font-size:11px;line-height:1.6}
+.stage-actions{align-self:stretch;margin-top:auto;padding-top:var(--ui-space-1);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--ui-space-2)}
+.player-page .stage-actions button{width:100%;min-width:0;min-height:var(--ui-control-primary);margin:0;padding:12px;line-height:1.5}
+.stage-actions button:only-child{grid-column:1/-1}
+.stage-unlock-note{margin-top:auto}
+.player-page .overlay .story{width:min(540px,100%);padding:var(--ui-space-6);word-break:keep-all;overflow-wrap:anywhere}
+.screen-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--ui-space-2);margin-top:var(--ui-space-4)}
+.player-page .screen-actions button{width:100%;min-width:0;min-height:var(--ui-control-primary);margin:0;padding:12px;font-size:14px;line-height:1.5}
+.screen-actions>.primary{grid-column:1/-1;grid-row:1}
+.screen-actions:has(>.primary)>button:last-child:nth-child(even){grid-column:1/-1}
+.player-page .story .result-story-replay{width:100%;margin:var(--ui-space-4) 0 0;font-size:14px}
+@media(min-width:900px){
+ .keyboard-game .combat-controls>:is(.supply-hud,.hero-row,.skill-strip,.will-strip){padding:var(--ui-space-3)}
+ .keyboard-game .supply-hud button{min-height:60px}
+}
+@media(min-width:900px) and (max-height:700px){
+ .keyboard-game .combat-controls>:is(.supply-hud,.hero-row,.skill-strip,.will-strip){padding:var(--ui-space-2)}
+ .keyboard-game .supply-hud button{min-height:56px}
+}
+@media(max-width:700px){
+ .player-panel>header,.player-panel-body{padding:var(--ui-space-4)}
+ .player-panel h2{font-size:22px}
+ .player-page .worldmap{padding:var(--ui-space-4)}
+}
+@media(max-width:480px){
+ .touch-settings,.menu-secondary,.import-actions{grid-template-columns:minmax(0,1fr)}
+ .setting-row{grid-template-columns:minmax(0,1fr) 80px;gap:var(--ui-space-3)}
+ .player-panel-body button{font-size:14px}
+ .player-page .stage-actions{grid-template-columns:minmax(0,1fr)}
+ .player-page .overlay .story{padding:var(--ui-space-4)}
+}

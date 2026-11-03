@@ -19,6 +19,16 @@
 .story-utility{grid-area:utility;display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid #b7a37544;padding:2px 0;color:#c7c3a9}.story-utility small{font-size:10px;line-height:1.5}.story-utility button{font-size:11px;border:0;background:transparent;text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:5px 0 5px 12px;color:#d2c39e}
 .story-vignette{position:absolute;left:50%;top:18%;transform:translateX(-50%);width:min(560px,90vw);z-index:-1}.story-vignette .farewell-scene{height:190px;border:1px solid #d7c18988;border-radius:50% 50% 6px 6px;background:linear-gradient(#e7d4a8aa,#9bad8ac9);box-shadow:0 12px 45px #16271b66}
 .story-window .puzzle-order{margin-top:14px}.story-window .puzzle-order>span{background:#304c3e;border-color:#aa9664;color:#fff0c8}.story-window .puzzle-order>span.chosen{background:#546846;border-color:#dfc984}.story-window .clue-cards>div{border-color:#baaa7d;color:#eee4c5}.story-window .puzzle-feedback{font-size:14px;line-height:1.7;color:#edd49b;margin:14px 0 10px}.story-window .answer-buttons{padding:3px}.story-window .answer-buttons button{background:#3e5c45;border-color:#b5b280}.story-puzzle .story-line{min-height:0}
+/* Navigation and puzzle choices share stable columns regardless of their labels. */
+.story-actions{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:var(--ui-space-2);align-items:stretch}
+.story-actions>button{width:128px;max-width:100%;min-width:0;justify-self:start;font-size:14px;line-height:1.5;word-break:keep-all}
+.story-actions>.primary{min-width:0;justify-self:end}
+.story-actions>small{text-align:center;min-width:0;align-self:center}
+.story-actions>small span{display:none}
+.story-window .puzzle-order,.story-window .clue-cards,.story-window .answer-buttons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--ui-space-2)}
+.story-window .puzzle-order>b{grid-column:1/-1}
+.story-window .puzzle-order>span,.story-window .clue-cards>div{min-width:0;padding:8px;word-break:keep-all;overflow-wrap:anywhere}
+.story-window .answer-buttons button{min-width:0;padding:8px;word-break:keep-all;overflow-wrap:anywhere;font-size:14px}
 @media(max-width:600px){
  .story-overlay{padding:12px max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
  .story-location{left:20px;top:max(24px,env(safe-area-inset-top))}.story-location span{font-size:20px}
@@ -27,7 +37,7 @@
  .story-nameplate{font-size:15px;letter-spacing:.04em;padding:8px 4px;margin:0 -6px 0}
  .story-meta{font-size:11px;gap:2px}.story-meta small,.story-meta i{display:none}.story-meta button{width:44px;min-height:44px}
  .story-scroll{max-height:38dvh}.story-line{font-size:15px;line-height:1.9;min-height:112px}
- .story-actions{padding:4px 0 6px;gap:6px}.story-actions small{font-size:10px}.story-actions small span{display:none}.story-actions .primary{min-width:104px}.story-actions button{font-size:13px;padding:8px 10px}
+ .story-actions{padding:4px 0 6px;gap:8px}.story-actions small{font-size:10px}.story-actions small span{display:none}.story-actions .primary{min-width:0}.story-actions button{font-size:13px;padding:8px;width:128px}
  .story-utility small{max-width:145px}.story-utility button{font-size:10px}
  .story-vignette{top:18%;width:92vw}.story-vignette .farewell-scene{height:150px}
 }
