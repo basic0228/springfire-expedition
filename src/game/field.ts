@@ -1,3 +1,4 @@
+import {GameAudio} from './audio';import {CombatFeedbackView} from './combat-feedback-view';
 import Phaser from 'phaser';import {fieldGraphics} from './field-graphics';import {packSprites} from './art';
 import {Expedition,type Point,type Enemy} from './expedition';
 import {unit,type TouchState,type AimPreview} from './touch-input';
@@ -11,22 +12,23 @@ export class Field extends Phaser.Scene{
  atlasUrl=ATLAS;onSnapshot:(s:any)=>void=()=>{};onReady:()=>void=()=>{};held=new Set<string>();blocked=new Set<string>();aimPoint:Point|undefined;
  art!:Phaser.GameObjects.Image;backdrop:{image:Phaser.GameObjects.Image,dx:number,dy:number}[]=[];private backdropKey='';player!:Phaser.GameObjects.Sprite;lantern!:Phaser.GameObjects.Sprite;g!:Phaser.GameObjects.Graphics;
  mobileView=false;followView=false;private viewWidth=960;private viewHeight=600;
- actors=new Map<number,Phaser.GameObjects.Sprite>();labels=new Map<number,Phaser.GameObjects.Text>();seen=new Set<number>();lastUI=0;audio?:AudioContext;
+ actors=new Map<number,Phaser.GameObjects.Sprite>();labels=new Map<number,Phaser.GameObjects.Text>();seen=new Set<number>();lastUI=0;audio=new GameAudio();private feedback?:CombatFeedbackView;private feedbackModel?:Expedition;private systemMotion?:MediaQueryList;
+ get reducedMotion(){return this.reduced||!!this.systemMotion?.matches;}
  private paintDirty=true;private publishedPhase='';
  constructor(){super('springfire');}
  preload(){this.load.image('field',BG);this.load.image('atlas-raw',ATLAS);}
- create(){const raw=this.textures.get('atlas-raw').getSourceImage() as HTMLImageElement;
+ create(){this.systemMotion=window.matchMedia('(prefers-reduced-motion: reduce)');this.systemMotion.onchange=()=>this.invalidatePaint();const raw=this.textures.get('atlas-raw').getSourceImage() as HTMLImageElement;
  const packed=packSprites(raw);this.atlasUrl=packed.toDataURL();const packedTexture=this.textures.addCanvas('atlas',packed)!;for(let i=0;i<16;i++)packedTexture.add(String(i),0,(i%4)*256,Math.floor(i/4)*256,256,256);
  for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)if(dx||dy)this.backdrop.push({dx,dy,image:this.add.image(480+dx*960,300+dy*600,'field').setDisplaySize(960,600).setFlipX(Math.abs(dx)%2===1).setFlipY(Math.abs(dy)%2===1).setDepth(-10).setVisible(false)});
  this.art=this.add.image(480,300,'field').setDisplaySize(960,600);
- this.g=fieldGraphics(this).setDepth(4);this.lantern=this.add.sprite(480,355,'atlas',15).setDisplaySize(78,78).setDepth(3);
+ this.g=fieldGraphics(this).setDepth(4);this.feedback=new CombatFeedbackView(this);this.lantern=this.add.sprite(480,355,'atlas',15).setDisplaySize(78,78).setDepth(3);
  this.player=this.add.sprite(155,425,'atlas',0).setDisplaySize(88,88).setDepth(10);
  this.input.keyboard?.on('keydown',this.down,this);this.input.keyboard?.on('keyup',this.up,this);
  this.input.on('pointermove',(p:Phaser.Input.Pointer)=>{if(this.isTouchPointer(p))return;if(!this.paused&&p.x>=0&&p.x<=this.viewWidth&&p.y>=0&&p.y<=this.viewHeight){this.aimPoint=this.screenPoint(p);if(this.held.has('Mouse'))this.aimMode='pointer';}});
  this.input.on('pointerdown',(p:Phaser.Input.Pointer)=>{if(this.isTouchPointer(p))return;if(!this.paused){this.aimPoint=this.screenPoint(p);this.aimMode='pointer';this.held.add('Mouse');this.pendingAttack=.16;}});
  const releasePointer=(p:Phaser.Input.Pointer)=>{if(this.isTouchPointer(p))return;this.held.delete('Mouse');this.blocked.delete('Mouse');};this.input.on('pointerup',releasePointer);this.input.on('pointerupoutside',releasePointer);
  window.addEventListener('blur',this.suspend);document.addEventListener('visibilitychange',this.visibility);
- this.events.once('shutdown',()=>{window.removeEventListener('blur',this.suspend);document.removeEventListener('visibilitychange',this.visibility);this.audio?.close();});
+ this.events.once('shutdown',()=>{window.removeEventListener('blur',this.suspend);document.removeEventListener('visibilitychange',this.visibility);if(this.systemMotion)this.systemMotion.onchange=null;this.audio.dispose();});
  this.model.onSound=k=>this.soundNote(k);this.ready=true;this.onReady();this.emit();}
  isTouchPointer(p:Phaser.Input.Pointer){return p.wasTouch||!!(p.event as {sourceCapabilities?:{firesTouchEvents?:boolean}}|undefined)?.sourceCapabilities?.firesTouchEvents;}
  get attackAim(){if(this.touchAimPreview)return this.touchPoint(this.touchAimPreview.direction,192);if(this.touchInputData.attack&&this.touchInputData.aim)return this.touchPoint(this.touchInputData.aim,300);return this.aimMode==='pointer'?this.aimPoint:undefined;}
@@ -42,7 +44,7 @@ export class Field extends Phaser.Scene{
    if(input.attack||Math.hypot(input.move.x,input.move.y)>0)this.aimMode='touch';}
  previewTouchAim(preview:AimPreview|undefined){this.touchAimPreview=this.paused?undefined:preview;}
 
- suspend=()=>{this.focusSuspended=true;this.pause(true);};visibility=()=>{if(document.hidden)this.suspend();};
+ suspend=()=>{this.focusSuspended=true;this.audio.setHidden(true);this.pause(true);};visibility=()=>{if(document.hidden)this.suspend();};
  move(){if(this.touchInputData.move.x||this.touchInputData.move.y)return {...this.touchInputData.move};return {x:(this.held.has('KeyD')||this.held.has('ArrowRight')?1:0)-(this.held.has('KeyA')||this.held.has('ArrowLeft')?1:0),y:(this.held.has('KeyS')||this.held.has('ArrowDown')?1:0)-(this.held.has('KeyW')||this.held.has('ArrowUp')?1:0)};}
  clear(){this.fuelChannel=undefined;this.pointerItem=undefined;this.touchEpoch++;this.touchInputData={move:{x:0,y:0},attack:false};this.touchAimPreview=undefined;if(this.aimMode==='touch')this.aimMode='facing';this.releaseFace=undefined;this.pendingAttack=0;this.pendingSkill=0;for(const c of this.held)this.blocked.add(c);this.held.clear();}
  pause(value=!this.paused){this.paused=value;if(!value)this.focusSuspended=false;this.clear();this.emit();}
@@ -54,7 +56,8 @@ export class Field extends Phaser.Scene{
  if(e.code==='KeyQ')this.model.switchTo(((this.model.hero+(e.shiftKey?2:1))%3) as 0|1|2);this.emit();}
  // Preserve a released diagonal chord for90ms; holding the other axis still turns immediately.
  up(e:KeyboardEvent){const moving=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code),before=this.move(),now=performance.now();if(moving&&!this.paused&&before.x&&before.y){const n=Math.hypot(before.x,before.y);this.releaseFace={x:before.x/n,y:before.y/n};this.releaseAt=now;}this.held.delete(e.code);this.blocked.delete(e.code);if(this.fuelChannel&&!this.itemHeld(this.fuelChannel.slot))this.fuelChannel=undefined;const after=this.move();if(moving&&!this.paused&&!after.x&&!after.y&&this.releaseFace&&now-this.releaseAt<90)this.model.face={...this.releaseFace};}
- soundNote(kind:string){if(this.muted)return;try{this.audio??=new AudioContext();if(this.audio.state==='suspended')void this.audio.resume();const o=this.audio.createOscillator(),v=this.audio.createGain();o.type=kind==='hurt'?'triangle':'sine';o.frequency.value=kind==='coin'?1120:kind==='bell'?880:kind==='ending'?660:kind==='hit'?360:kind==='switch'?540:220;v.gain.setValueAtTime(.035,this.audio.currentTime);v.gain.exponentialRampToValueAtTime(.0001,this.audio.currentTime+.12);o.connect(v);v.connect(this.audio.destination);o.start();o.stop(this.audio.currentTime+.12);}catch{}}
+ soundNote(kind:string){if(!this.muted)this.audio.effect(kind);}
+ feedbackSnapshot(){return this.feedback?.snapshot()||{poolSize:0,textUpdates:0,labels:[]};}
  beginItem(slot:1|2|3,pointer=false){if(this.paused||!this.ready||!this.model.playing)return;this.activeItem=slot;const m=this.model as any;if(slot===1)m.consumeMushroom?.();else{if(pointer)this.pointerItem=slot;this.fuelChannel=m.beginFuelUse?.(slot===2?'twig':'leaf')?{channel:m.channel,slot}:undefined;}this.emit();}
  endItem(slot:1|2|3){if(this.pointerItem===slot)this.pointerItem=undefined;if(this.fuelChannel?.slot===slot&&!this.itemHeld(this.fuelChannel.slot))this.fuelChannel=undefined;}
  itemHeld(slot:2|3){return this.pointerItem===slot||this.held.has('Digit'+slot)||this.held.has('Numpad'+slot);}
@@ -89,9 +92,10 @@ export class Field extends Phaser.Scene{
  if(this.touchAimPreview?.kind==='ultimate'&&m.hero===2&&!this.paused){const p=this.touchPoint(this.touchAimPreview.direction,192);g.lineStyle(3,0xffe0a0,.9).strokeCircle(p.x,p.y,82);}
  const attack=m.elapsed-m.lastAttack<.23||m.elapsed-m.lastSkill<.3;
  let frame=m.hero*4+(m.stun>0?3:attack?2:move.x||move.y?1:0);
- this.player.setVisible(this.started).setFrame(frame).setPosition(m.x+(attack&&!this.reduced?m.face.x*6:0),m.y-15+(!this.reduced&&(move.x||move.y)?Math.sin(m.elapsed*13)*2:0)).setFlipX(m.face.x<0).setAlpha(m.invulnerable?.68:1).setTint(m.hurtGrace>.4?0xffd0ad:0xffffff);
+ this.player.setVisible(this.started).setFrame(frame).setPosition(m.x+(attack&&!this.reducedMotion?m.face.x*6:0),m.y-15+(!this.reducedMotion&&(move.x||move.y)?Math.sin(m.elapsed*13)*2:0)).setFlipX(m.face.x<0).setAlpha(m.invulnerable?.68:1).setTint(m.hurtGrace>.4?0xffd0ad:0xffffff);
  g.fillStyle(0x443a2b,.23).fillEllipse(m.x,m.y+20,38,12);
  if(m.shield>0){g.lineStyle(3,0x67ceca,.9).strokeEllipse(m.x,m.y-10,77,90);g.lineStyle(1,0xeaffef,.7).strokeEllipse(m.x,m.y-10,83,96);}
- for(const e of m.effects){const a=Math.min(1,e.time/(e.kind==='purify'?1.2:.45));if(e.kind==='slash'){g.lineStyle(e.text?9:5,e.text==='물결 밀기'?0x69ccd5:0xffd577,Math.min(1,a));const shout=e.text==='산마루 함성',r=shout?128:e.text?96:m.hero===1?45:70,angle=shout?Math.acos(.15):.7;g.beginPath();g.arc(e.x,e.y,r,e.angle-angle,e.angle+angle);g.strokePath();}if(e.kind==='switch'||e.kind==='purify'){g.lineStyle(2,e.kind==='purify'?0x75b78a:0xffdc80,Math.min(1,a));g.strokeCircle(e.x,e.y,10+(1-a)*32);}if(e.kind==='hit'){g.lineStyle(3,0xfff0bc,Math.min(1,a));g.lineBetween(e.x-8,e.y-8,e.x+8,e.y+8);g.lineBetween(e.x+8,e.y-8,e.x-8,e.y+8);}}
+ for(const e of m.effects){const a=Math.min(1,e.time/(e.kind==='purify'?1.2:.45));if(e.kind==='slash'){g.lineStyle(e.text?9:5,e.text==='물결 밀기'?0x69ccd5:0xffd577,Math.min(1,a));const shout=e.text==='산마루 함성',r=shout?128:e.text?96:m.hero===1?45:70,angle=shout?Math.acos(.15):.7;g.beginPath();g.arc(e.x,e.y,r,e.angle-angle,e.angle+angle);g.strokePath();}if(e.kind==='switch'||e.kind==='purify'){g.lineStyle(2,e.kind==='purify'?0x75b78a:0xffdc80,Math.min(1,a));g.strokeCircle(e.x,e.y,10+(1-a)*32);}}
+ if(this.feedbackModel!==m){this.feedback?.clear();this.feedbackModel=m;}const view=this.cameras.main.worldView,z=this.cameras.main.zoom;this.feedback?.paint(m.effects,m.enemies,m.arrows,this.reducedMotion,{left:view.x+14/z,right:view.right-14/z,top:view.y+Math.min(this.mobileView?190:160,this.viewHeight*(this.mobileView?.32:.25))/z,bottom:view.y+(this.viewHeight-Math.min(this.mobileView?280:180,this.viewHeight*.45))/z});
  }
 }

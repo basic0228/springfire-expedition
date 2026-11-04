@@ -1,8 +1,8 @@
 import {STAGES,type StageId,type Stage} from './stages';
 import {PROLOGUE,chapterContext,openingBeat,aftermath,missionFor} from './narrative';
-export type StoryBeat={id:string,theme:'world'|'home'|'darkening'|'journey'|'restore',scene:Stage['background'],place:string,caption:string,hero?:0|1|2};
+export type StoryBeat={id:string,theme:'world'|'home'|'darkening'|'journey'|'restore'|'quiet'|'release',scene:Stage['background'],place:string,caption:string,hero?:0|1|2};
 export type StoryMission={reason:string,objective:string,steps:{title:string,detail:string}[],notice?:string};
-export type StoryLine={speaker:string,text:string,hero?:number,kind?:'mission'|'memory'|'story'|'farewell'|'together',beat?:StoryBeat,mission?:StoryMission};
+export type StoryLine={speaker:string,text:string,hero?:number,portrait?:'mukwoon',continueLabel?:string,scene?:Stage['background'],kind?:'mission'|'memory'|'story'|'farewell'|'together',beat?:StoryBeat,mission?:StoryMission};
 export type StoryMode='intro'|'resume'|'retry'|'replay'|'clear'|'context'|'puzzle'|'help';
 export function portraitHero(speaker:string){return speaker.includes('호담')?0:speaker.includes('여울')?1:speaker.includes('솔깃')?2:undefined;}
 export

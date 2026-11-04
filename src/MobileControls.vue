@@ -14,8 +14,9 @@ const touch=computed(()=>{revision.value;return input.snapshot();});
 function localPoint(x:number,y:number):Point{const el=root.value,r=el?.getBoundingClientRect();return r&&r.width&&r.height?{x:(x-r.left)*el!.clientWidth/r.width,y:(y-r.top)*el!.clientHeight/r.height}:{x,y};}
 function localRect(el:HTMLElement|undefined|null){if(!el)return undefined;const r=el.getBoundingClientRect(),a=localPoint(r.left,r.top),b=localPoint(r.right,r.bottom);return {left:a.x,top:a.y,right:b.x,bottom:b.y,width:b.x-a.x,height:b.y-a.y};}
 const stickStyle=computed(()=>{revision.value;const element=localRect(root.value?.querySelector<HTMLElement>('.touch-stick')),left=element?.left||0,top=element?.top||0;
- const down=input.moveOwner!==null,origin=down?input.origin:{x:left+(element?.width||112)/2,y:top+(element?.height||112)/2};
- const delta=down?{x:input.position.x-origin.x,y:input.position.y-origin.y}:{x:0,y:0},length=Math.hypot(delta.x,delta.y),scale=length>40?40/length:1;
+ const down=input.moveOwner!==null,width=element?.width||156,height=element?.height||112,radius=height<110?44:50,desired=down?input.origin:{x:left+width/2,y:top+height/2};
+ const origin={x:Math.max(left+radius,Math.min(left+width-radius,desired.x)),y:Math.max(top+radius,Math.min(top+height-radius,desired.y))};
+ const delta=down?{x:input.position.x-input.origin.x,y:input.position.y-input.origin.y}:{x:0,y:0},length=Math.hypot(delta.x,delta.y),travel=radius-23,scale=length>travel?travel/length:1;
  return {'--stick-x':(origin.x-left)+'px','--stick-y':(origin.y-top)+'px','--knob-x':delta.x*scale+'px','--knob-y':delta.y*scale+'px'};});
 const point=(e:PointerEvent):Point=>localPoint(e.clientX,e.clientY);
 function publish(){revision.value++;emit('input',input.snapshot());}
@@ -71,10 +72,10 @@ onBeforeUnmount(()=>{window.removeEventListener('resize',reset);reset();});
 .touch-right{right:max(12px,env(safe-area-inset-right));width:calc(3 * var(--action-cell) + 16px)}
 .touch-caption,.touch-target-note{display:none}
 .touch-context{position:absolute;bottom:calc(100% + 8px);left:0;right:0;margin:0;padding:6px 8px;background:#19382ee8;border:1px solid #cbb17680;border-radius:8px;font-size:12px;line-height:1.4;word-break:keep-all;overflow-wrap:anywhere;box-shadow:0 3px 10px #10271f40}
-.mobile-controls .touch-stick{grid-area:stick;justify-self:center;position:relative;width:var(--stick-size);height:var(--stick-size);min-height:0;overflow:hidden;border:0;background:transparent;padding:0;box-shadow:none;backdrop-filter:none}
+.mobile-controls .touch-stick{grid-area:stick;justify-self:stretch;position:relative;width:100%;height:var(--stick-size);min-height:0;overflow:visible;border:0;background:transparent;padding:0;box-shadow:none;backdrop-filter:none}
 .stick-base{position:absolute;left:var(--stick-x);top:var(--stick-y);width:var(--stick-base);height:var(--stick-base);transform:translate(-50%,-50%);border:2px solid #e2ca91b0;border-radius:50%;background:#19382e91;pointer-events:none;box-shadow:0 3px 16px #10271f50}
 .stick-knob{position:absolute;left:50%;top:50%;width:42px;height:42px;margin:-21px;border-radius:50%;background:#c9b17e;transform:translate(var(--knob-x),var(--knob-y));box-shadow:0 2px 8px #10271f66}
-.stick-label{position:absolute;left:0;right:0;bottom:6px;pointer-events:none;font-size:10px;color:#fff4d8}
+.stick-label{position:absolute;left:var(--stick-x);bottom:6px;transform:translateX(-50%);white-space:nowrap;pointer-events:none;font-size:10px;color:#fff4d8}
 .touch-left>.inventory-bar{grid-area:items}
 .touch-interact{grid-area:interact;border-color:#dfc68b!important;background:#2b5143f2!important;font-weight:700}
 .touch-interact.channeling{box-shadow:inset 0 0 0 2px #efd59b,0 0 12px #efd59b50}

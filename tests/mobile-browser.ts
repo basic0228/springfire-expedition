@@ -1,7 +1,7 @@
 import {assertTouchViewport} from './touch-viewport';
 import fs from 'node:fs';import assert from 'node:assert/strict';import {chromium} from 'playwright';
 import {fresh,SAVE_KEY} from '../src/campaign/progress';import {STAGES} from '../src/campaign/stages';import {TouchDriver} from './touch-driver';
-const url=process.env.QA_URL||'http://127.0.0.1:63430',out='.release/mobile-browser';fs.mkdirSync(out,{recursive:true});
+const url=process.env.QA_URL||'http://127.0.0.1:63430',out=process.env.QA_OUT||'.release/mobile-browser';fs.mkdirSync(out,{recursive:true});
 const result:any={status:'RUNNING',checks:[],errors:[],fixture:'Isolated valid P-01 cleared-spawn checkpoint; native CDP multitouch, no model setters.',screens:[]};
 const browser=await chromium.launch({channel:'chrome',headless:true,args:['--mute-audio','--disable-features=SyntheticPointerActions']});
 const context=await browser.newContext({viewport:{width:844,height:390},hasTouch:true,isMobile:true,deviceScaleFactor:1,serviceWorkers:'block'});

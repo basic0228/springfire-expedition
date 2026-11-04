@@ -1,3 +1,4 @@
+import {effectDuration,effectSound,FEEDBACK_LIMITS} from './combat-feedback';
 export type Hero=0|1|2;
 export type Phase='approach'|'defense'|'boss'|'purify'|'ending'|'failed';
 export const CELL=32;
@@ -11,7 +12,7 @@ export type Point={x:number,y:number};
 export type Warning={kind:'circle'|'line',x:number,y:number,tx:number,ty:number,r:number,time:number,total:number};
 export type Enemy={id:number,serial?:number,type:'soot'|'shield'|'boss'|'archer',x:number,y:number,hp:number,max:number,r:number,face:Point,wait:number,warning:Warning|null,open:number,stun:number,mark:number,mode:'walk'|'warning'|'active'|'open',timer:number,pattern:number,chain:number,hitDone:boolean,objective:boolean};
 export type Arrow={id:number,x:number,y:number,dx:number,dy:number,left:number,damage:number,skill:boolean,pierce:number,hit:number[],group?:string,groupHit?:number[],marks?:boolean};
-export type Effect={id:number,kind:'hit'|'slash'|'arrow'|'shield'|'switch'|'purify'|'hurt',x:number,y:number,time:number,angle:number,text?:string};
+export type Effect={id:number,kind:'hit'|'slash'|'arrow'|'shield'|'switch'|'purify'|'hurt',x:number,y:number,time:number,angle:number,text?:string,hero?:Hero,skill?:boolean,damage?:number,blocked?:boolean,absorbed?:number,targetId?:number,targetRadius?:number};
 export type Input={x:number,y:number,attack?:boolean,aim?:Point,interact?:boolean};
 const clamp=(n:number,min:number,max:number)=>Math.max(min,Math.min(max,n));
 export const dist=(a:Point,b:Point)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -31,7 +32,7 @@ export class Expedition{
  get defensePosition():Point{return {x:480,y:355};}
  get target():Point{return this.phase==='approach'?{x:790,y:245}:this.phase==='defense'?{x:480,y:355}:{x:710,y:270};}
  say(text:string){this.toast=text;this.toastTime=4;}
- effect(kind:Effect['kind'],x=this.x,y=this.y,text?:string,angle=Math.atan2(this.face.y,this.face.x)){this.effects.push({id:this.id++,kind,x,y,time:kind==='purify'?1.2:.45,angle,text});this.onSound(kind);}
+ effect(kind:Effect['kind'],x=this.x,y=this.y,text?:string,angle=Math.atan2(this.face.y,this.face.x),details:Partial<Pick<Effect,'hero'|'skill'|'damage'|'blocked'|'absorbed'|'targetId'|'targetRadius'>>={}){const effect:Effect={id:this.id++,kind,x,y,time:effectDuration(kind,text),angle,text,hero:this.hero,...details};this.effects.push(effect);if(this.effects.length>FEEDBACK_LIMITS.effects)this.effects.splice(0,this.effects.length-FEEDBACK_LIMITS.effects);this.onSound(effectSound(effect));}
  spawn(type:Enemy['type'],x:number,y:number){const serial=this.spawnCount++;const max=type==='boss'?500:type==='archer'?45:type==='shield'?75:35;this.enemies.push({serial,id:this.id++,type,x,y,hp:max,max,r:type==='boss'?35:type==='shield'?21:17,face:{x:-1,y:0},wait:1,warning:null,open:0,stun:0,mark:0,mode:'walk',timer:1.4,pattern:0,chain:0,hitDone:false,objective:this.phase==='defense'&&serial%3===0});}
  spawnApproach(){for(let i=0;i<4;i++)this.spawn(i%3===1?'shield':'soot',525+(i%2)*165,245+Math.floor(i/2)*175);}
  switchTo(hero:Hero){if(!this.playing||hero===this.hero||this.switchCd>0)return false;this.hero=hero;this.switchCd=3;this.switches++;this.pierceTime=hero===2?3:0;this.effect('switch');return true;}
@@ -41,8 +42,8 @@ export class Expedition{
  if(this.hero===2){this.fire(h.damage,h.range,false,this.pierceTime>0?2:1);this.pierceTime=0;}else this.melee(h.range*CELL,h.damage,false,RULES.aimCone);
  return true;}
  skill(point?:Point){if(!this.playing||this.skillCd[this.hero]>0||this.stun>0||this.dodgeLeft>0)return false;this.aim(point);const h=HEROES[this.hero];this.skillCd[this.hero]=h.skillCd;this.skills[this.hero]++;this.lastSkill=this.elapsed;
- if(this.hero===1){this.shield=20;this.shieldTime=4;this.effect('shield');this.say('방울막 · 팀 보호 20 / 4초, 등불에는 적용되지 않아요.');}
- else if(this.hero===2){this.fire(18,8,true,1);this.effect('arrow');}
+ if(this.hero===1){this.shield=20;this.shieldTime=4;this.effect('shield',this.x,this.y,'방울막 · 보호20');this.say('방울막 · 팀 보호 20 / 4초, 등불에는 적용되지 않아요.');}
+ else if(this.hero===2){this.fire(18,8,true,1);this.effect('arrow',this.x,this.y,'별점 화살');}
  else {this.melee(3*CELL,32,true,.15);this.effect('slash',this.x,this.y,'볕가르기');}
  return true;}
  fire(damage:number,range:number,skill:boolean,pierce:number){this.arrows.push({id:this.id++,x:this.x,y:this.y,dx:this.face.x,dy:this.face.y,left:range*CELL,damage,skill,pierce,hit:[]});}
@@ -51,12 +52,12 @@ export class Expedition{
  if(skill&&attacker!==2&&e.mark>0){amount*=1.3;e.mark=0;}
  if(e.type==='boss'&&e.mode!=='open')amount*=.5;
  if(e.type==='shield'&&e.open<=0){const v=direction(e,this);if(v.x*e.face.x+v.y*e.face.y>.25)amount*=.5;}
- amount=Math.round(amount);e.hp=Math.max(0,e.hp-amount);this.effect('hit',e.x,e.y,String(amount));
+ amount=Math.round(amount);e.hp=Math.max(0,e.hp-amount);this.effect('hit',e.x,e.y,String(amount),Math.atan2(this.face.y,this.face.x),{hero:attacker,skill,damage:amount,targetId:e.id,targetRadius:e.r});
  if(e.hp<=0&&e.type!=='boss'){this.kills++;this.effect('purify',e.x,e.y);}
  if(e.type==='boss'&&e.hp>0&&e.hp<=250&&!this.bossEnraged){this.bossEnraged=true;this.say('돌장군의 두려움이 깊어졌어요. 두 번의 돌진을 각각 피하세요.');}
  if(e.type==='boss'&&e.hp<=0){this.phase='purify';this.enemies=[];this.arrows=[];this.say('돌장군을 부수지 말고, 빛나는 매듭 곁에서 E로 정화해요.');}
  return amount;}
- hurt(amount:number){if(!this.playing||this.invulnerable||this.hurtGrace>0)return false;const absorbed=Math.min(this.shield,amount);this.shield-=absorbed;this.hp=Math.max(0,this.hp-amount+absorbed);this.hurtGrace=.65;this.stun=.35*(this.hero===0?.8:1);this.effect('hurt');if(this.hp===0)this.fail('원정대가 지쳤어요');return true;}
+ hurt(amount:number){if(!this.playing||this.invulnerable||this.hurtGrace>0)return false;const absorbed=Math.min(this.shield,amount);this.shield-=absorbed;this.hp=Math.max(0,this.hp-amount+absorbed);this.hurtGrace=.65;this.stun=.35*(this.hero===0?.8:1);this.effect('hurt',this.x,this.y,undefined,undefined,{absorbed,damage:amount-absorbed});if(this.hp===0)this.fail('원정대가 지쳤어요');return true;}
  hurtLantern(amount:number){if(this.phase!=='defense'||!this.defenseStarted)return;this.lantern=Math.max(0,this.lantern-amount);this.effect('hurt',480,355,'등불 −'+amount);if(this.lantern===0)this.fail('등불이 꺼졌어요');}
  fail(reason:string){this.phase='failed';this.failedReason=reason;this.arrows=[];this.say(reason+' · 체크포인트에서 바로 다시 시작해요.');this.onSound('fail');}
  setCheckpoint(n:number){this.checkpoint=n;this.checkpointSnacks=[...this.snacks];this.hp=120;this.clearCombat();this.say('쉼터 · 체력과 기술 회복 / 체크포인트 저장');}

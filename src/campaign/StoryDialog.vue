@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {onMounted,onBeforeUnmount,ref,nextTick,computed,watch} from 'vue';import type {StoryLine,StoryMode} from './story';
+import SpeakerPortrait from './SpeakerPortrait.vue';import {PORTRAIT_ART,portraitStyle} from './speaker-portraits';
 import PromisePuzzle from './PromisePuzzle.vue';import StoryVignette from './StoryVignette.vue';import {controlCopy} from '../game/control-copy';import {paginateStoryLine,type StoryPage} from './story-pages';
 const props=defineProps<{lines:StoryLine[],index:number,mode:StoryMode,title:string,portraits:string,reduced:boolean,sceneImage:string,scenic:boolean,touch:boolean,puzzleIndex:number,puzzleFeedback:string,clues:{motif:string,sound:string,found:boolean}[],puzzleSolved:boolean}>();const emit=defineEmits<{next:[],back:[],dismiss:[],finish:[],answer:[number],enterPuzzle:[]}>();
 const box=ref<HTMLElement>(),readingArea=ref<HTMLElement>();let previous:Element|null=null,observer:ResizeObserver|undefined,measuring=false,enterAtEnd=false;
@@ -27,7 +28,7 @@ onBeforeUnmount(()=>{observer?.disconnect();window.removeEventListener('keydown'
       <div class="farewell-scene" :class="['scene-tone-'+(line.hero??'guide'),{'scene-together':line.kind==='together'}]" :key="index" data-result="farewell-scene" aria-label="마을의 끝인사 장면">
         <div class="scene-lights"><i v-for="i in 3" :key="i"></i></div>
         <span v-for="hero in [0,1,2]" :key="hero" class="scene-friend" :class="{'scene-speaker':line.hero===hero}" :style="{backgroundImage:'url('+portraits+')',backgroundPosition:'0% '+hero*100/3+'%'}"></span>
-        <span class="scene-guide" :style="{backgroundImage:'url('+portraits+')'}" role="img" aria-label="재콩의 등불 표식"></span>
+        <span class="scene-guide" :style="portraitStyle(PORTRAIT_ART.jaekong,portraits)" role="img" aria-label="등불지기 재콩"></span>
         <b>{{line.kind==='together'?'다시, 함께 걷는 길':'전투를 마치고 · '+line.speaker+'의 인사'}}</b>
       </div>
     </div>
@@ -36,7 +37,7 @@ onBeforeUnmount(()=>{observer?.disconnect();window.removeEventListener('keydown'
     <section ref="box" class="conversation story-window" :class="{'story-puzzle':puzzleActive,'story-mission':!!line.mission}" role="dialog" aria-modal="true" aria-labelledby="conversation-title" aria-describedby="conversation-text" data-result="conversation" :data-mode="mode" :data-story-kind="line.kind||'story'" :data-story-page="pageIndex+1" :data-story-pages="pageCount" :data-pagination-ready="paginationReady" :data-puzzle-phase="mode==='puzzle'?(puzzleActive?(puzzleSolved?'solved':'choose'):'story'):undefined">
       <div class="story-speaker" :data-speaker="line.hero??'guide'">
         <div class="story-portrait-frame">
-          <span class="story-speaker-image" :class="{'story-guide-image':line.hero===undefined}" role="img" :aria-label="line.speaker+(line.hero===undefined?'의 등불 표식':' 초상화')" :style="{backgroundImage:'url('+portraits+')',backgroundPosition:line.hero===undefined?'100% 100%':'0% '+line.hero*100/3+'%'}"></span>
+          <SpeakerPortrait :speaker="line.speaker" :hero="line.hero" :portrait="line.portrait" :portraits="portraits"/>
         </div>
         <h2 id="conversation-title" class="story-nameplate">{{line.speaker}}</h2>
       </div>
@@ -51,7 +52,7 @@ onBeforeUnmount(()=>{observer?.disconnect();window.removeEventListener('keydown'
         <button data-story-back @click="previousPage" :disabled="index===0&&pageIndex===0">← 뒤로</button>
         <small>{{index+1}} / {{lines.length}}<span v-if="pageCount>1" class="story-page-part">{{line.mission?'안내':'대화'}} {{pageIndex+1}}/{{pageCount}}</span></small>
         <button v-if="hasNext" data-story-next class="primary" @click="nextPage">{{mode==='puzzle'&&index===lines.length-2&&lastPage?'신호 이어 보기':'다음'}} <span aria-hidden="true">▸</span></button>
-        <button v-else-if="mode!=='puzzle'||puzzleSolved" data-story-finish class="primary" @click="emit('finish')">{{mode==='intro'?'원정 시작':mode==='resume'?'쉼터에서 계속':mode==='retry'?'다시 도전':mode==='clear'?'이야기 마침':mode==='puzzle'?'문을 지나가요':'계속하기'}} <span aria-hidden="true">▸</span></button>
+        <button v-else-if="mode!=='puzzle'||puzzleSolved" data-story-finish class="primary" @click="emit('finish')">{{line.continueLabel||(mode==='intro'?'원정 시작':mode==='resume'?'쉼터에서 계속':mode==='retry'?'다시 도전':mode==='clear'?'이야기 마침':mode==='puzzle'?'문을 지나가요':'계속하기')}} <span aria-hidden="true">▸</span></button>
       </div>
       <div class="story-utility"><small>대화·선택 중 전투는 멈춰요.</small><button v-if="mode==='puzzle'&&!puzzleActive" data-story-skip @click="emit('enterPuzzle')">바로 신호 이어 보기</button><button v-else-if="puzzleActive&&!puzzleSolved" data-story-back @click="previousPage">문 앞 대화 다시 듣기</button><button v-else-if="mode!=='puzzle'" data-story-skip @click="emit('finish')">{{['intro','resume','retry'].includes(mode)?'건너뛰고 시작':'이야기 건너뛰기'}}</button></div>
     </section>

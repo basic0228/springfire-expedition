@@ -66,3 +66,13 @@ node scripts/audit-resources.mjs dist
 - [캐릭터 대화창](docs/DIALOGUE_UI.md)
 - [이어가기 상태](docs/SESSION_HANDOFF.md)
 - [이전 UI/UX 검토와 배포 기록](docs/UI_UX_REVIEW_2026-11-02.md)
+
+묵운 전투 뒤 장면의 연결과 검수 범위는 [묵운 전투 뒤 연결 검수](docs/FINALE_AFTERMATH_REVIEW_2026-11-04.md)를 참고합니다.
+
+발화자별 이미지 연결은 [대화 초상 검수](docs/SPEAKER_PORTRAIT_REVIEW_2026-11-04.md)와 [초상 자산·생성 프롬프트](docs/CHARACTER_PORTRAIT_ASSETS.md)를 참고합니다.
+
+기술 적중·보호·막힘 표시와 장면별 음악·효과음은 [기술 효과·오디오 검수](docs/COMBAT_AUDIO_REVIEW_2026-11-04.md)를 참고합니다. 타이틀의 `소리 켜기` 또는 환경설정에서 음악/효과음과 음량을 조절합니다.
+
+각 장의 배경·기물·이동 정합성에 관한 최신 시각 검수와 수정 우선순위는 [챕터별 배경 조화 검수](docs/SCENERY_COMPOSITION_REVIEW_2026-11-04.md)에 기록했습니다. 검수 도구와 기록만 추가했으며 게임 배치는 아직 바꾸지 않았습니다.
+
+움직이는 이동 스틱 원판과 손잡이의 잘림 보정은 [스틱 그림 잘림 검수](docs/STICK_VISUAL_REVIEW_2026-11-04.md)를 참고합니다.

@@ -33,7 +33,11 @@
     "test:browser:story-pages": "tsx tests/story-pagination-browser.ts",
     "test:browser:combat-controls": "tsx tests/combat-controls-browser.ts",
     "test:browser:performance": "tsx tests/mobile-performance-browser.ts",
-    "test:browser:terrain": "tsx tests/terrain-presentation-browser.ts"
+    "test:browser:terrain": "tsx tests/terrain-presentation-browser.ts",
+    "test:browser:finale-story": "tsx tests/finale-aftermath-browser.ts",
+    "test:browser:speakers": "tsx tests/speaker-portraits-browser.ts",
+    "test:browser:combat-audio": "tsx tests/combat-audio-browser.ts",
+    "test:audio:render": "tsx tests/audio-render.ts"
   },
   "dependencies": {
     "phaser": "3.90.0",
