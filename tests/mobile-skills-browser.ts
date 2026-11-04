@@ -6,7 +6,7 @@ import {IMPLEMENTED,STAGES} from '../src/campaign/stages';
 import {TouchDriver} from './touch-driver';
 
 const url=process.env.QA_URL||'http://127.0.0.1:63430';
-const out='.release/mobile-skills';fs.mkdirSync(out,{recursive:true});
+const out=process.env.QA_OUT||'.release/mobile-skills';fs.mkdirSync(out,{recursive:true});
 const result={status:'RUNNING',checks:[] as string[],errors:[] as string[],httpErrors:[] as string[],fixture:'Isolated valid unlocked saves with will=100; native touch only. These fixtures are not earned campaign progress.',error:''};
 const browser=await chromium.launch({channel:'chrome',headless:true,args:['--mute-audio','--disable-features=SyntheticPointerActions']});
 try{

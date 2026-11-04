@@ -53,7 +53,7 @@ onBeforeUnmount(()=>{observer?.disconnect();window.removeEventListener('keydown'
         <button v-if="hasNext" data-story-next class="primary" @click="nextPage">{{mode==='puzzle'&&index===lines.length-2&&lastPage?'신호 이어 보기':'다음'}} <span aria-hidden="true">▸</span></button>
         <button v-else-if="mode!=='puzzle'||puzzleSolved" data-story-finish class="primary" @click="emit('finish')">{{mode==='intro'?'원정 시작':mode==='resume'?'쉼터에서 계속':mode==='retry'?'다시 도전':mode==='clear'?'이야기 마침':mode==='puzzle'?'문을 지나가요':'계속하기'}} <span aria-hidden="true">▸</span></button>
       </div>
-      <div class="story-utility"><small>읽고 고르는 동안 전투는 멈춰 있어요.</small><button v-if="mode==='puzzle'&&!puzzleActive" data-story-skip @click="emit('enterPuzzle')">바로 신호 이어 보기</button><button v-else-if="puzzleActive&&!puzzleSolved" data-story-back @click="previousPage">문 앞 대화 다시 듣기</button><button v-else-if="mode!=='puzzle'" data-story-skip @click="emit('finish')">{{['intro','resume','retry'].includes(mode)?'건너뛰고 시작':'이야기 건너뛰기'}}</button></div>
+      <div class="story-utility"><small>대화·선택 중 전투는 멈춰요.</small><button v-if="mode==='puzzle'&&!puzzleActive" data-story-skip @click="emit('enterPuzzle')">바로 신호 이어 보기</button><button v-else-if="puzzleActive&&!puzzleSolved" data-story-back @click="previousPage">문 앞 대화 다시 듣기</button><button v-else-if="mode!=='puzzle'" data-story-skip @click="emit('finish')">{{['intro','resume','retry'].includes(mode)?'건너뛰고 시작':'이야기 건너뛰기'}}</button></div>
     </section>
     </div>
   </div>

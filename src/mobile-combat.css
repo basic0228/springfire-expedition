@@ -21,11 +21,18 @@
 .scene-game .team b:before{content:'♥';color:#edc18b;font-size:15px}
 .scene-game .team .health-label,.scene-game .team small{display:none}
 .scene-game .team .meter{display:block;width:100%;height:5px;min-width:0;margin:5px 0 0;background:#e9dec53d}
-.scene-game .topline{position:absolute;z-index:8;top:calc(68px + env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));right:12px;display:block;padding:0;color:#fff4d8;text-shadow:0 2px 5px #10271f;font-size:15px;font-weight:700}
+.hud-wallet{display:none}
+.scene-game .hud-wallet{position:absolute;z-index:10;right:max(12px,env(safe-area-inset-right));top:calc(68px + env(safe-area-inset-top));display:flex;width:112px;height:24px;padding:2px 6px;border:1px solid #cbb17680;border-radius:8px;background:#19382ee8;backdrop-filter:blur(8px)}
+.scene-game .hud-wallet .wallet-gain{top:-5px;right:-4px;bottom:auto;font-size:11px;line-height:14px;animation:wallet-hud-gain 1.2s ease-out both}
+@keyframes wallet-hud-gain{0%,65%{opacity:1}100%{opacity:0}}
+.scene-game .hud-wallet.wallet-reduced .wallet-gain{animation:none}
+@media(prefers-reduced-motion:reduce){.scene-game .hud-wallet .wallet-gain{animation:none}}
+.scene-game .topline{position:absolute;z-index:8;top:calc(68px + env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));right:calc(132px + env(safe-area-inset-right));display:block;padding:0;color:#fff4d8;text-shadow:0 2px 5px #10271f;font-size:15px;font-weight:700;line-height:24px}
+.scene-game .topline>span:first-child{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .scene-game .topline>span:last-child{display:none}
-.scene-game .mission{position:absolute;z-index:8;top:calc(94px + env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));right:auto;max-width:calc(100% - 24px - env(safe-area-inset-left) - env(safe-area-inset-right));padding:6px 10px;border:1px solid #cbb17670;border-radius:8px;background:#19382edb;color:#fff4d8;font-size:12px;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
+.scene-game .mission{position:absolute;z-index:8;top:calc(100px + env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));right:auto;max-width:calc(100% - 24px - env(safe-area-inset-left) - env(safe-area-inset-right));padding:6px 10px;border:1px solid #cbb17670;border-radius:8px;background:#19382edb;color:#fff4d8;font-size:12px;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
 .scene-game .mission small{font-size:11px}
-.scene-game .combat-feedback{position:absolute;z-index:8;left:12px;right:12px;top:calc(68px + env(safe-area-inset-top));display:none;min-height:0;max-width:440px;padding:8px 10px;border:0;border-radius:8px;color:#fff4d8;background:#19382edb;font-size:12px;line-height:1.6}
+.scene-game .combat-feedback{position:absolute;z-index:8;left:12px;right:12px;top:calc(100px + env(safe-area-inset-top));display:none;min-height:0;max-width:440px;padding:8px 10px;border:0;border-radius:8px;color:#fff4d8;background:#19382edb;font-size:12px;line-height:1.6}
 .scene-game .combat-feedback:has(.item-toast),.scene-game .combat-feedback:has(.dialogue){display:flex}
 .scene-game:has(.combat-feedback .item-toast) :is(.topline,.mission),.scene-game:has(.combat-feedback .dialogue) :is(.topline,.mission){visibility:hidden}
 .scene-game:has(.mobile-controls.compact) .combat-feedback{padding:6px 8px;font-size:11px;line-height:1.5}
@@ -45,6 +52,7 @@
 @media(max-width:480px){.field-map-legend{grid-template-columns:minmax(0,1fr)}}
 @media(orientation:landscape) and (max-height:430px){
  .scene-game .team{max-width:176px}
+ .scene-game .hud-wallet{left:max(12px,env(safe-area-inset-left));right:auto;top:calc(64px + env(safe-area-inset-top))}
  .scene-game .topline{top:calc(12px + env(safe-area-inset-top));left:208px;right:176px;font-size:13px;text-align:center}
  .scene-game .mission{top:calc(56px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);max-width:calc(100% - 288px);font-size:11px;padding:4px 8px}
  .scene-game .combat-feedback{top:calc(56px + env(safe-area-inset-top));left:156px;right:176px;padding:6px 8px;font-size:11px}
@@ -59,14 +67,13 @@
 
 /* Keyboard play shares the scene and HUD; its actions form a compact bottom dock. */
 .keyboard-hints{display:none}
-.scene-game.keyboard-game .combat-controls{position:absolute;inset:auto 20px 42px;z-index:10;width:auto;max-width:1120px;max-height:none;margin:0 auto;overflow:visible;display:grid;grid-template-columns:200px minmax(240px,1fr) 260px;grid-template-areas:'supplies heroes skills' 'supplies heroes will';gap:8px 12px;padding:0;border:0;background:transparent;box-shadow:none;align-items:stretch}
-.scene-game.keyboard-game .combat-controls:not(:has(.will-strip)){grid-template-areas:'supplies heroes skills'}
+.scene-game.keyboard-game .combat-controls{position:absolute;inset:auto 20px 42px;z-index:10;width:auto;max-width:1120px;max-height:none;margin:0 auto;overflow:visible;display:grid;grid-template-columns:200px minmax(240px,1fr) 260px;grid-template-areas:'supplies heroes skills';gap:8px 12px;padding:0;border:0;background:transparent;box-shadow:none;align-items:stretch}
 .scene-game.keyboard-game .combat-controls>:is(.supply-hud,.hero-row,.skill-strip,.will-strip){min-width:0;margin:0;padding:10px;border:1px solid #cbb17680;border-radius:8px;background:#19382eea;color:#fff4d8;backdrop-filter:blur(8px)}
 .scene-game.keyboard-game .combat-controls button{min-width:0;min-height:44px;margin:0;padding:8px;font-size:12px;line-height:1.45;border:1px solid #cbb17680;border-radius:6px;background:#29493ce8;color:#fff4d8;word-break:keep-all}
 .scene-game.keyboard-game .combat-controls button:hover:not(:disabled){background:#3c5c49;border-color:#efd59b}
 .scene-game .options button:focus-visible,.scene-game.keyboard-game .combat-controls button:focus-visible{outline:3px solid var(--ui-dialogue-focus);outline-offset:2px}
 .scene-game.keyboard-game .combat-controls button:disabled{opacity:.45}
-.scene-game.keyboard-game .supply-hud{grid-area:supplies;display:grid;grid-template-columns:minmax(0,1fr) 90px;gap:8px;align-items:center}
+.scene-game.keyboard-game .supply-hud{grid-area:supplies;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-content:center}
 .scene-game.keyboard-game .supply-hud b{font-size:12px}.scene-game.keyboard-game .supply-hud small{display:none}
 .scene-game.keyboard-game .hero-row{grid-area:heroes;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .scene-game.keyboard-game .hero-row button{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;height:100%;text-align:center}
@@ -74,22 +81,23 @@
 .scene-game.keyboard-game .hero-row .portrait{width:40px;height:40px;flex-shrink:0}
 .scene-game.keyboard-game .hero-row b{font-size:14px}.scene-game.keyboard-game .hero-row small{display:none}.scene-game.keyboard-game .hero-row em{position:static;font-size:10px;color:#d6ceae;align-self:center;margin:0;text-align:center}.scene-game.keyboard-game .hero-skill-name{display:none}
 .scene-game.keyboard-game .hero-row button>span:not(.portrait)>small:first-child{display:block;font-size:10px;line-height:1.4;color:#d6ceae}
-.scene-game.keyboard-game .skill-strip{grid-area:skills;display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}
-.scene-game.keyboard-game .skill-strip p{flex-basis:100%;margin:0;font-size:12px}.scene-game.keyboard-game .skill-strip p span{display:none}.scene-game.keyboard-game .skill-strip button{flex:1}
-.scene-game.keyboard-game .will-strip{grid-area:will;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;align-items:center}
+.scene-game.keyboard-game .skill-strip{grid-area:skills;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:18px 44px 44px;grid-template-areas:'title title' 'skill extra' 'interact interact';gap:6px;align-items:stretch}
+.scene-game.keyboard-game .skill-strip p{grid-area:title;margin:0;font-size:12px;line-height:18px}.scene-game.keyboard-game .skill-strip p span{display:none}.scene-game.keyboard-game .skill-strip button{height:44px;padding:4px;line-height:1.3}
+.scene-game.keyboard-game [data-action=pc-skill]{grid-area:skill}.scene-game.keyboard-game [data-action=pc-extra]{grid-area:extra}.scene-game.keyboard-game [data-action=interact]{grid-area:interact;border-color:#dfc68b;background:#2b5143f2;font-weight:700}
+.scene-game.keyboard-game .will-strip{position:absolute;right:0;bottom:calc(100% + 8px);width:260px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;align-items:center}
 .scene-game.keyboard-game .will-strip b{font-size:11px;grid-column:1}.scene-game.keyboard-game .will-strip .meter{grid-column:1;height:5px;margin:0}.scene-game.keyboard-game .will-strip button{grid-column:2;grid-row:1/span 2}.scene-game.keyboard-game .will-strip small{display:none}
 .scene-game.keyboard-game .keyboard-hints{position:absolute;inset:auto 20px 12px;z-index:10;display:flex;justify-content:center;align-items:center;gap:20px;max-width:1120px;margin:auto;color:#fff4d8;font-size:11px;line-height:20px;text-shadow:0 1px 4px #10271f;pointer-events:none}
 .scene-game.keyboard-game .keyboard-hints-compact{display:none}
 .scene-game.keyboard-game .keyboard-hints b{max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:400;color:#edd49b}
-@media(max-width:1150px){.scene-game.keyboard-game .combat-controls{grid-template-columns:180px minmax(210px,1fr) 220px}}
+@media(max-width:1150px){.scene-game.keyboard-game .combat-controls{grid-template-columns:180px minmax(210px,1fr) 220px}.scene-game.keyboard-game .will-strip{width:220px}}
 @media(max-width:800px),(max-height:500px){
- .scene-game.keyboard-game .combat-controls{inset:auto 12px 32px;grid-template-columns:minmax(152px,1fr) minmax(0,1fr);grid-template-areas:'heroes supplies' 'skills will';gap:6px;max-width:760px}
- .scene-game.keyboard-game .combat-controls:not(:has(.will-strip)){grid-template-areas:'heroes supplies' 'skills skills'}
+ .scene-game.keyboard-game .combat-controls{inset:auto 12px 32px;grid-template-columns:minmax(152px,1fr) minmax(0,1fr);grid-template-areas:'heroes supplies' 'skills skills';gap:6px;max-width:760px}
  .scene-game.keyboard-game .combat-controls>:is(.supply-hud,.hero-row,.skill-strip,.will-strip){padding:5px;gap:4px}
- .scene-game.keyboard-game .supply-hud{grid-template-columns:repeat(2,minmax(0,1fr))}.scene-game.keyboard-game .supply-hud>div{display:none}
+ .scene-game.keyboard-game .supply-hud{grid-template-columns:minmax(0,1fr)}
+ .scene-game.keyboard-game .skill-strip{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:44px;grid-template-areas:'skill extra interact'}
  .scene-game.keyboard-game .hero-row .portrait,.scene-game.keyboard-game .hero-row em,.scene-game.keyboard-game .skill-strip p{display:none}
  .scene-game.keyboard-game .hero-row button{padding:4px;font-size:12px}.scene-game.keyboard-game .hero-row b{font-size:12px}
- .scene-game.keyboard-game .will-strip{display:flex}.scene-game.keyboard-game .will-strip b,.scene-game.keyboard-game .will-strip .meter{display:none}.scene-game.keyboard-game .will-strip button{width:100%;font-size:11px}
+ .scene-game.keyboard-game .will-strip{display:flex;width:min(260px,calc(50% - 3px))}.scene-game.keyboard-game .will-strip b,.scene-game.keyboard-game .will-strip .meter{display:none}.scene-game.keyboard-game .will-strip button{width:100%;font-size:11px}
  .scene-game.keyboard-game .combat-controls button{font-size:11px;padding:6px 4px}
  .scene-game.keyboard-game .keyboard-hints{inset:auto 12px 8px;font-size:10px;line-height:18px;gap:8px}.scene-game.keyboard-game .keyboard-hints b{display:none}
  .scene-game.keyboard-game .keyboard-hints-full{display:none}.scene-game.keyboard-game .keyboard-hints-compact{display:inline}
@@ -105,21 +113,18 @@
 }
 @media(max-height:430px) and (max-width:499px){.scene-game.keyboard-game :is(.topline,.mission,.combat-feedback){display:none}}
 
-/* Three numbered items share one bar; the interaction and wallet share its footer. */
-.scene-game.keyboard-game .supply-hud{grid-template-columns:minmax(0,1fr);align-content:center;gap:8px}
-.scene-game.keyboard-game .supply-hud>.inventory-bar{display:grid}
-.scene-game.keyboard-game .supply-hud>.supply-footer{display:grid;grid-template-columns:minmax(0,1fr) 92px;align-items:center;gap:8px}
-.scene-game.keyboard-game .supply-footer .wallet{flex-wrap:wrap;gap:0 4px}
-.scene-game.keyboard-game .supply-footer .wallet-label{order:-1;flex-basis:100%;line-height:12px;text-align:center}
-@media(max-width:800px),(max-height:500px){
- .scene-game.keyboard-game .supply-hud{gap:4px}
- .scene-game.keyboard-game .supply-hud>.supply-footer{grid-template-columns:minmax(0,1fr) 92px;gap:4px}
-}
 @media(max-width:499px){
- .scene-game.keyboard-game .combat-controls{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:'supplies supplies' 'heroes skills' 'will will'}
- .scene-game.keyboard-game .combat-controls:not(:has(.will-strip)){grid-template-areas:'supplies supplies' 'heroes skills'}
- .scene-game.keyboard-game .supply-hud{grid-template-columns:minmax(140px,1fr) 120px;gap:8px}
- .scene-game.keyboard-game .supply-hud>.supply-footer{grid-template-columns:minmax(0,1fr);gap:2px}
- .scene-game.keyboard-game .supply-footer .wallet{order:2;display:flex;flex-wrap:nowrap}
- .scene-game.keyboard-game .supply-footer .wallet-label{order:0;flex-basis:auto;line-height:18px}
+ .scene-game.keyboard-game .combat-controls{grid-template-columns:minmax(0,1fr);grid-template-areas:'supplies' 'heroes' 'skills'}
+ .scene-game.keyboard-game .will-strip{width:calc(50% - 3px)}
+}
+/* A very small keyboard window uses three narrow, equal-height dock columns. */
+@media(max-width:499px) and (max-height:430px){
+ .scene-game.keyboard-game .hud-wallet{left:max(12px,env(safe-area-inset-left));right:auto;top:calc(64px + env(safe-area-inset-top))}
+ .scene-game.keyboard-game .combat-controls{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:'supplies heroes skills'}
+ .scene-game.keyboard-game .hero-row{grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(3,44px)}
+ .scene-game.keyboard-game .supply-hud>.inventory-bar{grid-template-columns:minmax(0,1fr)}
+ .scene-game.keyboard-game .supply-hud .inventory-item.item-slot{height:44px;min-height:44px}
+ .scene-game.keyboard-game .supply-hud .inventory-item svg{top:8px}
+ .scene-game.keyboard-game .skill-strip{grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(3,44px);grid-template-areas:'skill' 'extra' 'interact'}
+ .scene-game.keyboard-game .will-strip{width:calc((100% - 12px) / 3)}
 }

@@ -43,8 +43,8 @@ export class RiverWorld extends ChapterWorld{
  perform(l:Landmark){if(!this.isRiver){super.perform(l);return;}this.flags.add(l.id);this.channel=null;this.effect('purify',l.x,l.y);
   if(l.kind==='knot')this.talk('여울','매듭이 풀렸어. 물길에 작은 불을 나누자.');if(l.kind==='parcel')this.talk('나루 장인','두고 온 짐까지 챙겨 주었구나. 고맙다.');
   if(l.kind==='riverlamp'){this.saveCheckpoint(this.config.checkpointFlags.indexOf(l.id)+1);this.talk('솔깃','배가 따라올 등불이야. 두 불이 나루를 이어 줄 거야.');}
-  if(l.id==='escort-start'&&this.boat){this.boat.leg=0;this.boat.state='moving';this.talk('여울','배는 물길을, 우리는 흙빛 둑과 나무다리를 따라가자. 정박한 곳의 적을 모두 정리하면 다시 출발해.');this.onConversation({kind:'phase',speaker:'여울',text:this.dialogue.text});}
-  if(l.id==='turtle-gate'){this.phase='boss';this.spawnTurtle();this.saveCheckpoint(1);this.talk('솔깃','물줄기를 피한 뒤 목의 매듭을 공격해. 수문이 닫히면 빛나는 손잡이 곁에서 E를 길게 눌러 줘.');this.onConversation({kind:'phase',speaker:'솔깃',text:this.dialogue.text});}
+  if(l.id==='escort-start'&&this.boat){this.boat.leg=0;this.boat.state='moving';this.talk('여울','배가 움직이기 시작했어. 우리는 둑과 나무다리를 따라가자. 정박한 곳의 그을음을 모두 정화하면 배도 다시 출발할 수 있어.');this.onConversation({kind:'phase',speaker:'여울',text:this.dialogue.text});}
+  if(l.id==='turtle-gate'){this.phase='boss';this.spawnTurtle();this.saveCheckpoint(1);this.talk('솔깃','거북이 물줄기를 보내고 있어. 먼저 피하고 목의 매듭이 드러나길 기다리자. 수문이 닫히면 빛나는 손잡이 곁에서 E를 길게 눌러 줘.');this.onConversation({kind:'phase',speaker:'솔깃',text:this.dialogue.text});}
   if(l.kind==='handle'){this.gateActive=null;this.gateIndex=(this.gateIndex+1)%2;this.gateClock=8;this.bombs=[];const boss=this.enemies.find(e=>e.type==='boss');if(boss){boss.mode='open';boss.timer=3;boss.warning=null;boss.pattern++;}this.bossPatterns.push('handle-open');this.talk('여울','흐름이 멈췄어!3.5초 동안 매듭이 열려.');}
   if(l.id==='turtle-purify'){this.gateActive=null;this.talk('청동거북','작은 불이 다시 물길을 돌보는구나. 중앙 수문을 열어 다오. 오른쪽 위 벽화에는 수문 기록도 남아 있단다.');}
   if(l.kind==='record')this.talk('솔깃','그을음은 봄그릇에서 나왔어. 중앙 수문을 열면 다음 길이 이어져.');if(l.kind==='central')this.complete();

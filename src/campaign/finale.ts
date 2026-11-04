@@ -1,4 +1,5 @@
 import {RoyalWorld} from './royal';import {type StageId,type Landmark,type Rect,slide,crosses,route} from './stages';import {type Resume,validateResume} from './progress';import {type Enemy,type Point,type Hero,type Input,dist,direction,segmentDistance} from '../game/expedition';
+import {FAREWELLS} from './story';
 export const FINALE_RULES={defenseTime:30,defenseWaves:2,lanternHp:100,archerHp:45,archerDamage:10,archerWarning:1,archerInterval:3,shotSpeed:260,shotRange:420,mukwoonHp:900,bigDamage:24,handWarning:1.3,handRange:300,handHalfAngle:.65,opening:3,knotGap:4,knotHold:1.5,floor:225,waveWarning:1.2,waveRadius:90} as const;
 export const MOUNTAIN_LAMP={x:250,y:355};export const MOUNTAIN_GATES:Rect[]=[{x:360,y:175,w:24,h:370,kind:'rock'},{x:635,y:175,w:24,h:370,kind:'rock'}];
 export type FinalDanger={kind:'hand'|'wave',x:number,y:number,angle:number,range:number,half:number,r:number,time:number,total:number};export type EnemyShot=Point&{id:number,dx:number,dy:number,left:number,objective:boolean};
@@ -39,7 +40,7 @@ export class FinaleWorld extends RoyalWorld{
   if(l.kind==='fearknot'){const b=this.enemies.find(e=>e.type==='boss');if(b){b.mode='open';b.timer=3.5;b.warning=null;}this.knotWindow=0;this.danger=null;this.bossPatterns.push('fear-knot-'+this.knots);this.talk('여울','이 매듭은 풀렸어. 맞아도 이미 푼 약속은 남아 있어.');if(this.knots===3&&b&&b.hp<=225)this.enterFinalPhase3(b);}
   if(l.kind==='release'){this.enterVillage();this.saveCheckpoint(2);this.talk('묵운','마을이 어두웠구나… 나도 작은 등불지기가 되어 함께 나눌게.');}
   if(l.kind==='villagelamp'){this.villageLights++;this.talk('재콩',this.villageLights===3?'세 마을에 봄이 돌아왔구나. 인사를 마쳤으면 원정대 깃발 아래 모이렴.':'작은 불씨가 꽃과 물길을 깨우고 있어.');}
-  if(l.kind==='farewell'){const text:Record<string,[string,string]>={'end-hodam':['호담','무서운 건 안 없어졌어. 그런데 이제 혼자 무섭지는 않아.'],'end-yeoul':['여울','같이 지킬 자리를 남겼어. 나도 잠깐 기대어 쉬어 갈게.'],'end-solgit':['솔깃','모르는 길은 다음에도 물어볼래. 우리 쉼터를 지도에 그려 둘게.'],'end-jaekong':['재콩','작은 묵운과 등불집을 지키마. 불이 갈 곳을 함께 지켜 주렴.']};this.talk(...text[l.id]);this.persistVillage();this.onConversation({kind:'farewell',speaker:this.dialogue.speaker,text:this.dialogue.text});}
+  if(l.kind==='farewell'){const farewell=FAREWELLS.find(f=>f.id===l.id)!;this.talk(farewell.speaker,farewell.text);this.persistVillage();this.onConversation({kind:'farewell',speaker:this.dialogue.speaker,text:this.dialogue.text});}
   if(l.kind==='villagelamp')this.persistVillage();
   if(l.kind==='finish')this.complete();
  }
