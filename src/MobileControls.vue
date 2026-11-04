@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {ref,computed,watch,nextTick,onMounted,onBeforeUnmount} from 'vue';
-import InventoryBar from './InventoryBar.vue';
+import HeroPortrait from './HeroPortrait.vue';import InventoryBar from './InventoryBar.vue';
 import {HEROES,type Point} from './game/expedition';
 import {TouchInput,unit,type TouchState,type TouchAction,type AimPreview,type TouchPreferences} from './game/touch-input';
 const props=defineProps<{compact:boolean;portraits:string;active:boolean;resetVersion:number;state:any;stick:TouchPreferences['stick'];extraUnlocked:boolean;extraCd:number;extraName:string;ultimates:boolean;mushrooms:number;leaves:number;twigs:number;interaction:string}>();
@@ -42,7 +42,7 @@ onBeforeUnmount(()=>{window.removeEventListener('resize',reset);reset();});
 <div ref="root" class="mobile-controls" :class="{compact}" data-result="mobile-controls" aria-label="터치 전투 조작" @pointermove="move" @pointerup="finish($event)" @pointercancel="finish($event,true)" @lostpointercapture="finish($event,true)">
   <section class="touch-left" aria-label="이동, 아이템과 장수 교대">
     <p class="touch-caption">{{stick==='floating'?'왼쪽을 누르고 끌어 이동':'이동 스틱'}} · 손을 떼면 멈춤</p>
-    <div class="touch-heroes" aria-label="장수 교대"><button v-for="(h,n) in HEROES" :key="h.name" :data-touch="'hero-'+n" :aria-label="h.name+'로 교대'" :aria-pressed="state.hero===n" :disabled="!active||state.hero===n||state.switchCd>0" @pointerdown.prevent="action('hero',n as 0|1|2)" @click="keyboard($event,'hero',n as 0|1|2)"><span class="touch-portrait" aria-hidden="true" :style="{backgroundImage:'url('+portraits+')',backgroundPosition:'0% '+n*100/3+'%'}"></span>{{h.name}}<small>{{state.hero===n?'현재':state.switchCd>0?state.switchCd.toFixed(1):'교대'}}</small></button></div>
+    <div class="touch-heroes" aria-label="장수 교대"><button v-for="(h,n) in HEROES" :key="h.name" :data-touch="'hero-'+n" :aria-label="h.name+'로 교대'" :aria-pressed="state.hero===n" :disabled="!active||state.hero===n||state.switchCd>0" @pointerdown.prevent="action('hero',n as 0|1|2)" @click="keyboard($event,'hero',n as 0|1|2)"><HeroPortrait class="touch-portrait" aria-hidden="true" :atlas="portraits" :hero="n"/>{{h.name}}<small>{{state.hero===n?'현재':state.switchCd>0?state.switchCd.toFixed(1):'교대'}}</small></button></div>
     <InventoryBar touch :compact="compact" :active="active" :reset-version="resetVersion" :selected="state.activeItem||1" :mushrooms="mushrooms" :twigs="twigs" :leaves="leaves" :hp="state.hp" :item-cd="state.itemCd||0" @start="emit('itemStart',$event)" @end="emit('itemEnd',$event)"/>
     <button class="touch-stick" data-touch="move" aria-label="이동 조이스틱" :disabled="!active" :style="stickStyle" @pointerdown.prevent="startMove"><span class="stick-base"><span class="stick-knob"></span></span><span class="stick-label" aria-hidden="true">이동</span></button>
   </section>

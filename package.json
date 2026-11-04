@@ -31,7 +31,9 @@
     "test:browser:inventory": "tsx tests/inventory-browser.ts",
     "test:browser:narrative": "tsx tests/narrative-browser.ts",
     "test:browser:story-pages": "tsx tests/story-pagination-browser.ts",
-    "test:browser:combat-controls": "tsx tests/combat-controls-browser.ts"
+    "test:browser:combat-controls": "tsx tests/combat-controls-browser.ts",
+    "test:browser:performance": "tsx tests/mobile-performance-browser.ts",
+    "test:browser:terrain": "tsx tests/terrain-presentation-browser.ts"
   },
   "dependencies": {
     "phaser": "3.90.0",

@@ -1,5 +1,5 @@
-import Phaser from 'phaser';import {packSprites} from './art';
-import {Expedition,type Point} from './expedition';
+import Phaser from 'phaser';import {fieldGraphics} from './field-graphics';import {packSprites} from './art';
+import {Expedition,type Point,type Enemy} from './expedition';
 import {unit,type TouchState,type AimPreview} from './touch-input';
 import {mobileCameraFrame} from './mobile-camera';import {desktopCameraFrame} from './desktop-camera';
 export const BG=new URL('../assets/springfire/optimized/springfire-background.webp',import.meta.url).href;
@@ -12,13 +12,14 @@ export class Field extends Phaser.Scene{
  art!:Phaser.GameObjects.Image;backdrop:{image:Phaser.GameObjects.Image,dx:number,dy:number}[]=[];private backdropKey='';player!:Phaser.GameObjects.Sprite;lantern!:Phaser.GameObjects.Sprite;g!:Phaser.GameObjects.Graphics;
  mobileView=false;followView=false;private viewWidth=960;private viewHeight=600;
  actors=new Map<number,Phaser.GameObjects.Sprite>();labels=new Map<number,Phaser.GameObjects.Text>();seen=new Set<number>();lastUI=0;audio?:AudioContext;
+ private paintDirty=true;private publishedPhase='';
  constructor(){super('springfire');}
  preload(){this.load.image('field',BG);this.load.image('atlas-raw',ATLAS);}
  create(){const raw=this.textures.get('atlas-raw').getSourceImage() as HTMLImageElement;
  const packed=packSprites(raw);this.atlasUrl=packed.toDataURL();const packedTexture=this.textures.addCanvas('atlas',packed)!;for(let i=0;i<16;i++)packedTexture.add(String(i),0,(i%4)*256,Math.floor(i/4)*256,256,256);
  for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)if(dx||dy)this.backdrop.push({dx,dy,image:this.add.image(480+dx*960,300+dy*600,'field').setDisplaySize(960,600).setFlipX(Math.abs(dx)%2===1).setFlipY(Math.abs(dy)%2===1).setDepth(-10).setVisible(false)});
  this.art=this.add.image(480,300,'field').setDisplaySize(960,600);
- this.g=this.add.graphics().setDepth(4);this.lantern=this.add.sprite(480,355,'atlas',15).setDisplaySize(78,78).setDepth(3);
+ this.g=fieldGraphics(this).setDepth(4);this.lantern=this.add.sprite(480,355,'atlas',15).setDisplaySize(78,78).setDepth(3);
  this.player=this.add.sprite(155,425,'atlas',0).setDisplaySize(88,88).setDepth(10);
  this.input.keyboard?.on('keydown',this.down,this);this.input.keyboard?.on('keyup',this.up,this);
  this.input.on('pointermove',(p:Phaser.Input.Pointer)=>{if(this.isTouchPointer(p))return;if(!this.paused&&p.x>=0&&p.x<=this.viewWidth&&p.y>=0&&p.y<=this.viewHeight){this.aimPoint=this.screenPoint(p);if(this.held.has('Mouse'))this.aimMode='pointer';}});
@@ -29,7 +30,7 @@ export class Field extends Phaser.Scene{
  this.model.onSound=k=>this.soundNote(k);this.ready=true;this.onReady();this.emit();}
  isTouchPointer(p:Phaser.Input.Pointer){return p.wasTouch||!!(p.event as {sourceCapabilities?:{firesTouchEvents?:boolean}}|undefined)?.sourceCapabilities?.firesTouchEvents;}
  get attackAim(){if(this.touchAimPreview)return this.touchPoint(this.touchAimPreview.direction,192);if(this.touchInputData.attack&&this.touchInputData.aim)return this.touchPoint(this.touchInputData.aim,300);return this.aimMode==='pointer'?this.aimPoint:undefined;}
- setView(mobile:boolean,width=960,height=600,follow=mobile){this.mobileView=mobile;this.followView=follow;this.viewWidth=follow?width:960;this.viewHeight=follow?height:600;this.frameView();}
+ setView(mobile:boolean,width=960,height=600,follow=mobile){this.mobileView=mobile;this.followView=follow;this.viewWidth=follow?width:960;this.viewHeight=follow?height:600;this.invalidatePaint();this.frameView();}
  frameView(){const camera=this.cameras?.main;if(!camera)return;camera.setViewport(0,0,this.viewWidth,this.viewHeight);if(this.followView){const frame=(this.mobileView?mobileCameraFrame:desktopCameraFrame)(this.viewWidth,this.viewHeight,this.model);camera.setZoom(frame.zoom).centerOn(frame.centerX,frame.centerY);const key=[this.art.texture.key,this.art.displayWidth,this.art.displayHeight,this.art.x,this.art.y].join('/');if(key!==this.backdropKey||!this.backdrop[0]?.image.visible){for(const tile of this.backdrop)tile.image.setTexture(this.art.texture.key).setDisplaySize(this.art.displayWidth,this.art.displayHeight).setPosition(this.art.x+tile.dx*this.art.displayWidth,this.art.y+tile.dy*this.art.displayHeight).setVisible(true);this.backdropKey=key;}}else{camera.setZoom(1).setScroll(0,0);if(this.backdrop[0]?.image.visible)for(const tile of this.backdrop)tile.image.setVisible(false);}}
  cameraSnapshot(){const c=this.cameras?.main;return {mobile:this.mobileView,follow:this.followView,mode:this.followView?(this.mobileView?'touch':'keyboard'):'map',width:this.viewWidth,height:this.viewHeight,zoom:c?.zoom||1,world:c?{x:c.worldView.x,y:c.worldView.y,w:c.worldView.width,h:c.worldView.height}:null,playerScreen:c?{x:(this.model.x-c.worldView.x)*c.zoom,y:(this.model.y-c.worldView.y)*c.zoom}:null};}
  screenPoint(point:Point){const camera=this.cameras?.main;if(!camera)return {...point};return camera.getWorldPoint(point.x,point.y);}
@@ -58,16 +59,17 @@ export class Field extends Phaser.Scene{
  endItem(slot:1|2|3){if(this.pointerItem===slot)this.pointerItem=undefined;if(this.fuelChannel?.slot===slot&&!this.itemHeld(this.fuelChannel.slot))this.fuelChannel=undefined;}
  itemHeld(slot:2|3){return this.pointerItem===slot||this.held.has('Digit'+slot)||this.held.has('Numpad'+slot);}
  get interactionKey(){const fuel=this.fuelChannel;return fuel&&fuel.channel===(this.model as any).channel&&this.itemHeld(fuel.slot)?String(fuel.slot):'E';}
- emit(){this.onSnapshot({...this.model.snapshot(),interactionKey:this.interactionKey,activeItem:this.activeItem,paused:this.paused,ready:this.ready,touchEpoch:this.touchEpoch,cameraView:this.cameraSnapshot(),canvasCount:document.querySelectorAll('canvas').length});}
- update(_time:number,ms:number){if(!this.ready)return;const dt=Math.min(ms/1000,.05);const move=this.move();if(!this.paused){const previousAttack=this.model.lastAttack;this.model.step(dt,{...move,attack:this.touchInputData.attack||this.held.has('KeyJ')||this.held.has('Mouse')||this.pendingAttack>0,aim:this.attackAim,interact:this.held.has('KeyE')||this.held.has('TouchInteract')||this.interactionKey!=='E'});this.pendingAttack=this.model.lastAttack!==previousAttack?0:Math.max(0,this.pendingAttack-dt);if(this.pendingSkill>0){if(this.model.hero!==this.pendingSkillHero||this.model.skill(this.attackAim))this.pendingSkill=0;else this.pendingSkill=Math.max(0,this.pendingSkill-dt);}}this.paint(move);this.frameView();
- if(this.model.elapsed-this.lastUI>.08||!this.model.playing){this.lastUI=this.model.elapsed;this.emit();}}
+ invalidatePaint(){this.paintDirty=true;}
+ emit(){this.invalidatePaint();this.publishedPhase=this.model.phase;this.onSnapshot({...this.model.snapshot(),interactionKey:this.interactionKey,activeItem:this.activeItem,paused:this.paused,ready:this.ready,touchEpoch:this.touchEpoch,cameraView:this.cameraSnapshot(),canvasCount:document.querySelectorAll('canvas').length});}
+ update(_time:number,ms:number){if(!this.ready)return;const dt=Math.min(ms/1000,.05),running=!this.paused&&this.model.playing;const move=this.move();if(!this.paused){const previousAttack=this.model.lastAttack;this.model.step(dt,{...move,attack:this.touchInputData.attack||this.held.has('KeyJ')||this.held.has('Mouse')||this.pendingAttack>0,aim:this.attackAim,interact:this.held.has('KeyE')||this.held.has('TouchInteract')||this.interactionKey!=='E'});this.pendingAttack=this.model.lastAttack!==previousAttack?0:Math.max(0,this.pendingAttack-dt);if(this.pendingSkill>0){if(this.model.hero!==this.pendingSkillHero||this.model.skill(this.attackAim))this.pendingSkill=0;else this.pendingSkill=Math.max(0,this.pendingSkill-dt);}}if(running||this.paintDirty){this.paintDirty=false;this.paint(move);this.frameView();}
+ if(this.model.elapsed-this.lastUI>.08||this.model.phase!==this.publishedPhase){this.lastUI=this.model.elapsed;this.emit();}}
  missionCue():Point|null{const m=this.model;return (m.phase==='approach'&&m.enemies.length===0)||(m.phase==='defense'&&!m.defenseStarted)||m.phase==='purify'?m.target:null;}
- paint(move:Point){const m=this.model,g=this.g;g.clear();const ending=m.phase==='ending';this.art.setTint(ending?0xffedc8:0xffffff);
- // All collision-safe ground is indicated by the pale courtyard, not decorative mountains.
- g.fillStyle(0xefd9ad,.15).fillRoundedRect(58,165,844,388,24);g.lineStyle(1,0xe9d1a3,.35).strokeRoundedRect(58,165,844,388,24);
+ enemyCaption(e:Enemy):string{return e.mark>0?'✦ 표식':e.type==='boss'?(e.mode==='open'?'매듭 열림':'갑옷 닫힘 · 50%'):e.type==='shield'&&e.open>0?'빈틈':e.objective?'등불 노림':'';}
+ paint(move:Point){const m=this.model,g=this.g;g.clear();this.art.clearTint();
+ // Preserve the scenery's ground and shadows. Local terrain cues show hazards.
  if(m.phase==='defense'){const at=m.defensePosition;this.lantern.setVisible(true).setPosition(at.x,at.y).setTint(m.lantern>0?0xffffff:0x605345);g.lineStyle(2,0x138575,.7).strokeCircle(at.x,at.y+15,45);}
  else this.lantern.setVisible(m.phase==='ending').setPosition(710,270);
- const t=this.missionCue();if(t){g.fillStyle(0xffcd55,.28+.1*Math.sin(m.elapsed*4)).fillCircle(t.x,t.y,38);g.lineStyle(3,0xffedb2).strokeCircle(t.x,t.y,40);}
+ const t=this.missionCue();if(t){g.fillStyle(0xffcd55,.10+.04*Math.sin(m.elapsed*4)).fillCircle(t.x,t.y,38);g.lineStyle(3,0xffedb2).strokeCircle(t.x,t.y,40);}
  for(let i=0;i<2;i++)if(m.snacks[i]){const p=[{x:150,y:495},{x:810,y:490}][i];g.fillStyle(0x443c2c,.18).fillEllipse(p.x,p.y+9,35,12);for(const offset of [-9,10]){g.fillStyle(0xf5dca3).fillRoundedRect(p.x+offset-3,p.y-7,7,18,3);g.fillStyle(offset<0?0xac7049:0xd9a85a).fillEllipse(p.x+offset,p.y-8,24,17);g.fillStyle(0xf7e6bb,.9).fillCircle(p.x+offset-4,p.y-11,2).fillCircle(p.x+offset+5,p.y-8,2);}}
  const drops=(m as any).leafDrops||[];for(const leaf of drops){g.fillStyle(0x4f4330,.15).fillEllipse(leaf.x,leaf.y+9,24,8);g.fillStyle(0xb98445).fillEllipse(leaf.x,leaf.y,22,12);g.lineStyle(2,0x795333).lineBetween(leaf.x-10,leaf.y+5,leaf.x+8,leaf.y-3);g.lineStyle(1,0xf2cd82).lineBetween(leaf.x-4,leaf.y+2,leaf.x-3,leaf.y-5);if(leaf.twigs){g.lineStyle(4,0x795333).lineBetween(leaf.x-12,leaf.y+5,leaf.x+10,leaf.y-8);g.lineStyle(2,0xd2a163).lineBetween(leaf.x-10,leaf.y+4,leaf.x+8,leaf.y-7);g.lineBetween(leaf.x+2,leaf.y-3,leaf.x+1,leaf.y-11);}}
  for(const drop of (m as any).moneyDrops||[]){const x=drop.x+15,y=drop.y-14;g.fillStyle(0x342d20,.22).fillEllipse(x,y+10,22,7);if(drop.kind==='pouch'){g.fillStyle(0x8f653a).fillTriangle(x-5,y-12,x+5,y-12,x,y-4).fillEllipse(x,y+1,21,22);g.lineStyle(2,0xe8ca82).lineBetween(x-6,y-6,x+6,y-6);g.fillStyle(0xf0c760).fillCircle(x,y+3,4);}else{g.fillStyle(0xf3ca60).fillCircle(x,y,8);g.lineStyle(2,0x96622e).strokeCircle(x,y,8);g.lineStyle(1,0xffedb0).strokeCircle(x,y,5);g.lineBetween(x,y-3,x,y+3);}}
@@ -77,7 +79,7 @@ export class Field extends Phaser.Scene{
  for(const e of m.enemies){let s=this.actors.get(e.id);if(!s){s=this.add.sprite(e.x,e.y,'atlas',e.type==='boss'?14:e.type==='shield'?13:12);this.actors.set(e.id,s);const label=this.add.text(e.x,e.y,'',{fontFamily:'sans-serif',fontSize:'13px',color:'#fff5cf',stroke:'#473c2d',strokeThickness:4}).setOrigin(.5).setDepth(20);this.labels.set(e.id,label);}
  const size=e.type==='boss'?145:e.type==='shield'?80:60;s.setVisible(this.started).setDisplaySize(size,size).setPosition(e.x,e.y-12).setFlipX(e.face.x<0).setDepth(7+e.y/1000).setTint(e.mark>0?0xffcf75:e.type==='boss'&&e.mode==='open'?0xffe8aa:0xffffff);
  g.fillStyle(0x3a3028,.18).fillEllipse(e.x,e.y+22,e.r*2,12);g.fillStyle(0x59493d,.8).fillRoundedRect(e.x-26,e.y-size*.53,52,5,2);g.fillStyle(e.type==='boss'?0x9d6438:0x497c65).fillRoundedRect(e.x-26,e.y-size*.53,52*e.hp/e.max,5,2);
- this.labels.get(e.id)?.setPosition(e.x,e.y-size*.65).setText(e.mark>0?'✦ 표식':e.type==='boss'?(e.mode==='open'?'매듭 열림':'갑옷 닫힘 · 50%'):e.type==='shield'&&e.open>0?'빈틈':e.objective?'등불 노림':'');
+ this.labels.get(e.id)?.setPosition(e.x,e.y-size*.65).setText(this.enemyCaption(e));
  if(e.warning){const w=e.warning;g.lineStyle(3,0xb93732,.95);g.fillStyle(0xd55c41,.17);
  if(w.kind==='circle'){g.fillCircle(w.tx,w.ty,w.r);g.strokeCircle(w.tx,w.ty,w.r);g.lineStyle(2,0xffe0b0,.9);g.strokeCircle(w.tx,w.ty,w.r*(1-w.time/w.total));}
  else{const dx=w.tx-w.x,dy=w.ty-w.y,len=Math.hypot(dx,dy)||1,nx=-dy/len*w.r,ny=dx/len*w.r;const points=[{x:w.x+nx,y:w.y+ny},{x:w.tx+nx,y:w.ty+ny},{x:w.tx-nx,y:w.ty-ny},{x:w.x-nx,y:w.y-ny}];g.fillPoints(points,true).strokePoints(points,true);for(let f=.15;f<1;f+=.2){g.lineBetween(w.x+dx*f+nx,w.y+dy*f+ny,w.x+dx*f-nx,w.y+dy*f-ny);}}

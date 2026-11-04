@@ -62,5 +62,6 @@ export class RiverWorld extends ChapterWorld{
  optionalComplete(){if(this.stageId==='2-1')return ['parcel-a','parcel-b','parcel-c'].every(id=>this.flags.has(id));if(this.stageId==='2-2')return (this.boat?.hp||0)>=50;if(this.stageId==='2-3')return this.flags.has('river-record');return super.optionalComplete();}
  complete(){if(this.stageId==='2-2'&&(!this.boat||this.boat.hp<=0))return;if(this.stageId==='2-3'&&!this.flags.has('central-gate'))return;super.complete();}
  step(dt:number,input:Input={x:0,y:0}){if(!this.playing)return;this.waveCd=Math.max(0,this.waveCd-Math.max(0,Math.min(.05,dt)));super.step(dt,input);}
- snapshot(){return JSON.parse(JSON.stringify({...super.snapshot(),waveUnlocked:this.waveUnlocked,waveCd:this.waveCd,river:{boat:this.boat,gateActive:this.gateActive,gateClock:this.gateClock,barrier:this.barrier,openedHandle:this.openedHandle,healthLocked:this.stageId==='2-3'&&!this.openedHandle,bombs:this.bombs},map:{solids:this.collisionSolids,hazards:this.config.hazards,landmarks:this.landmarks}}));}
+ protected snapshotMap():any{return {solids:this.collisionSolids,hazards:this.config.hazards,landmarks:this.landmarks};}
+ protected snapshotData():any{return {...super.snapshotData(),waveUnlocked:this.waveUnlocked,waveCd:this.waveCd,river:{boat:this.boat,gateActive:this.gateActive,gateClock:this.gateClock,barrier:this.barrier,openedHandle:this.openedHandle,healthLocked:this.stageId==='2-3'&&!this.openedHandle,bombs:this.bombs}};}
 }

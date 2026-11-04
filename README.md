@@ -57,6 +57,8 @@ node scripts/audit-resources.mjs dist
 - [봄불 프로젝트 디자인 적용 기준](docs/DESIGN_SYSTEM.md)
 - [양손 배치·고정 전투 조작부 검수](docs/COMBAT_CONTROLS_REVIEW_2026-11-04.md)
 - [대화 연결과 문장 퇴고 검수](docs/NARRATIVE_EDIT_REVIEW_2026-11-04.md)
+- [모바일 성능 개선 검수](docs/MOBILE_PERFORMANCE_REVIEW_2026-11-04.md)
+- [전장 배경·지형 검수](docs/TERRAIN_PRESENTATION_REVIEW_2026-11-04.md)
 - [도입부→모바일 플레이 화면 보완](docs/MOBILE_PRESENTATION_REVIEW_2026-11-03.md)
 - [전체 화면 공통 정렬 적용](docs/SCREEN_ALIGNMENT_REVIEW_2026-11-03.md)
 - [이번 디자인 검토·수정·검증 기록](docs/DESIGN_REVIEW_2026-11-03.md)
