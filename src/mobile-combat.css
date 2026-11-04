@@ -104,3 +104,22 @@
  .scene-game.keyboard-game .mission>small{display:none}
 }
 @media(max-height:430px) and (max-width:499px){.scene-game.keyboard-game :is(.topline,.mission,.combat-feedback){display:none}}
+
+/* Three numbered items share one bar; the interaction and wallet share its footer. */
+.scene-game.keyboard-game .supply-hud{grid-template-columns:minmax(0,1fr);align-content:center;gap:8px}
+.scene-game.keyboard-game .supply-hud>.inventory-bar{display:grid}
+.scene-game.keyboard-game .supply-hud>.supply-footer{display:grid;grid-template-columns:minmax(0,1fr) 92px;align-items:center;gap:8px}
+.scene-game.keyboard-game .supply-footer .wallet{flex-wrap:wrap;gap:0 4px}
+.scene-game.keyboard-game .supply-footer .wallet-label{order:-1;flex-basis:100%;line-height:12px;text-align:center}
+@media(max-width:800px),(max-height:500px){
+ .scene-game.keyboard-game .supply-hud{gap:4px}
+ .scene-game.keyboard-game .supply-hud>.supply-footer{grid-template-columns:minmax(0,1fr) 92px;gap:4px}
+}
+@media(max-width:499px){
+ .scene-game.keyboard-game .combat-controls{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:'supplies supplies' 'heroes skills' 'will will'}
+ .scene-game.keyboard-game .combat-controls:not(:has(.will-strip)){grid-template-areas:'supplies supplies' 'heroes skills'}
+ .scene-game.keyboard-game .supply-hud{grid-template-columns:minmax(140px,1fr) 120px;gap:8px}
+ .scene-game.keyboard-game .supply-hud>.supply-footer{grid-template-columns:minmax(0,1fr);gap:2px}
+ .scene-game.keyboard-game .supply-footer .wallet{order:2;display:flex;flex-wrap:nowrap}
+ .scene-game.keyboard-game .supply-footer .wallet-label{order:0;flex-basis:auto;line-height:18px}
+}

@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import {ref,computed,watch,nextTick,onMounted,onBeforeUnmount} from 'vue';
+import InventoryBar from './InventoryBar.vue';import Wallet from './Wallet.vue';
 import {HEROES,type Point} from './game/expedition';
 import {TouchInput,unit,type TouchState,type TouchAction,type AimPreview,type TouchPreferences} from './game/touch-input';
-const props=defineProps<{compact:boolean;portraits:string;active:boolean;resetVersion:number;state:any;stick:TouchPreferences['stick'];extraUnlocked:boolean;extraCd:number;extraName:string;ultimates:boolean;mushrooms:number;leaves:number;interaction:string}>();
-const emit=defineEmits<{input:[TouchState];action:[TouchAction];preview:[AimPreview|undefined]}>();
+const props=defineProps<{compact:boolean;portraits:string;active:boolean;resetVersion:number;state:any;stick:TouchPreferences['stick'];extraUnlocked:boolean;extraCd:number;extraName:string;ultimates:boolean;mushrooms:number;leaves:number;twigs:number;reduced:boolean;interaction:string}>();
+const emit=defineEmits<{input:[TouchState];action:[TouchAction];preview:[AimPreview|undefined];itemStart:[slot:1|2|3];itemEnd:[slot:1|2|3]}>();
 const input=new TouchInput(),revision=ref(0),root=ref<HTMLElement>(),cancelZone=ref<HTMLElement>();
 const captured=new Map<number,HTMLElement>();let interactOwner:number|null=null;
-const interactionLabel=computed(()=>props.state.channel?'조사 중':props.interaction.includes('가까이')?'접근':props.interaction.includes('기록 완료')?'완료':props.interaction.includes('단서 필요')?'단서 필요':props.interaction.includes('다시 읽기')?'다시 읽기':props.interaction.includes('이야기')?'이야기':props.interaction.includes('줍기')?'줍기':props.interaction.includes('채집')?'채집':'조사');
+const interactionLabel=computed(()=>props.state.channel?(props.state.channel.fuel?'연료 넣기':'조사 중'):props.interaction.includes('가까이')?'접근':props.interaction.includes('기록 완료')?'완료':props.interaction.includes('단서 필요')?'단서 필요':props.interaction.includes('다시 읽기')?'다시 읽기':props.interaction.includes('이야기')?'이야기':props.interaction.includes('줍기')?'줍기':props.interaction.includes('채집')?'채집':'조사');
 const interactionHelp=computed(()=>props.state.channel?Math.max(0,props.state.channel.total-props.state.channel.time).toFixed(1)+'초':interactionLabel.value==='접근'?'더 가까이':interactionLabel.value==='완료'?'이미 기록':interactionLabel.value==='단서 필요'?'산 · 물 · 별':['줍기','채집'].includes(interactionLabel.value)?'한 번 누르기':props.compact?'길게':'길게 누르기');
 const target=ref<{id:number;kind:AimPreview['kind'];origin:Point;direction:Point;canceled:boolean}|null>(null);
 const touch=computed(()=>{revision.value;return input.snapshot();});
@@ -42,9 +43,8 @@ onBeforeUnmount(()=>{window.removeEventListener('resize',reset);reset();});
   <section class="touch-left" aria-label="이동과 소지품"><p v-if="interaction!=='줍기 / 조사'" class="touch-context">{{interaction}}</p>
     <p class="touch-caption">{{stick==='floating'?'왼쪽을 누르고 끌어 이동':'이동 스틱'}} · 손을 떼면 멈춤</p>
     <button class="touch-stick" data-touch="move" aria-label="이동 조이스틱" :disabled="!active" :style="stickStyle" @pointerdown.prevent="startMove"><span class="stick-base"><span class="stick-knob"></span></span><span class="stick-label" aria-hidden="true">이동</span></button>
-    <button :aria-label="interaction+' · '+interactionHelp" class="touch-interact" data-touch="interact" :disabled="!active" @pointerdown.prevent="startInteract" @keydown.enter.stop.prevent="action('interact-start')" @keyup.enter.stop.prevent="action('interact-end')" @keydown.space.stop.prevent="action('interact-start')" @keyup.space.stop.prevent="action('interact-end')" @blur="action('interact-end')">{{interactionLabel}}<small>{{interactionHelp}}</small></button>
-    <button data-touch="mushroom" :disabled="!active||mushrooms===0||state.hp>=120||state.itemCd>0" @pointerdown.prevent="action('mushroom')" @click="keyboard($event,'mushroom')">버섯 {{mushrooms}}<small>회복</small></button>
-    <span class="touch-inventory">마른 잎 {{leaves}}</span>
+    <InventoryBar touch :compact="compact" :active="active" :reset-version="resetVersion" :selected="state.activeItem||1" :mushrooms="mushrooms" :twigs="twigs" :leaves="leaves" :hp="state.hp" :item-cd="state.itemCd||0" @start="emit('itemStart',$event)" @end="emit('itemEnd',$event)"><template #interaction><button :aria-label="interaction+' · '+interactionHelp" class="touch-interact" data-touch="interact" :disabled="!active" @pointerdown.prevent="startInteract" @keydown.enter.stop.prevent="action('interact-start')" @keyup.enter.stop.prevent="action('interact-end')" @keydown.space.stop.prevent="action('interact-start')" @keyup.space.stop.prevent="action('interact-end')" @blur="action('interact-end')">{{interactionLabel}}<small>{{interactionHelp}}</small></button></template></InventoryBar>
+    <Wallet class="touch-inventory" :money="state.supplies?.money||0" :notice="state.moneyNotice" :reduced="reduced"/>
   </section>
   <section class="touch-right" aria-label="공격과 기술">
     <div ref="cancelZone" class="touch-aim-status" :class="{'cancel-visible':!!target,'is-canceled':target?.canceled}" data-touch="cancel" aria-live="polite">{{target?(target.canceled?'놓으면 취소':'여기로 끌면 취소'):'공격을 누르고 끌어 조준'}}</div>
@@ -66,7 +66,7 @@ onBeforeUnmount(()=>{window.removeEventListener('resize',reset);reset();});
 .mobile-controls button small{display:block;font-size:10px;line-height:1.4;margin-top:2px;font-weight:400;word-break:keep-all}
 .mobile-controls button:focus-visible{outline:3px solid var(--ui-dialogue-focus);outline-offset:3px}
 .touch-left,.touch-right{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));min-width:0;pointer-events:none}
-.touch-left{left:max(12px,env(safe-area-inset-left));width:144px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:'interact mushroom' 'stick stick' 'inventory inventory';gap:8px}
+.touch-left{left:max(12px,env(safe-area-inset-left));width:144px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:'items items' 'stick stick' 'inventory inventory';gap:8px}
 .touch-right{right:max(12px,env(safe-area-inset-right));width:156px;display:grid;gap:8px}
 .touch-caption,.touch-target-note{display:none}
 .touch-context{position:absolute;bottom:calc(100% + 8px);left:0;width:max-content;max-width:min(240px,calc(var(--game-width,100vw) - 24px));margin:0;padding:6px 8px;background:#19382ee8;border:1px solid #cbb17680;border-radius:8px;font-size:12px;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere;box-shadow:0 3px 10px #10271f40}
@@ -74,7 +74,7 @@ onBeforeUnmount(()=>{window.removeEventListener('resize',reset);reset();});
 .stick-base{position:absolute;left:var(--stick-x);top:var(--stick-y);width:100px;height:100px;transform:translate(-50%,-50%);border:2px solid #e2ca91b0;border-radius:50%;background:#19382e91;pointer-events:none;box-shadow:0 3px 16px #10271f50}
 .stick-knob{position:absolute;left:50%;top:50%;width:42px;height:42px;margin:-21px;border-radius:50%;background:#c9b17e;transform:translate(var(--knob-x),var(--knob-y));box-shadow:0 2px 8px #10271f66}
 .stick-label{position:absolute;left:0;right:0;bottom:6px;pointer-events:none;font-size:10px;color:#fff4d8}
-.touch-interact{grid-area:interact}
+.touch-left>.inventory-bar{grid-area:items}.touch-interact{grid-area:auto}
 .touch-interact small{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 [data-touch=mushroom]{grid-area:mushroom}
 .touch-inventory{grid-area:inventory;justify-self:center;font-size:11px;line-height:16px;padding:2px 8px;border-radius:12px;background:#19382ec9}
@@ -100,6 +100,7 @@ onBeforeUnmount(()=>{window.removeEventListener('resize',reset);reset();});
  .touch-left{width:124px}
 }
 @media(orientation:landscape) and (max-height:430px){
+ .touch-context{display:none}
  .touch-left{width:124px;gap:4px}
  .touch-right{gap:4px}
  .mobile-controls button{min-height:44px;font-size:12px;padding:4px}

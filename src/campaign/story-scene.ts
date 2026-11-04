@@ -1,4 +1,4 @@
-import {STAGES,type StageId} from './stages';
+import {STAGES,type StageId,type Stage} from './stages';
 const scenery={
  forest:new URL('../assets/springfire/optimized/springfire-forest.webp',import.meta.url).href,
  trail:new URL('../assets/springfire/optimized/springfire-trail.webp',import.meta.url).href,
@@ -11,4 +11,4 @@ const scenery={
  bowl:new URL('../assets/springfire/optimized/springfire-bowl.webp',import.meta.url).href,
  village:new URL('../assets/springfire/optimized/springfire-village.webp',import.meta.url).href,
 };
-export function storyScene(stage:StageId,village=false){return scenery[village?'village':STAGES[stage].background];}
+export function storyScene(stage:StageId,village=false,override?:Stage['background']){return scenery[override||(village?'village':STAGES[stage].background)];}

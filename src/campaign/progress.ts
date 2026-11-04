@@ -1,6 +1,7 @@
 import {freshSupplies,validateSupplies,migrateSupplies,type Supplies} from './supplies';
 import {IMPLEMENTED,STAGES,type StageId} from './stages';
 export const BACKUP_KEY='springfire.campaign.before-new-game';
+export const MAX_PROGRESS_BYTES=262144;
 export const SAVE_KEY='springfire.campaign.v6';
 export const V5_KEY='springfire.campaign.v5';
 export const LEGACY_KEY='springfire.campaign.v4';
@@ -51,5 +52,5 @@ export class ProgressStore{
  backup(){try{const raw=this.storage?.getItem(BACKUP_KEY);return raw&&decode(raw).valid?raw:null;}catch{return null;}}
  setSupplies(raw:Supplies){const valid=validateSupplies(raw);if(!valid)throw Error('Invalid supplies');this.save.supplies=valid;return this.persist();}
  options(muted:boolean,reduced:boolean){this.save.options={muted,reduced};this.persist();}
- importProgress(raw:string){if(!raw.trim()||raw.length>65536)return false;const r=decode(raw);if(!r.valid)return false;this.save=r.save;this.persist();return true;}
+ importProgress(raw:string){if(!raw.trim()||raw.length>MAX_PROGRESS_BYTES)return false;const r=decode(raw);if(!r.valid)return false;this.save=r.save;this.persist();return true;}
 }

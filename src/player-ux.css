@@ -89,6 +89,10 @@
 .newgame-actions+p{margin-top:var(--ui-space-4);font-size:12px}
 .howto-grid{gap:var(--ui-space-3)}
 .howto-grid>div{padding:var(--ui-space-4);gap:var(--ui-space-2);align-content:start}
+.help-intro{padding:12px 14px;border-left:4px solid var(--ui-ready);border-radius:6px;background:#e9edda}.help-intro>strong{display:block;font-size:17px;font-weight:800;color:#264c3d;margin-bottom:4px}.help-intro>b{display:block;margin-top:8px;font-size:13px;color:#4a654f}
+.howto-grid strong,.help-items strong,.player-panel-body .help-note strong{font-weight:800;color:#315b45}.howto-grid>div>b{padding-bottom:6px;border-bottom:2px solid #c6ae72;color:#315b45;font-weight:800}
+.help-items{list-style:none;margin:0;padding:0;display:grid;gap:8px}.help-items>li{display:grid;grid-template-columns:112px minmax(0,1fr);gap:12px;padding:12px;border:1px solid var(--ui-border);border-radius:6px;background:#f6ecd5;align-items:start}.help-items>li>b{font-size:15px;color:#315b45;word-break:keep-all}.help-items>li>span{font-size:14px;line-height:1.75;color:#574c38;word-break:keep-all}.help-items kbd{font-size:12px}.help-note{border-left:3px solid #b99952;padding:8px 12px;background:#f1e5c8}.help-note strong{display:block}
+@media(max-width:480px){.help-items>li{grid-template-columns:minmax(0,1fr);gap:4px}.help-intro>strong{font-size:16px}}
 .player-panel [data-action=help-done]{display:block;width:100%;margin-top:var(--ui-space-4)}
 .player-page .worldmap{padding:var(--ui-space-6)}
 .journey-heading{padding:0 0 var(--ui-space-6);border-bottom:1px solid var(--ui-border)}

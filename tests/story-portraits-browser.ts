@@ -8,7 +8,7 @@ async function capture(name:string,speaker:string){
 }
 try{
  await p.goto(url);await p.waitForFunction(()=>(window as any).__SPRINGFIRE_CAMPAIGN__?.ready);await p.locator('[data-action=journey]').tap();
- for(const [stage,index,speaker] of [['P-01',0,'재콩'],['P-01',1,'호담'],['1-1',0,'솔깃'],['1-1',1,'여울']] as const){
+ for(const [stage,index,speaker] of [['P-01',0,'재콩'],['P-01',1,'호담'],['1-1',1,'솔깃'],['1-1',2,'여울']] as const){
   await p.locator('[data-story-stage="'+stage+'"]').tap();for(let i=0;i<index;i++)await p.locator('[data-story-next]').tap();
   for(const [width,height] of [[1366,768],[393,706],[320,568],[393,500],[844,390],[667,375],[568,320]]){await p.setViewportSize({width,height});await p.waitForTimeout(120);await capture(speaker+'-'+width+'x'+height,speaker);}
   if(speaker==='솔깃'){await p.setViewportSize({width:393,height:706});await cdp.send('Emulation.setPageScaleFactor',{pageScaleFactor:1.65});await p.waitForTimeout(180);await capture('솔깃-browser-zoom-1.65',speaker);await cdp.send('Emulation.setPageScaleFactor',{pageScaleFactor:1});}
