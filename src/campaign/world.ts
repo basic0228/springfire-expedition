@@ -8,7 +8,7 @@ export class ChapterWorld extends Expedition{
  stageId:StageId;flags=new Set<string>();cleared=new Set<string>();seenHeroes=new Set<number>();optionalDodge=false;channel:{id:string,time:number,total:number,fuel?:FuelKind}|null=null;
  purifyAt:Point|null=null;onConversation:(event:{kind:string,speaker:string,text:string,hero?:number,landmark?:string})=>void=()=>{};
  checkpointState!:Resume;spawnRefs=new Map<number,string>();slow=new Map<number,{time:number,rate:number}>();paths=new Map<number,{time:number,point:Point}>();
- introSecond=false;shoutCd=0;shoutUnlocked=false;pitGrace=0;safe:Point={x:110,y:475};lastHit=0;totalActive=0;finished=false;dialogue={speaker:'',text:'',time:0};
+ introSecond=false;shoutCd=0;shoutUnlocked=false;pitGrace=0;hazardContact=false;safe:Point={x:110,y:475};lastHit=0;totalActive=0;finished=false;dialogue={speaker:'',text:'',time:0};
  onCheckpoint:(s:Resume)=>void=()=>{};onComplete:(s:{stage:StageId,optional:boolean,seconds:number})=>void=()=>{};
  constructor(stage:StageId,resume:Resume|null=null,shout=false){super();if(!STAGES[stage])throw Error('Unimplemented stage');this.stageId=stage;this.shoutUnlocked=shout;this.setup(resume&&resume.stage===stage?resume:null);}
 
@@ -43,7 +43,7 @@ export class ChapterWorld extends Expedition{
  get target():Point{const c=this.config;if(!c)return {x:790,y:245};if(this.stageId==='1-2')return {x:480,y:355};if(this.stageId==='1-3')return this.phase==='approach'?this.landmarks.find(x=>x.id==='gate')!:this.landmarks.find(x=>x.id==='purify')!;
  return this.landmarks.find(l=>['ember','lamp','beacon'].includes(l.kind)&&!this.flags.has(l.id))||this.landmarks.find(l=>l.kind==='exit')!;}
  talk(speaker:string,text:string){this.dialogue={speaker,text,time:7};this.say(text);}
- setup(raw:Resume|null){this.purifyAt=null;const cp=raw?validateResume(raw):null;this.clearCombat();this.flags=new Set(cp?.flags||[]);this.cleared=new Set(cp?.cleared||[]);this.seenHeroes=new Set(cp?.seenHeroes||[0]);this.optionalDodge=cp?.optionalDodge||false;this.hero=cp?.hero||0;this.elapsed=cp?.elapsed||0;this.sectionTime=0;this.introSecond=false;this.checkpoint=cp?.checkpoint||0;this.snacks=cp?.snacks?[...cp.snacks]:[true,true];this.shield=0;this.shoutCd=0;this.slow.clear();this.paths.clear();this.spawnRefs.clear();this.channel=null;this.finished=false;this.hp=120;this.lantern=100;this.wave=0;this.defenseStarted=false;this.defenseTime=0;this.bossEnraged=false;this.pitGrace=0;this.kills=this.cleared.size;this.x=this.config.start.x;this.y=this.config.start.y;
+ setup(raw:Resume|null){this.purifyAt=null;const cp=raw?validateResume(raw):null;this.clearCombat();this.flags=new Set(cp?.flags||[]);this.cleared=new Set(cp?.cleared||[]);this.seenHeroes=new Set(cp?.seenHeroes||[0]);this.optionalDodge=cp?.optionalDodge||false;this.hero=cp?.hero||0;this.elapsed=cp?.elapsed||0;this.sectionTime=0;this.introSecond=false;this.checkpoint=cp?.checkpoint||0;this.snacks=cp?.snacks?[...cp.snacks]:[true,true];this.shield=0;this.shoutCd=0;this.slow.clear();this.paths.clear();this.spawnRefs.clear();this.channel=null;this.finished=false;this.hp=120;this.lantern=100;this.wave=0;this.defenseStarted=false;this.defenseTime=0;this.bossEnraged=false;this.pitGrace=0;this.hazardContact=false;this.kills=this.cleared.size;this.x=this.config.start.x;this.y=this.config.start.y;
  const cpFlag=this.config.checkpointFlags[(cp?.checkpoint||0)-1];const anchor=this.landmarks.find(l=>l.id===cpFlag);if(anchor){this.x=anchor.x;this.y=anchor.y+40;}
  this.phase=this.stageId==='1-2'?'defense':'approach';
  if(this.stageId==='1-3'&&this.flags.has('gate')){this.phase='boss';this.x=280;this.y=395;this.spawn('boss',710,270);}
@@ -58,7 +58,11 @@ export class ChapterWorld extends Expedition{
  shout(point?:Point){if(!this.playing||!this.shoutUnlocked||this.hero!==0||this.shoutCd>0||this.stun>0||this.dodgeLeft>0)return false;this.aim(point);this.shoutCd=10;for(const e of this.enemies){const v=direction(this,e);if(dist(this,e)<=128+e.r&&v.x*this.face.x+v.y*this.face.y>.15&&this.lineOfSight(this,e))this.slow.set(e.id,{time:3,rate:e.type==='boss'?.9:.7});}this.effect('slash',this.x,this.y,'산마루 함성');this.talk('호담','내 뒤 말고, 내 옆에 와!');return true;}
  enemyMoveRate(e:Enemy){return this.slow.get(e.id)?.rate||1;}
  lineOfSight(a:Point,b:Point){return !crosses(a,b,this.config.solids);}
- resolvePlayerMovement(before:Point){const next={x:this.x,y:this.y};if(crosses(before,next,this.config.hazards,8)){if(this.pitGrace<=0){this.hp=Math.max(0,this.hp-8);this.pitGrace=1;}this.x=this.safe.x;this.y=this.safe.y;this.dodgeLeft=0;this.channel=null;this.say('길이 끊겼어요 · 안전한 자리로 / 체력 −8');if(this.hp===0)this.fail('원정대가 지쳤어요');return;}const p=slide(before,next,this.config.solids,16);this.x=p.x;this.y=p.y;if(!this.config.hazards.some(r=>inside(p,r,30)))this.safe=p;}
+ resolvePlayerMovement(before:Point){const next=slide(before,this,this.config.solids,16),touching=crosses(before,next,this.config.hazards,8),p=slide(before,next,this.config.hazards,8);this.x=p.x;this.y=p.y;
+  if(touching){if(!this.hazardContact&&this.pitGrace<=0){this.hp=Math.max(0,this.hp-8);this.pitGrace=1;this.say('발을 헛디뎠어요 · 가장자리에서 멈춰요 / 체력 −8');}this.hazardContact=true;this.dodgeLeft=0;this.channel=null;if(this.hp===0)this.fail('원정대가 지쳤어요');}
+  else if(!this.config.hazards.some(r=>inside(p,r,10)))this.hazardContact=false;
+  if(!this.config.hazards.some(r=>inside(p,r,30)))this.safe=p;
+ }
  resolveEnemyMovement(e:Enemy,before:Point){const p=slide(before,e,this.navSolids,e.type==='boss'?28:16);e.x=p.x;e.y=p.y;}
 
  walkBoss(e:Enemy,dt:number){if(e.mode!=='walk'||e.warning||this.phase!=='boss'||(this as any).knotWindow>0||(this as any).seeds?.length)return;const obstacles=this.navSolids,clear=!crosses(e,this,obstacles,28),distance=dist(e,this),reposition=['2-3','3-3','4-2'].includes(this.stageId);let target:Point|undefined;

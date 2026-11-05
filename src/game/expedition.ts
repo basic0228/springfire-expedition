@@ -10,7 +10,7 @@ export const HEROES=[
 ] as const;
 export type Point={x:number,y:number};
 export type Warning={kind:'circle'|'line',x:number,y:number,tx:number,ty:number,r:number,time:number,total:number};
-export type Enemy={id:number,serial?:number,type:'soot'|'shield'|'boss'|'archer',x:number,y:number,hp:number,max:number,r:number,face:Point,wait:number,warning:Warning|null,open:number,stun:number,mark:number,mode:'walk'|'warning'|'active'|'open',timer:number,pattern:number,chain:number,hitDone:boolean,objective:boolean};
+export type Enemy={id:number,serial?:number,type:'soot'|'shield'|'boss'|'archer',x:number,y:number,hp:number,max:number,r:number,face:Point,wait:number,warning:Warning|null,open:number,stun:number,mark:number,mode:'walk'|'warning'|'active'|'open',timer:number,pattern:number,chain:number,hitDone:boolean,objective:boolean,push?:Point&{left:number}};
 export type Arrow={id:number,x:number,y:number,dx:number,dy:number,left:number,damage:number,skill:boolean,pierce:number,hit:number[],group?:string,groupHit?:number[],marks?:boolean};
 export type Effect={id:number,kind:'hit'|'slash'|'arrow'|'shield'|'switch'|'purify'|'hurt',x:number,y:number,time:number,angle:number,text?:string,hero?:Hero,skill?:boolean,damage?:number,blocked?:boolean,absorbed?:number,targetId?:number,targetRadius?:number};
 export type Input={x:number,y:number,attack?:boolean,aim?:Point,interact?:boolean};
@@ -47,7 +47,11 @@ export class Expedition{
  else {this.melee(3*CELL,32,true,.15);this.effect('slash',this.x,this.y,'볕가르기');}
  return true;}
  fire(damage:number,range:number,skill:boolean,pierce:number){this.arrows.push({id:this.id++,x:this.x,y:this.y,dx:this.face.x,dy:this.face.y,left:range*CELL,damage,skill,pierce,hit:[]});}
- melee(range:number,damage:number,skill:boolean,cone:number){for(const e of this.enemies){if(e.hp<=0||!this.lineOfSight(this,e))continue;const d=dist(this,e),v=direction(this,e);if(d<=range+e.r&&(d<e.r+8||v.x*this.face.x+v.y*this.face.y>=cone)){this.hitEnemy(e,damage,skill);if(skill&&e.type!=='boss'&&e.hp>0){e.x=clamp(e.x+this.face.x*CELL,65,895);e.y=clamp(e.y+this.face.y*CELL,175,545);e.stun=.4;e.warning=null;e.mode='walk';}}}}
+ melee(range:number,damage:number,skill:boolean,cone:number){for(const e of this.enemies){if(e.hp<=0||!this.lineOfSight(this,e))continue;const d=dist(this,e),v=direction(this,e);if(d<=range+e.r&&(d<e.r+8||v.x*this.face.x+v.y*this.face.y>=cone)){this.hitEnemy(e,damage,skill);if(skill)this.pushEnemy(e,this.face,CELL);}}}
+ pushEnemy(e:Enemy,vector:Point,distance:number,duration=.16){if(e.type==='boss'||e.hp<=0)return;const length=Math.hypot(vector.x,vector.y);if(!length)return;e.push={x:vector.x/length*distance/duration,y:vector.y/length*distance/duration,left:duration};e.stun=Math.max(e.stun,.4);e.warning=null;e.mode='walk';}
+ // The final 240ms of the existing warning is the approach, not a coordinate snap
+ // after the warning. Damage still occurs at the original warning deadline.
+ stepEnemyWarning(e:Enemy,dt:number){const w=e.warning!;const before=clamp(1-w.time/.24,0,1);w.time-=dt;if(w.kind==='circle'){const after=clamp(1-w.time/.24,0,1);e.x+=(w.tx-w.x)*(after-before);e.y+=(w.ty-w.y)*(after-before);}}
  hitEnemy(e:Enemy,damage:number,skill:boolean,attacker:Hero=this.hero){if(e.hp<=0)return 0;let amount=damage;
  if(skill&&attacker!==2&&e.mark>0){amount*=1.3;e.mark=0;}
  if(e.type==='boss'&&e.mode!=='open')amount*=.5;
@@ -84,7 +88,7 @@ export class Expedition{
  else if(this.stun<=0){const l=Math.hypot(input.x,input.y);if(l){this.x+=input.x/l*this.speed*dt;this.y+=input.y/l*this.speed*dt;this.face={x:input.x/l,y:input.y/l};}}
  this.x=clamp(this.x,65,895);this.y=clamp(this.y,175,545);this.resolvePlayerMovement(beforeMove);if(input.attack)this.attack(input.aim);
  this.missionStep(dt);
- for(const e of [...this.enemies]){if(e.hp<=0)continue;const beforeEnemy={x:e.x,y:e.y};e.mark=Math.max(0,e.mark-dt);e.open=Math.max(0,e.open-dt);e.stun=Math.max(0,e.stun-dt);if(e.type==='boss')this.bossStep(e,dt);else this.enemyStep(e,dt);this.resolveEnemyMovement(e,beforeEnemy);}
+ for(const e of [...this.enemies]){if(e.hp<=0)continue;const beforeEnemy={x:e.x,y:e.y};e.mark=Math.max(0,e.mark-dt);e.open=Math.max(0,e.open-dt);e.stun=Math.max(0,e.stun-dt);if(e.push){const moveDt=Math.min(dt,e.push.left);e.x=clamp(e.x+e.push.x*moveDt,65,895);e.y=clamp(e.y+e.push.y*moveDt,175,545);e.push.left-=dt;if(e.push.left<=0)delete e.push;}else if(e.type==='boss')this.bossStep(e,dt);else this.enemyStep(e,dt);this.resolveEnemyMovement(e,beforeEnemy);}
  for(const a of this.arrows){const old={x:a.x,y:a.y};const move=Math.min(a.left,520*dt);a.x+=a.dx*move;a.y+=a.dy*move;a.left-=move;if(!this.lineOfSight(old,a)){a.left=0;continue;}
  if(!this.arrowStep(a,old,a))continue;
  const targets=this.enemies.filter(e=>e.hp>0&&!a.hit.includes(e.id)&&!a.groupHit?.includes(e.id)&&segmentDistance(e,old,a)<e.r+5).sort((a,b)=>dist(old,a)-dist(old,b));
@@ -105,7 +109,7 @@ export class Expedition{
  missionCompletion(){
  if(this.phase==='defense'&&this.defenseStarted&&this.defenseTime>=60&&this.enemies.length===0&&this.queue.length===0){this.phase='boss';this.setCheckpoint(2);this.x=285;this.y=390;this.sectionTime=0;this.spawn('boss',710,270);this.say('돌장군 · 예고를 피한 뒤 열린 매듭을 노리세요.');} }
  enemyStep(e:Enemy,dt:number){if(e.stun>0)return;const objective=this.phase==='defense'&&e.objective;const target=objective?{x:480,y:355}:this;
- if(e.warning){e.warning.time-=dt;if(e.warning.time<=0){const w=e.warning;if(w.kind==='circle'){e.x=clamp(w.tx,65,895);e.y=clamp(w.ty,175,545);}const hits=(p:Point,r:number)=>{if(w.kind==='circle')return Math.hypot(p.x-w.tx,p.y-w.ty)<=w.r+r;const dx=w.tx-w.x,dy=w.ty-w.y,len=Math.hypot(dx,dy)||1,px=p.x-w.x,py=p.y-w.y,along=(px*dx+py*dy)/len,across=Math.abs(px*dy-py*dx)/len;return along>=-r&&along<=len+r&&across<=w.r+r;};if(hits(this,16))this.hurt(e.type==='soot'?8:12);if(objective&&hits({x:480,y:355},35))this.hurtLantern(e.type==='soot'?8:12);e.warning=null;e.wait=e.type==='soot'?2.2:2.4;e.open=e.type==='shield'?1.5:0;e.mode='walk';}return;}
+ if(e.warning){this.stepEnemyWarning(e,dt);if(e.warning.time<=0){const w=e.warning;const hits=(p:Point,r:number)=>{if(w.kind==='circle')return Math.hypot(p.x-w.tx,p.y-w.ty)<=w.r+r;const dx=w.tx-w.x,dy=w.ty-w.y,len=Math.hypot(dx,dy)||1,px=p.x-w.x,py=p.y-w.y,along=(px*dx+py*dy)/len,across=Math.abs(px*dy-py*dx)/len;return along>=-r&&along<=len+r&&across<=w.r+r;};if(hits(this,16))this.hurt(e.type==='soot'?8:12);if(objective&&hits({x:480,y:355},35))this.hurtLantern(e.type==='soot'?8:12);e.warning=null;e.wait=e.type==='soot'?2.2:2.4;e.open=e.type==='shield'?1.5:0;e.mode='walk';}return;}
  e.wait-=dt;e.face=direction(e,target);const d=dist(e,target);
  if(e.wait<=0&&d<(e.type==='soot'?100:65)){const time=e.type==='soot'?.8:1;const tx=clamp(target.x,65,895),ty=clamp(target.y,175,545);e.warning={kind:e.type==='soot'?'circle':'line',x:e.x,y:e.y,tx,ty,r:e.type==='soot'?36:30,time,total:time};e.mode='warning';}
  else if(d>38){const speed=e.type==='soot'?54:40;e.x+=e.face.x*speed*dt*this.enemyMoveRate(e);e.y+=e.face.y*speed*dt*this.enemyMoveRate(e);}}
