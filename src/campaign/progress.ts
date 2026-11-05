@@ -12,7 +12,7 @@ export type BoatResume={leg:number,hp:number,arrivals:number[]};
 export type Resume={stage:StageId,checkpoint:number,hero:0|1|2,flags:string[],cleared:string[],snacks:boolean[],elapsed:number,optionalDodge:boolean,seenHeroes:number[],river?:{boat:BoatResume}};
 export type RecordEntry={clears:number,optional:boolean,bestSeconds:number};
 export type Save={schema:6,supplies:Supplies,records:Partial<Record<StageId,RecordEntry>>,active:Resume|null,will:number,options:{muted:boolean,reduced:boolean}};
-export const fresh=():Save=>({schema:6,supplies:freshSupplies(),records:{},active:null,will:0,options:{muted:true,reduced:false}});
+export const fresh=():Save=>({schema:6,supplies:freshSupplies(),records:{},active:null,will:0,options:{muted:false,reduced:false}});
 const finite=(v:unknown,min:number,max:number):v is number=>typeof v==='number'&&Number.isFinite(v)&&v>=min&&v<=max;
 export function validateResume(raw:any):Resume|null{
  if(!raw||!IMPLEMENTED.includes(raw.stage))return null;const stage=STAGES[raw.stage as StageId];
